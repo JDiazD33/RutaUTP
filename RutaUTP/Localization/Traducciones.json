@@ -15742,6 +15742,13 @@
     "de": "Die gespeicherten Orte konnten nicht geändert werden.",
     "zh-Hans": "无法更新你保存的地点。"
   },
+  "Escribe un nombre para guardar el contacto.": {
+    "en": "Enter a name to save the contact.",
+    "fr": "Saisissez un nom pour enregistrer le contact.",
+    "pt-BR": "Digite um nome para salvar o contato.",
+    "de": "Einen Namen eingeben, um den Kontakt zu speichern.",
+    "zh-Hans": "请输入姓名以保存联系人。"
+  },
   "Sugerencias": {
     "en": "Suggestions",
     "fr": "Suggestions",

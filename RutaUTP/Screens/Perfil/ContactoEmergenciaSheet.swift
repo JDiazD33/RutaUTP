@@ -18,6 +18,28 @@ enum ContactoEmergencia {
         guard (7...15).contains(digitos.count) else { return nil }
         return limpio.hasPrefix("+") ? "+" + digitos : digitos
     }
+
+    /// Número elegido en Contactos, listo para `telefonoValido`.
+    ///
+    /// La agenda puede guardar marcas invisibles de dirección, espacios
+    /// especiales, guiones tipográficos, dígitos de otros alfabetos o una
+    /// extensión. Con ellos el número no pasaba la validación y «Guardar
+    /// contacto» quedaba desactivado. Se conservan los dígitos y el «+»
+    /// inicial; una pausa o extensión (letra, «,», «;», «#» o «*») corta el número.
+    static func numeroDeAgenda(_ valor: String) -> String {
+        var resultado = ""
+        for caracter in valor {
+            if caracter.isNumber, let digito = caracter.wholeNumberValue, (0...9).contains(digito) {
+                resultado += String(digito)
+            } else if caracter == "+" || caracter == "＋" {
+                if resultado.isEmpty { resultado = "+" }
+            } else if resultado.contains(where: \.isNumber),
+                      caracter.isLetter || ",;#*".contains(caracter) {
+                break
+            }
+        }
+        return resultado
+    }
 }
 
 enum Parentesco: String, CaseIterable, Identifiable {
@@ -127,6 +149,12 @@ struct ContactoEmergenciaSheet: View {
                                 .accessibilityLabel(L.t("Nombre del contacto", "Contact name"))
                         }
                         .padding(16)
+                        // Un contacto de la agenda sin nombre deja el botón
+                        // desactivado: se explica qué falta.
+                        if nombreLimpio.isEmpty, numeroValido != nil {
+                            errorTelefono(L.t("Escribe un nombre para guardar el contacto.",
+                                               "Enter a name to save the contact."))
+                        }
                         separador
                         VStack(alignment: .leading, spacing: 4) {
                             etiqueta(L.t("Parentesco", "Relationship"))
@@ -184,6 +212,15 @@ struct ContactoEmergenciaSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Color.appBackground)
+            .background {
+                PresentadorAgenda(activo: $mostrarAgenda) { nombreElegido, telefono in
+                    nombre = nombreElegido
+                    parentesco = ""
+                    alternativo = ""
+                    numero = ContactoEmergencia.numeroDeAgenda(telefono)
+                }
+                .accessibilityHidden(true)
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) { guardar }
             .navigationTitle(L.t("Mi contacto", "My contact"))
             .navigationBarTitleDisplayMode(.inline)
@@ -205,16 +242,6 @@ struct ContactoEmergenciaSheet: View {
                 Button(L.t("Cancelar", "Cancel"), role: .cancel) {}
             } message: {
                 Text(L.t("Se quitará de Perfil y Seguridad.", "It will be removed from Profile and Safety."))
-            }
-            .sheet(isPresented: $mostrarAgenda) {
-                SelectorContactoEmergencia { nombreElegido, telefono in
-                    nombre = nombreElegido
-                    parentesco = ""
-                    alternativo = ""
-                    numero = telefono
-                    mostrarAgenda = false
-                } cancelar: { mostrarAgenda = false }
-                .ignoresSafeArea()
             }
         }
         .tint(acento)
@@ -306,38 +333,71 @@ struct ContactoEmergenciaSheet: View {
     }
 }
 
-/// El selector del sistema entrega únicamente la selección hecha por la persona.
-private struct SelectorContactoEmergencia: UIViewControllerRepresentable {
+/// Presenta el selector de Contactos del sistema desde UIKit. Solo entrega la
+/// selección hecha por la persona.
+///
+/// Antes era el contenido de una hoja de SwiftUI. El selector se cierra solo
+/// al elegir o cancelar, y luego SwiftUI intentaba cerrar su hoja otra vez:
+/// ese segundo cierre podía llevarse la hoja de «Mi contacto» sin guardar.
+/// Presentado desde UIKit, solo se cierra el selector y el formulario se
+/// queda con el contacto elegido, listo para «Guardar contacto».
+private struct PresentadorAgenda: UIViewControllerRepresentable {
+    @Binding var activo: Bool
     let seleccionar: (String, String) -> Void
-    let cancelar: () -> Void
 
-    func makeCoordinator() -> Coordinador { Coordinador(seleccionar: seleccionar, cancelar: cancelar) }
-    func makeUIViewController(context: Context) -> CNContactPickerViewController {
+    func makeCoordinator() -> Coordinador { Coordinador() }
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        let controlador = UIViewController()
+        controlador.view.backgroundColor = .clear
+        controlador.view.isUserInteractionEnabled = false
+        return controlador
+    }
+
+    func updateUIViewController(_ controlador: UIViewController, context: Context) {
+        context.coordinator.activo = $activo
+        context.coordinator.seleccionar = seleccionar
+        guard activo, controlador.presentedViewController == nil else { return }
+        guard controlador.view.window != nil else {
+            // Sin ventana no se puede presentar: el botón vuelve a quedar disponible.
+            DispatchQueue.main.async { activo = false }
+            return
+        }
         let picker = CNContactPickerViewController()
         picker.delegate = context.coordinator
         picker.displayedPropertyKeys = [CNContactPhoneNumbersKey]
         picker.predicateForEnablingContact = NSPredicate(format: "phoneNumbers.@count > 0")
         picker.predicateForSelectionOfContact = NSPredicate(format: "phoneNumbers.@count == 1")
         picker.predicateForSelectionOfProperty = NSPredicate(format: "key == %@", CNContactPhoneNumbersKey)
-        return picker
+        controlador.present(picker, animated: true)
     }
-    func updateUIViewController(_ uiViewController: CNContactPickerViewController, context: Context) {}
 
     final class Coordinador: NSObject, CNContactPickerDelegate {
-        let seleccionar: (String, String) -> Void
-        let cancelar: () -> Void
-        init(seleccionar: @escaping (String, String) -> Void, cancelar: @escaping () -> Void) {
-            self.seleccionar = seleccionar; self.cancelar = cancelar
+        var activo: Binding<Bool>?
+        var seleccionar: ((String, String) -> Void)?
+
+        func contactPickerDidCancel(_ picker: CNContactPickerViewController) {
+            activo?.wrappedValue = false
         }
-        func contactPickerDidCancel(_ picker: CNContactPickerViewController) { cancelar() }
+
         func contactPicker(_ picker: CNContactPickerViewController, didSelect contact: CNContact) {
+            defer { activo?.wrappedValue = false }
             guard let telefono = contact.phoneNumbers.first?.value.stringValue else { return }
-            seleccionar(CNContactFormatter.string(from: contact, style: .fullName) ?? "", telefono)
+            seleccionar?(Self.nombre(de: contact), telefono)
         }
+
         func contactPicker(_ picker: CNContactPickerViewController, didSelect contactProperty: CNContactProperty) {
+            defer { activo?.wrappedValue = false }
             guard let telefono = contactProperty.value as? CNPhoneNumber else { return }
-            seleccionar(CNContactFormatter.string(from: contactProperty.contact, style: .fullName) ?? "",
-                        telefono.stringValue)
+            seleccionar?(Self.nombre(de: contactProperty.contact), telefono.stringValue)
+        }
+
+        /// Nombre completo; si la tarjeta no tiene, el de la empresa.
+        private static func nombre(de contacto: CNContact) -> String {
+            if let completo = CNContactFormatter.string(from: contacto, style: .fullName), !completo.isEmpty {
+                return completo
+            }
+            return contacto.isKeyAvailable(CNContactOrganizationNameKey) ? contacto.organizationName : ""
         }
     }
 }
