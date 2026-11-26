@@ -8,7 +8,6 @@ struct TransitMapCanvas: View {
     let marcadorUsuario: CLLocationCoordinate2D?
     let marcadorEsDestinoActual: Bool
     let modoColocarMarcador: Bool
-    @FocusState.Binding var campoEnfocado: Bool
     let onCameraChange: (MapCameraUpdateContext) -> Void
     let onPlacementPointChange: (CLLocationCoordinate2D?) -> Void
     let onCameraEnd: () -> Void
@@ -192,7 +191,6 @@ struct TransitMapCanvas: View {
                 }
                 Annotation(cambio.aviso.motivo.tituloAviso, coordinate: cambio.aviso.coordenada) {
                     Button {
-                        campoEnfocado = false
                         vm.abrirCambios(vm.cambiosJuntoA(cambio.aviso))
                     } label: {
                         if avisoConIcono(cambio) {
@@ -244,7 +242,6 @@ struct TransitMapCanvas: View {
                            coordinate: bus.coordinate,
                            anchor: BusMarker3D.ancla) {
                     Button {
-                        campoEnfocado = false
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                             vm.busSeleccionado = bus
                         }

@@ -198,5 +198,10 @@ extension MapaViewModel {
         sugerenciasLocales = []
         avisoBusquedaLocal = nil
         seleccionarLugar(titulo: sugerencia.titulo, coordenada: sugerencia.coordenada)
+        // Los lugares guardados ya tienen su lista; los paraderos van al historial.
+        if sugerencia.tipo == .paradero {
+            registrarBusqueda(titulo: sugerencia.titulo, detalle: sugerencia.detalle,
+                              coordenada: sugerencia.coordenada)
+        }
     }
 }

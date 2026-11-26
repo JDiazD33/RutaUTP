@@ -15616,6 +15616,160 @@
     "de": "Keine Schätzung",
     "zh-Hans": "暂无预计时间"
   },
+  "Sugeridos": {
+    "en": "Suggested",
+    "fr": "Suggérés",
+    "pt-BR": "Sugeridos",
+    "de": "Vorschläge",
+    "zh-Hans": "建议"
+  },
+  "Guardados": {
+    "en": "Saved",
+    "fr": "Enregistrés",
+    "pt-BR": "Salvos",
+    "de": "Gespeichert",
+    "zh-Hans": "已保存"
+  },
+  "Lista de destinos": {
+    "en": "Destination list",
+    "fr": "Liste des destinations",
+    "pt-BR": "Lista de destinos",
+    "de": "Zielliste",
+    "zh-Hans": "目的地列表"
+  },
+  "Recientes": {
+    "en": "Recent",
+    "fr": "Récents",
+    "pt-BR": "Recentes",
+    "de": "Zuletzt gesucht",
+    "zh-Hans": "最近"
+  },
+  "Borrar": {
+    "en": "Clear",
+    "fr": "Effacer",
+    "pt-BR": "Limpar",
+    "de": "Löschen",
+    "zh-Hans": "清除"
+  },
+  "Borrar historial": {
+    "en": "Clear history",
+    "fr": "Effacer l'historique",
+    "pt-BR": "Limpar histórico",
+    "de": "Verlauf löschen",
+    "zh-Hans": "清除历史记录"
+  },
+  "¿Borrar el historial de búsqueda?": {
+    "en": "Clear search history?",
+    "fr": "Effacer l'historique de recherche ?",
+    "pt-BR": "Limpar o histórico de pesquisa?",
+    "de": "Suchverlauf löschen?",
+    "zh-Hans": "要清除搜索历史记录吗？"
+  },
+  "Aquí aparecerán los lugares que busques.": {
+    "en": "Places you search for will appear here.",
+    "fr": "Les lieux que vous recherchez apparaîtront ici.",
+    "pt-BR": "Os lugares que você pesquisar aparecerão aqui.",
+    "de": "Hier erscheinen die Orte, nach denen gesucht wurde.",
+    "zh-Hans": "你搜索过的地点会显示在这里。"
+  },
+  "Toca el marcador junto a un lugar buscado para guardarlo.": {
+    "en": "Tap the bookmark next to a searched place to save it.",
+    "fr": "Touchez le signet à côté d'un lieu recherché pour l'enregistrer.",
+    "pt-BR": "Toque no marcador ao lado de um lugar pesquisado para salvá-lo.",
+    "de": "Auf das Lesezeichen neben einem gesuchten Ort tippen, um ihn zu speichern.",
+    "zh-Hans": "轻点已搜索地点旁的书签即可保存。"
+  },
+  "Ningún lugar guardado coincide.": {
+    "en": "No saved place matches.",
+    "fr": "Aucun lieu enregistré ne correspond.",
+    "pt-BR": "Nenhum lugar salvo corresponde.",
+    "de": "Kein gespeicherter Ort passt.",
+    "zh-Hans": "没有匹配的已保存地点。"
+  },
+  "Buscado antes": {
+    "en": "Searched before",
+    "fr": "Déjà recherché",
+    "pt-BR": "Pesquisado antes",
+    "de": "Bereits gesucht",
+    "zh-Hans": "以前搜索过"
+  },
+  "Quitar del historial": {
+    "en": "Remove from history",
+    "fr": "Retirer de l'historique",
+    "pt-BR": "Remover do histórico",
+    "de": "Aus dem Verlauf entfernen",
+    "zh-Hans": "从历史记录中移除"
+  },
+  "Quitar de Guardados": {
+    "en": "Remove from Saved",
+    "fr": "Retirer des enregistrés",
+    "pt-BR": "Remover dos salvos",
+    "de": "Aus „Gespeichert“ entfernen",
+    "zh-Hans": "从“已保存”中移除"
+  },
+  "¿Quitar «{0}» de Guardados?": {
+    "en": "Remove “{0}” from Saved?",
+    "fr": "Retirer « {0} » des enregistrés ?",
+    "pt-BR": "Remover “{0}” dos salvos?",
+    "de": "„{0}“ aus „Gespeichert“ entfernen?",
+    "zh-Hans": "要将“{0}”从“已保存”中移除吗？"
+  },
+  "También dejará de aparecer en Guardado.": {
+    "en": "It will also disappear from Saved.",
+    "fr": "Il n'apparaîtra plus non plus dans Enregistrés.",
+    "pt-BR": "Também deixará de aparecer em Salvos.",
+    "de": "Er wird auch unter „Gespeichert“ nicht mehr angezeigt.",
+    "zh-Hans": "它也不会再出现在“已保存”中。"
+  },
+  "Guardado en tus lugares": {
+    "en": "Saved to your places",
+    "fr": "Enregistré dans vos lieux",
+    "pt-BR": "Salvo nos seus lugares",
+    "de": "In deinen Orten gespeichert",
+    "zh-Hans": "已保存到你的地点"
+  },
+  "Quitado de Guardados": {
+    "en": "Removed from Saved",
+    "fr": "Retiré des enregistrés",
+    "pt-BR": "Removido dos salvos",
+    "de": "Aus „Gespeichert“ entfernt",
+    "zh-Hans": "已从“已保存”中移除"
+  },
+  "No se pudieron cambiar tus lugares guardados.": {
+    "en": "Couldn't update your saved places.",
+    "fr": "Impossible de modifier vos lieux enregistrés.",
+    "pt-BR": "Não foi possível alterar seus lugares salvos.",
+    "de": "Die gespeicherten Orte konnten nicht geändert werden.",
+    "zh-Hans": "无法更新你保存的地点。"
+  },
+  "Sugerencias": {
+    "en": "Suggestions",
+    "fr": "Suggestions",
+    "pt-BR": "Sugestões",
+    "de": "Vorschläge",
+    "zh-Hans": "建议"
+  },
+  "Sin búsquedas recientes": {
+    "en": "No recent searches",
+    "fr": "Aucune recherche récente",
+    "pt-BR": "Nenhuma pesquisa recente",
+    "de": "Keine letzten Suchen",
+    "zh-Hans": "没有最近的搜索"
+  },
+  "Buscar «{0}»": {
+    "en": "Search for “{0}”",
+    "fr": "Rechercher « {0} »",
+    "pt-BR": "Pesquisar “{0}”",
+    "de": "Nach „{0}“ suchen",
+    "zh-Hans": "搜索“{0}”"
+  },
+  "Abre la búsqueda de destinos": {
+    "en": "Opens destination search",
+    "fr": "Ouvre la recherche de destinations",
+    "pt-BR": "Abre a pesquisa de destinos",
+    "de": "Öffnet die Zielsuche",
+    "zh-Hans": "打开目的地搜索"
+  },
   "Línea afectada": {
     "en": "Affected line",
     "fr": "Ligne concernée",

@@ -85,10 +85,12 @@ extension MapaViewModel {
                 self.activeSearch = nil
                 self.buscando = false
                 if let mapItem = response?.mapItems.first {
-                    self.seleccionarLugar(
-                        titulo: mapItem.name ?? completion.title,
-                        coordenada: mapItem.placemark.coordinate
-                    )
+                    let titulo = mapItem.name ?? completion.title
+                    self.seleccionarLugar(titulo: titulo, coordenada: mapItem.placemark.coordinate)
+                    self.registrarBusqueda(titulo: titulo,
+                                           detalle: completion.subtitle.isEmpty
+                                               ? Self.direccion(de: mapItem) : completion.subtitle,
+                                           coordenada: mapItem.placemark.coordinate)
                 }
             }
         }
@@ -127,13 +129,22 @@ extension MapaViewModel {
                 self.activeSearch = nil
                 self.buscando = false
                 if let mapItem = response?.mapItems.first {
-                    self.seleccionarLugar(
-                        titulo: mapItem.name ?? t,
-                        coordenada: mapItem.placemark.coordinate
-                    )
+                    let titulo = mapItem.name ?? t
+                    self.seleccionarLugar(titulo: titulo, coordenada: mapItem.placemark.coordinate)
+                    self.registrarBusqueda(titulo: titulo, detalle: Self.direccion(de: mapItem),
+                                           coordenada: mapItem.placemark.coordinate)
                 }
             }
         }
+    }
+
+    /// «Calle, ciudad» de un resultado de MapKit, para el historial.
+    static func direccion(de item: MKMapItem) -> String {
+        let marca = item.placemark
+        return [marca.thoroughfare, marca.locality]
+            .compactMap { $0 }
+            .filter { !$0.isEmpty }
+            .joined(separator: ", ")
     }
 
     func seleccionarLugar(titulo: String, coordenada: CLLocationCoordinate2D) {

@@ -65,7 +65,8 @@ private struct MapaScreenContent: View {
     /// Solo cambia al cruzar el umbral de zoom de los avisos: así el mapa no
     /// se redibuja en cada gesto de la cámara.
     @State private var mapaAcercado = false
-    @FocusState private var campoEnfocado: Bool
+    /// Hoja «Buscar destino», abierta desde la barra del buscador.
+    @State private var mostrarBuscador = false
 
     @State private var cameraPosition: MapCameraPosition = .region(
         MapaViewModel.regionDeReferencia(TransporteApp.referenciaInicio)
@@ -129,7 +130,6 @@ private struct MapaScreenContent: View {
                 marcadorUsuario: marcadorUsuario,
                 marcadorEsDestinoActual: marcadorEsDestinoActual,
                 modoColocarMarcador: modoColocarMarcador,
-                campoEnfocado: $campoEnfocado,
                 onCameraChange: actualizarCamaraVisible,
                 onPlacementPointChange: actualizarPuntoVisible,
                 onCameraEnd: {
@@ -154,7 +154,7 @@ private struct MapaScreenContent: View {
                     // panel de transportes y los accesos al mapa. El buscador
                     // vuelve al limpiar la ruta (la X de la guía).
                     if vm.itinerario == nil {
-                        MapSearchPanel(vm: vm, campoEnfocado: $campoEnfocado,
+                        MapSearchPanel(vm: vm, mostrarBuscador: $mostrarBuscador,
                                        showDestinosGuardados: $showDestinosGuardados)
                             .padding(.horizontal, 16)
                             .padding(.top, 12)
@@ -166,7 +166,6 @@ private struct MapaScreenContent: View {
                             cancelarPreguntaDeViaje()
                             showBoardingConfirmation = true
                         }, onShowAlternatives: {
-                            campoEnfocado = false
                             vm.cancelarSeleccionAlternativa()
                             showRouteAlternatives = true
                         }, onDetailsPresentationChange: { presented in
@@ -295,7 +294,7 @@ private struct MapaScreenContent: View {
             pantallaVisible = false
             tareaCamara?.cancel()
             tareaCamara = nil
-            campoEnfocado = false
+            mostrarBuscador = false
             vm.actualizarActividadVisual(false)
             cancelarPreguntaDeViaje()
             confirmacionMarcador?.cancel()
@@ -406,11 +405,17 @@ private struct MapaScreenContent: View {
                           locationService: vm.sharedLocationService)
                 .presentationDetents([.medium, .large])
         }
+        // Buscar destino: lo ya buscado, lo guardado y las sugerencias de Apple.
+        .sheet(isPresented: $mostrarBuscador) {
+            BuscarDestinoSheet(vm: vm) { destino in
+                mostrarBuscador = false
+                aplicar(destino)
+            }
+        }
         .sheet(isPresented: $showDestinosGuardados, onDismiss: { vm.refrescarDestinos() }) {
             DestinosGuardadosSheet(onSeleccionar: { lugar in
                 guard let coordenada = lugar.coordinate, CLLocationCoordinate2DIsValid(coordenada) else { return }
                 showDestinosGuardados = false
-                campoEnfocado = false
                 marcadorUsuario = nil
                 vm.seleccionarLugar(titulo: lugar.nombre, coordenada: coordenada)
             }, onAdministrarParaderos: {
@@ -439,11 +444,31 @@ private struct MapaScreenContent: View {
         cancelarPreguntaDeViaje()
         confirmacionMarcador?.cancel()
         modoColocarMarcador = false
-        campoEnfocado = false
+        mostrarBuscador = false
         vm.busSeleccionado = nil
         // No repetir el aviso cuando se vuelve al mapa durante un viaje existente.
         mostrarAvisoViaje = Date().timeIntervalSince(inicio) < 6
         vm.actualizarActividadVisual(false)
+    }
+
+    /// Aplica un destino de la hoja de búsqueda con los mismos métodos que
+    /// usaba el buscador del mapa: misma cámara, ruta e historial.
+    private func aplicar(_ destino: DestinoBuscado) {
+        switch destino {
+        case .texto(let texto):
+            // La barra muestra lo buscado mientras llega el resultado.
+            vm.textoBusqueda = texto
+            vm.buscarTexto(texto)
+        case .sugerencia(let sugerencia):
+            vm.seleccionarSugerencia(sugerencia)
+        case .local(let sugerencia):
+            vm.seleccionarSugerenciaLocal(sugerencia)
+        case .reciente(let lugar):
+            vm.seleccionarDelHistorial(lugar)
+        case .guardado(let lugar):
+            guard let coordenada = lugar.coordinate, CLLocationCoordinate2DIsValid(coordenada) else { return }
+            vm.seleccionarLugar(titulo: lugar.nombre, coordenada: coordenada)
+        }
     }
 
     private func finalizarVistaDeViaje() {
@@ -485,7 +510,7 @@ private struct MapaScreenContent: View {
                     // Mantener el recordatorio pendiente sin interrumpir otras pantallas.
                     guard scenePhase == .active else { return }
                     if !showReportarSheet && !showElegirEnMapa && !showDestinosGuardados && !showRouteAlternatives && !routeDetailsPresented && !mostrarDrawer && !modoColocarMarcador
-                        && vm.busSeleccionado == nil && !campoEnfocado {
+                        && vm.busSeleccionado == nil && !mostrarBuscador {
                         boardingReminderDate = nil
                         showBoardingConfirmation = true
                         return
@@ -553,7 +578,6 @@ private struct MapaScreenContent: View {
     /// se retira la interfaz y el punto se fija automáticamente al detenerse.
     private var botonColocarMarcador: some View {
         Button {
-            campoEnfocado = false
             if voiceOverOn {
                 showElegirEnMapa = true
                 return

@@ -468,4 +468,7 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
     /// Observation permite que refrescar la lista actualice sus chips.
     var lugaresParaChips: [LugarGuardado] = []
 
+    /// Destinos ya buscados, del más reciente al más antiguo (ver HistorialBusqueda).
+    var historialBusqueda: [LugarBuscado] = HistorialBusqueda.cargar()
+
 }

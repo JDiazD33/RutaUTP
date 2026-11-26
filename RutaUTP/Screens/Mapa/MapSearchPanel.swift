@@ -5,7 +5,9 @@ struct MapSearchPanel: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var vm: MapaViewModel
-    @FocusState.Binding var campoEnfocado: Bool
+    /// Abre la hoja «Buscar destino» (ver BuscarDestinoSheet). La búsqueda ya
+    /// no se escribe sobre el mapa: la lista y el teclado viven en esa hoja.
+    @Binding var mostrarBuscador: Bool
     @Binding var showDestinosGuardados: Bool
     @AccessibilityFocusState private var guardadosEnfocados: Bool
 
@@ -13,23 +15,16 @@ struct MapSearchPanel: View {
     private var animacionBusqueda: Animation? {
         reduceMotion ? nil : .smooth(duration: 0.25)
     }
-    private var sugerenciasVisibles: [[String]] {
-        guard campoEnfocado else { return [] }
-        if vm.usaBusquedaLocal { return vm.sugerenciasLocales.prefix(5).map { [$0.titulo, $0.detalle] } }
-        return vm.sugerenciasBusqueda.prefix(5).map { [$0.title, $0.subtitle] }
-    }
-
-    /// Hay texto escrito mientras se busca sin red.
-    private var mostrarResultadosLocales: Bool {
-        campoEnfocado && vm.usaBusquedaLocal
-            && !vm.textoBusqueda.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    private var textoGuia: String {
+        vm.usaBusquedaLocal
+            ? L.t("Paradero o lugar guardado", "Stop or saved place")
+            : L.t("¿A dónde vas hoy?", "Where to today?")
     }
 
     /// Abre los mismos paraderos que se guardan desde Seguridad.
     private var botonDestinosGuardados: some View {
         Button {
             AppHaptics.impact(.light)
-            campoEnfocado = false
             showDestinosGuardados = true
         } label: {
             Image(systemName: "bookmark.fill")
@@ -52,14 +47,10 @@ struct MapSearchPanel: View {
     // MARK: - Search panel
     var body: some View {
         VStack(spacing: 8) {
-            // TextField
             barraBusqueda
 
-            // Lista de Sugerencias Autocompletadas (ej. UPAO)
-            listaSugerencias
-
             // Sin red: resultado vacío al confirmar el texto
-            if let aviso = vm.avisoBusquedaLocal, !campoEnfocado {
+            if let aviso = vm.avisoBusquedaLocal {
                 Label(aviso, systemImage: "wifi.slash")
                     .font(.footnote)
                     .foregroundStyle(Color.onSurfaceVariant)
@@ -81,27 +72,42 @@ struct MapSearchPanel: View {
                 .stroke(Color.outlineVariant.opacity(0.30), lineWidth: 0.5)
         )
         .shadow(color: .black.opacity(0.06), radius: 6, x: 0, y: 2)
-        .animation(animacionBusqueda, value: sugerenciasVisibles)
         .animation(animacionBusqueda, value: vm.avisoBusquedaLocal)
         .animation(animacionBusqueda, value: vm.destinos.map(\.id))
-        // Si la red cambia mientras se escribe, la lista cambia de fuente.
-        .onChange(of: vm.usaBusquedaLocal) { _, _ in
-            guard campoEnfocado else { return }
-            vm.actualizarTextoBusqueda(vm.textoBusqueda)
-        }
         .onChange(of: showDestinosGuardados) { _, abierto in
             if !abierto && vm.busquedaResultado == nil { guardadosEnfocados = true }
         }
     }
 
+    /// Parece un campo de búsqueda y abre la hoja, como en otras apps de viaje.
+    /// Muestra el destino elegido o, sin destino, la pregunta de siempre.
     private var barraBusqueda: some View {
         HStack(spacing: 10) {
-            Image(systemName: vm.usaBusquedaLocal ? "wifi.slash" : "magnifyingglass")
-                .foregroundStyle(.onSurfaceVariant)
-                .font(.body)
-                .frame(minWidth: 22)
-                .accessibilityHidden(true)
-            campoBusqueda
+            Button {
+                mostrarBuscador = true
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: vm.usaBusquedaLocal ? "wifi.slash" : "magnifyingglass")
+                        .foregroundStyle(.onSurfaceVariant)
+                        .font(.body)
+                        .frame(minWidth: 22)
+                    Text(vm.textoBusqueda.isEmpty ? textoGuia : vm.textoBusqueda)
+                        .font(.body)
+                        .foregroundStyle(vm.textoBusqueda.isEmpty ? Color.onSurfaceVariant : Color.onSurface)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(textoGuia)
+            .accessibilityValue(vm.textoBusqueda)
+            .accessibilityHint(vm.usaBusquedaLocal
+                ? L.t("Sin conexión: busca entre los paraderos y tus lugares guardados",
+                      "No connection: searches stops and your saved places")
+                : L.t("Abre la búsqueda de destinos", "Opens destination search"))
             estadoBusqueda
 
             botonDestinosGuardados
@@ -114,33 +120,6 @@ struct MapSearchPanel: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.surfaceContainerLow))
     }
 
-    private var campoBusqueda: some View {
-        TextField(vm.usaBusquedaLocal
-                  ? L.t("Paradero o lugar guardado", "Stop or saved place")
-                  : L.t("¿A dónde vas hoy?", "Where to today?"),
-                  text: $vm.textoBusqueda)
-            .font(.body)
-            .accessibilityHint(vm.usaBusquedaLocal
-                ? L.t("Sin conexión: busca entre los paraderos y tus lugares guardados",
-                      "No connection: searches stops and your saved places")
-                : "")
-            .foregroundStyle(.onSurface)
-            .focused($campoEnfocado)
-            .submitLabel(.search)
-            .onSubmit {
-                campoEnfocado = false
-                vm.buscarTexto(vm.textoBusqueda)
-            }
-            .onChange(of: vm.textoBusqueda) { _, nuevo in
-                // Solo se autocompleta mientras el usuario escribe en
-                // el campo. Cuando el texto lo pone el código (al
-                // elegir un chip, un resultado o un lugar guardado) el
-                // campo no está enfocado y no hay que consultar nada.
-                guard campoEnfocado else { return }
-                vm.actualizarTextoBusqueda(nuevo)
-            }
-    }
-
     @ViewBuilder
     private var estadoBusqueda: some View {
         if vm.buscando {
@@ -150,7 +129,6 @@ struct MapSearchPanel: View {
         } else if !vm.textoBusqueda.isEmpty {
             Button {
                 vm.limpiar()
-                campoEnfocado = false
             } label: {
                 Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(.onSurfaceVariant.opacity(0.5))
@@ -159,140 +137,6 @@ struct MapSearchPanel: View {
             .accessibilityLabel(L.t("Borrar destino y ruta", "Clear destination and route"))
             .frame(minWidth: 44, minHeight: 44)
         }
-    }
-
-    @ViewBuilder
-    private var listaSugerencias: some View {
-        if mostrarResultadosLocales {
-            listaLocal
-        } else if !vm.sugerenciasBusqueda.isEmpty && campoEnfocado {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(vm.sugerenciasBusqueda.prefix(5), id: \.self) { sug in
-                    botonSugerencia(sug)
-
-                    if sug != vm.sugerenciasBusqueda.prefix(5).last {
-                        Divider()
-                    }
-                }
-            }
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.surfaceContainerLowest))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.outlineVariant.opacity(0.3), lineWidth: 0.5)
-            )
-            .transition(.opacity)
-        }
-    }
-
-    /// Resultados sin red. El encabezado explica de dónde salen.
-    private var listaLocal: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Label(ConectividadService.shared.estado == .sinConexion
-                  ? L.t("Sin conexión · datos del iPhone", "No connection · data on this iPhone")
-                  : L.t("Modo offline · datos del iPhone", "Offline mode · data on this iPhone"),
-                  systemImage: "wifi.slash")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.onSurfaceVariant)
-                .padding(.horizontal, 12)
-                .padding(.top, 10)
-                .padding(.bottom, 6)
-                .accessibilityAddTraits(.isHeader)
-            if vm.buscandoLocal && vm.sugerenciasLocales.isEmpty {
-                ProgressView(L.t("Buscando en el iPhone…", "Searching on this iPhone…"))
-                    .font(.subheadline)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 12)
-            } else if vm.sugerenciasLocales.isEmpty {
-                Text(L.t("Ningún paradero ni lugar guardado coincide. Prueba con el nombre de una avenida o de un paradero.",
-                         "No stop or saved place matches. Try the name of an avenue or a stop."))
-                    .font(.subheadline)
-                    .foregroundStyle(Color.onSurfaceVariant)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 12)
-            } else {
-                ForEach(vm.sugerenciasLocales.prefix(5)) { sugerencia in
-                    Divider()
-                    botonSugerenciaLocal(sugerencia)
-                }
-            }
-        }
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.surfaceContainerLowest))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.outlineVariant.opacity(0.3), lineWidth: 0.5)
-        )
-        .transition(.opacity)
-    }
-
-    private func botonSugerenciaLocal(_ sugerencia: SugerenciaLocal) -> some View {
-        Button {
-            campoEnfocado = false
-            vm.seleccionarSugerenciaLocal(sugerencia)
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: sugerencia.icono)
-                    .foregroundStyle(acento)
-                    .font(.body)
-                    .frame(minWidth: 22)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(sugerencia.titulo)
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(.onSurface)
-                        .lineLimit(2)
-                    Text(sugerencia.detalle)
-                        .font(.subheadline)
-                        .foregroundStyle(.onSurfaceVariant)
-                        .lineLimit(2)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(sugerencia.titulo)
-        .accessibilityValue(sugerencia.detalle)
-        .accessibilityHint(L.t("Busca una ruta hasta este lugar con los datos del iPhone",
-                               "Finds a route to this place using data on this iPhone"))
-    }
-
-    private func botonSugerencia(_ sug: MKLocalSearchCompletion) -> some View {
-        Button {
-            campoEnfocado = false
-            vm.seleccionarSugerencia(sug)
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "mappin.circle.fill")
-                    .foregroundStyle(acento)
-                    .font(.body)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(sug.title)
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(.onSurface)
-                        .lineLimit(1)
-                    if !sug.subtitle.isEmpty {
-                        Text(sug.subtitle)
-                            .font(.subheadline)
-                            .foregroundStyle(.onSurfaceVariant)
-                            .lineLimit(1)
-                    }
-                }
-                Spacer()
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-        }
-        .buttonStyle(.plain)
-        .transition(.opacity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(sug.title)
-        .accessibilityValue(sug.subtitle)
-        .accessibilityHint(L.t("Busca una ruta hasta este lugar", "Finds a route to this place"))
     }
 
     private var destinosRapidos: some View {
@@ -318,7 +162,6 @@ struct MapSearchPanel: View {
             && vm.destinoSeleccionado?.lon == destino.lon
         return Button {
             SeniasPresenter.shared.ejecutarTrasVerSenia(clave: destino.claveSenia) {
-                campoEnfocado = false
                 vm.seleccionar(destino: destino)
             }
         } label: {
