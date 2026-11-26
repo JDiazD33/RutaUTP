@@ -15615,5 +15615,54 @@
     "pt-BR": "Sem estimativa",
     "de": "Keine Schätzung",
     "zh-Hans": "暂无预计时间"
+  },
+  "Línea afectada": {
+    "en": "Affected line",
+    "fr": "Ligne concernée",
+    "pt-BR": "Linha afetada",
+    "de": "Betroffene Linie",
+    "zh-Hans": "受影响线路"
+  },
+  "Líneas afectadas": {
+    "en": "Affected lines",
+    "fr": "Lignes concernées",
+    "pt-BR": "Linhas afetadas",
+    "de": "Betroffene Linien",
+    "zh-Hans": "受影响线路"
+  },
+  "Reportado desde": {
+    "en": "Reported from",
+    "fr": "Signalé depuis",
+    "pt-BR": "Relatado a partir de",
+    "de": "Gemeldet von",
+    "zh-Hans": "报告来自"
+  },
+  "Afecta a las líneas que pasan por aquí.": {
+    "en": "Affects the lines that pass here.",
+    "fr": "Concerne les lignes qui passent par ici.",
+    "pt-BR": "Afeta as linhas que passam por aqui.",
+    "de": "Betrifft die Linien, die hier vorbeifahren.",
+    "zh-Hans": "影响经过此处的线路。"
+  },
+  "Ahora va por": {
+    "en": "Now runs along",
+    "fr": "Passe maintenant par",
+    "pt-BR": "Agora passa por",
+    "de": "Fährt jetzt über",
+    "zh-Hans": "现改经"
+  },
+  "En el mapa, la línea continua es la calle por la que va ahora; la punteada, el tramo que deja de recorrer.": {
+    "en": "On the map, the solid line is the street it now takes; the dotted one, the stretch it no longer covers.",
+    "fr": "Sur la carte, la ligne continue est la rue empruntée désormais ; la ligne pointillée, le tronçon qui n’est plus desservi.",
+    "pt-BR": "No mapa, a linha contínua é a rua por onde passa agora; a pontilhada, o trecho que deixa de percorrer.",
+    "de": "Auf der Karte ist die durchgezogene Linie die Straße, die sie jetzt nimmt; die gepunktete der Abschnitt, den sie nicht mehr befährt.",
+    "zh-Hans": "地图上，实线是现在经过的街道；虚线是不再经过的路段。"
+  },
+  "En el mapa, el tramo punteado es el que la línea deja de recorrer.": {
+    "en": "On the map, the dotted stretch is the part the line no longer covers.",
+    "fr": "Sur la carte, le tronçon pointillé est celui que la ligne ne dessert plus.",
+    "pt-BR": "No mapa, o trecho pontilhado é o que a linha deixa de percorrer.",
+    "de": "Auf der Karte ist der gepunktete Abschnitt der Teil, den die Linie nicht mehr befährt.",
+    "zh-Hans": "地图上，虚线路段是该线路不再经过的部分。"
   }
 }

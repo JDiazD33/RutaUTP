@@ -45,13 +45,14 @@ struct PuntoCambioRuta: View {
 /// Muestra de línea para la leyenda: continua o punteada, como en el mapa.
 private struct MuestraLinea: View {
     let punteada: Bool
+    var tinta: Color = MotivoCambioRuta.desvio.tinta
 
     var body: some View {
         Path { trazo in
             trazo.move(to: CGPoint(x: 2, y: 6))
             trazo.addLine(to: CGPoint(x: 26, y: 6))
         }
-        .stroke(MotivoCambioRuta.desvio.tinta,
+        .stroke(tinta,
                 style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: punteada ? [2, 6] : []))
         .frame(width: 28, height: 12)
         .accessibilityHidden(true)
@@ -126,59 +127,47 @@ struct CambiosRutaDetalleSheet: View {
         return claves.compactMap { porClave[$0] }
     }
 
-    /// «C-03 «JJ», C-07 «Z1» y M-34 «A»», sin repetir variantes homónimas.
-    private func lineas(de grupo: [RouteChangeAlert]) -> String {
+    /// Nombres únicos y ordenados de las líneas de un grupo.
+    private func nombres(de grupo: [RouteChangeAlert]) -> [String] {
         var nombres: [String] = []
         for nombre in grupo.map(nombreLinea) where !nombre.isEmpty && !nombres.contains(nombre) {
             nombres.append(nombre)
         }
-        nombres.sort { $0.localizedStandardCompare($1) == .orderedAscending }
+        return nombres.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    /// «C-03 · Letra JJ, C-07 · Letra Z1 y M-34 · Letra A», para VoiceOver.
+    private func lineas(de grupo: [RouteChangeAlert]) -> String {
+        let nombres = nombres(de: grupo)
         let formato = ListFormatter()
         formato.locale = FormatoFecha.localeActivo
         return formato.string(from: nombres) ?? nombres.joined(separator: ", ")
+    }
+
+    /// Una ficha por código de línea con sus letras: «CT-23» + «B · BC».
+    private func fichas(de grupo: [RouteChangeAlert]) -> [FichaLinea] {
+        var fichas: [FichaLinea] = []
+        for nombre in nombres(de: grupo) {
+            let partes = nombre.components(separatedBy: L.t(" · Letra ", " · Letter "))
+            let codigo = partes[0]
+            let letra = partes.count > 1 ? partes[1] : nil
+            if let indice = fichas.firstIndex(where: { $0.codigo == codigo }) {
+                if let letra { fichas[indice].letras.append(letra) }
+            } else {
+                fichas.append(FichaLinea(codigo: codigo, letras: letra.map { [$0] } ?? []))
+            }
+        }
+        return fichas
     }
 
     var body: some View {
         NavigationStack {
             List {
                 ForEach(grupos, id: \.first?.id) { grupo in
-                    let aviso = grupo[0]
                     Section {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Label(aviso.motivo.tituloAviso, systemImage: aviso.motivo.icono)
-                                .font(.headline)
-                                .foregroundStyle(aviso.motivo.tinta)
-                            let linea = lineas(de: grupo)
-                            if !linea.isEmpty {
-                                Text(aviso.motivo.cambiaRecorrido ? linea
-                                     : L.f("Reportado desde {0}. Afecta a las líneas que pasan por aquí.",
-                                           "Reported from {0}. Affects the lines that pass here.", [linea]))
-                                    .font(.subheadline.weight(aviso.motivo.cambiaRecorrido ? .semibold : .regular))
-                            }
-                            Text(aviso.place)
-                                .font(.body)
-                            if let via = aviso.textoVia {
-                                Label(via, systemImage: "arrow.triangle.turn.up.right.diamond")
-                                    .font(.body.weight(.medium))
-                            }
-                            if grupo.contains(where: { !$0.calleNueva.isEmpty }) {
-                                Text(L.t("La línea continua es la calle por la que va ahora; la punteada, el tramo que deja de recorrer.",
-                                         "The solid line is the street it now takes; the dotted one, the stretch it no longer covers."))
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
-                            } else if aviso.coordenadaFin != nil {
-                                Text(L.t("El tramo punteado del mapa es el que la línea deja de recorrer.",
-                                         "The dotted stretch on the map is the part the line no longer covers."))
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Text(aviso.detalleVigencia)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 4)
-                        .accessibilityElement(children: .combine)
+                        TarjetaCambioRuta(aviso: grupo[0], fichas: fichas(de: grupo),
+                                          lineasAccesibles: lineas(de: grupo),
+                                          tieneCalleNueva: grupo.contains { !$0.calleNueva.isEmpty })
                     }
                 }
                 Section {
@@ -225,6 +214,188 @@ struct CambiosRutaDetalleSheet: View {
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .seguirTemaForzado()
+    }
+}
+
+/// Código de línea con las letras afectadas.
+private struct FichaLinea: Identifiable {
+    let codigo: String
+    var letras: [String]
+    var id: String { codigo }
+}
+
+/// Un cambio confirmado: motivo y lugar, líneas como fichas, la vía nueva y la
+/// leyenda del trazo con las mismas muestras que el mapa.
+private struct TarjetaCambioRuta: View {
+    let aviso: RouteChangeAlert
+    let fichas: [FichaLinea]
+    let lineasAccesibles: String
+    let tieneCalleNueva: Bool
+    @ScaledMetric(relativeTo: .headline) private var lado: CGFloat = 36
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: aviso.motivo.icono)
+                    .font(.headline)
+                    .foregroundStyle(aviso.motivo.tinta)
+                    .frame(width: lado, height: lado)
+                    .background(aviso.motivo.tinta.opacity(0.16),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(aviso.motivo.tituloAviso)
+                        .font(.headline)
+                        .foregroundStyle(aviso.motivo.tinta)
+                    Text(aviso.place)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if !fichas.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(aviso.motivo.cambiaRecorrido
+                         ? (fichas.count == 1 ? L.t("Línea afectada", "Affected line")
+                                              : L.t("Líneas afectadas", "Affected lines"))
+                         : L.t("Reportado desde", "Reported from"))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    FlujoFichas(espacio: 6) {
+                        ForEach(fichas) { ficha in
+                            FichaLineaVista(ficha: ficha)
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(lineasAccesibles)
+                    if !aviso.motivo.cambiaRecorrido {
+                        Text(L.t("Afecta a las líneas que pasan por aquí.",
+                                 "Affects the lines that pass here."))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            if let via = aviso.via?.trimmingCharacters(in: .whitespacesAndNewlines), !via.isEmpty {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
+                        .foregroundStyle(aviso.motivo.tinta)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L.t("Ahora va por", "Now runs along"))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        Text(via)
+                            .font(.body.weight(.medium))
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(aviso.motivo.tinta.opacity(0.1),
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityElement(children: .combine)
+            }
+
+            if tieneCalleNueva || aviso.coordenadaFin != nil {
+                VStack(alignment: .leading, spacing: 6) {
+                    if tieneCalleNueva {
+                        Label {
+                            Text(L.t("Calle por la que va ahora", "Street it now takes"))
+                        } icon: {
+                            MuestraLinea(punteada: false, tinta: aviso.motivo.tinta)
+                        }
+                    }
+                    Label {
+                        Text(L.t("Tramo que deja de recorrer", "Stretch it no longer covers"))
+                    } icon: {
+                        MuestraLinea(punteada: true, tinta: aviso.motivo.tinta)
+                    }
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(tieneCalleNueva
+                    ? L.t("En el mapa, la línea continua es la calle por la que va ahora; la punteada, el tramo que deja de recorrer.",
+                          "On the map, the solid line is the street it now takes; the dotted one, the stretch it no longer covers.")
+                    : L.t("En el mapa, el tramo punteado es el que la línea deja de recorrer.",
+                          "On the map, the dotted stretch is the part the line no longer covers."))
+            }
+
+            Divider()
+
+            Label(aviso.detalleVigencia,
+                  systemImage: aviso.esSimulado ? "theatermasks" : "person.2")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 6)
+    }
+}
+
+/// Ficha de una línea: código en negrita y sus letras.
+private struct FichaLineaVista: View {
+    let ficha: FichaLinea
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(ficha.codigo)
+                .font(.subheadline.weight(.bold))
+                .monospacedDigit()
+            if !ficha.letras.isEmpty {
+                Text(ficha.letras.joined(separator: " · "))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+    }
+}
+
+/// Coloca las fichas en filas y salta de línea cuando no caben.
+private struct FlujoFichas: Layout {
+    var espacio: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let filas = filas(ancho: proposal.width ?? .infinity, subviews: subviews)
+        let alto = filas.map(\.alto).reduce(0, +) + espacio * CGFloat(max(filas.count - 1, 0))
+        let ancho = filas.map(\.ancho).max() ?? 0
+        return CGSize(width: proposal.width ?? ancho, height: alto)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for fila in filas(ancho: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+            for indice in fila.indices {
+                let tamano = subviews[indice].sizeThatFits(.unspecified)
+                subviews[indice].place(at: CGPoint(x: x, y: y),
+                                       proposal: ProposedViewSize(width: min(tamano.width, bounds.width),
+                                                                  height: tamano.height))
+                x += tamano.width + espacio
+            }
+            y += fila.alto + espacio
+        }
+    }
+
+    private func filas(ancho: CGFloat, subviews: Subviews) -> [(indices: [Int], ancho: CGFloat, alto: CGFloat)] {
+        var filas: [(indices: [Int], ancho: CGFloat, alto: CGFloat)] = []
+        var actual: (indices: [Int], ancho: CGFloat, alto: CGFloat) = ([], 0, 0)
+        for indice in subviews.indices {
+            let tamano = subviews[indice].sizeThatFits(.unspecified)
+            let necesario = actual.indices.isEmpty ? tamano.width : actual.ancho + espacio + tamano.width
+            if !actual.indices.isEmpty && necesario > ancho {
+                filas.append(actual)
+                actual = ([indice], min(tamano.width, ancho), tamano.height)
+            } else {
+                actual = (actual.indices + [indice], min(necesario, ancho), max(actual.alto, tamano.height))
+            }
+        }
+        if !actual.indices.isEmpty { filas.append(actual) }
+        return filas
     }
 }
 
