@@ -2,8 +2,9 @@
 //  PromocionesEnRuta.swift
 //  RutaUTP
 //
-//  Motor de las promociones del demo de seguimiento. Decide qué locales
-//  acompañan al viaje, cuál ocupa la ranura del panel y cuándo destacar uno al
+//  Motor de las promociones en ruta, compartido por el Mapa y el demo de
+//  seguimiento. Decide qué locales acompañan al viaje, cuáles caben en el mapa
+//  sin amontonarse, cuál ocupa la ranura del panel y cuándo destacar uno al
 //  acercarse, con tope de frecuencia. Es lógica pura: recibe la geometría del
 //  recorrido y el catálogo y devuelve decisiones, sin vistas ni estado global,
 //  para poder llevarla a un backend o a otra plataforma sin tocar la interfaz.
@@ -105,6 +106,41 @@ enum PromocionesEnRuta {
             .sorted { ($0.1, $0.0.id) < ($1.1, $1.0.id) }
             .prefix(limite)
             .map(\.0)
+    }
+
+    /// Distancia desde el inicio hasta cada punto del recorrido: la entrada
+    /// `acumuladas` de `corredor` para una ruta que no la trae calculada.
+    static func acumuladas(_ ruta: [CLLocationCoordinate2D]) -> [Double] {
+        guard var anterior = ruta.first else { return [] }
+        var resultado = [0.0]
+        resultado.reserveCapacity(ruta.count)
+        for punto in ruta.dropFirst() {
+            resultado.append(resultado[resultado.count - 1] + NegociosService.distanciaMetros(anterior, punto))
+            anterior = punto
+        }
+        return resultado
+    }
+
+    /// Burbujas que caben en el mapa: locales del corredor que `incluir`
+    /// acepta (el área visible), separados `separacionM` entre sí para no
+    /// amontonarse. Quien llama deriva la separación del zoom. Entra primero
+    /// `prioritario` (el local que late) y después los más pegados a la ruta.
+    /// Se devuelven en orden de recorrido.
+    static func espaciadas(_ corredor: [PromocionEnRuta], separacionM: Double, limite: Int,
+                           prioritario: String? = nil,
+                           incluir: (CLLocationCoordinate2D) -> Bool = { _ in true }) -> [PromocionEnRuta] {
+        let candidatas = corredor.filter { incluir($0.negocio.coordinate) }.sorted { a, b in
+            if (a.id == prioritario) != (b.id == prioritario) { return a.id == prioritario }
+            return (a.desvioM, a.metrosEnRuta, a.id) < (b.desvioM, b.metrosEnRuta, b.id)
+        }
+        var elegidas: [PromocionEnRuta] = []
+        for candidata in candidatas where elegidas.count < limite {
+            let libre = elegidas.allSatisfy {
+                NegociosService.distanciaMetros($0.negocio.coordinate, candidata.negocio.coordinate) >= separacionM
+            }
+            if libre { elegidas.append(candidata) }
+        }
+        return elegidas.sorted { ($0.metrosEnRuta, $0.id) < ($1.metrosEnRuta, $1.id) }
     }
 
     /// Plano local en metros alrededor de la ruta. Suficiente para corredores

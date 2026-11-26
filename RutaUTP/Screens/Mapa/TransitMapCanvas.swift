@@ -97,6 +97,7 @@ struct TransitMapCanvas: View {
                         onCameraChange(context)
                         onPlacementPointChange(proxy.convert(punto, from: .local))
                         onCameraEnd()
+                        vm.actualizarAreaNegocios(context.region)
                     }
                     .onChange(of: modoColocarMarcador) { _, colocando in
                         if colocando {
@@ -109,6 +110,12 @@ struct TransitMapCanvas: View {
                         onCameraEnd()
                     }
             }
+        }
+        // Publicar las burbujas fuera del callback de MapKit y agrupar
+        // movimientos rápidos del mapa, como en el demo de seguimiento.
+        .task(id: vm.revisionAreaNegocios) {
+            do { try await Task.sleep(for: .milliseconds(180)) } catch { return }
+            vm.refrescarNegociosEnMapa()
         }
         .ignoresSafeArea()
     }
@@ -139,6 +146,27 @@ struct TransitMapCanvas: View {
                 MapPolyline(coordinates: trazo.coordenadas)
                     .stroke(trazo.color, style: trazo.estilo)
             }
+
+            // Negocios con cupón junto a la ruta o al viaje, por debajo de
+            // paraderos y micros. Al tocarlos se abre su ficha en una hoja; la
+            // burbuja del local cercano late.
+            ForEach(vm.negociosEnMapa) { negocio in
+                Annotation(negocio.nombre, coordinate: negocio.coordinate, anchor: .bottom) {
+                    Button {
+                        AppHaptics.impact(.light)
+                        vm.abrirNegocio(negocio)
+                    } label: {
+                        NegocioBubbleMarker(negocio: negocio,
+                                            seleccionado: vm.negocioSeleccionado?.id == negocio.id,
+                                            destacado: vm.negocioDestacadoID == negocio.id)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(vm.negocioSeleccionado?.id == negocio.id ? .isSelected : [])
+                }
+                // Abierto, la burbuja ya muestra el nombre.
+                .annotationTitles(vm.negocioSeleccionado?.id == negocio.id ? .hidden : .automatic)
+            }
+
             if let rutaViaje {
                 if let resto = TramoViaje(plan: vm.itinerario, rutaViaje: rutaViaje) {
                     if let transfer = resto.transbordo {
@@ -281,12 +309,17 @@ private struct TrazoMapa: Identifiable {
 /// El tramo del pasajero durante el viaje: desde donde sube hasta donde baja,
 /// con el transbordo y la caminata final si los hay. `nil` si no hay destino o
 /// si la línea del viaje no es la de la ruta calculada.
-private struct TramoViaje {
+struct TramoViaje {
     let bus: [CLLocationCoordinate2D]
     let transbordo: TransitTransfer?
     let caminata: [CLLocationCoordinate2D]
     let bajada: ParaderoGTFS
     let numeroBajada: String
+
+    /// Todo lo que queda por recorrer, en orden: el corredor de los negocios.
+    var recorrido: [CLLocationCoordinate2D] {
+        bus + (transbordo.map { $0.walk + $0.busDibujo } ?? []) + caminata
+    }
 
     init?(plan: TransitItinerary?, rutaViaje: DetectionRouteGeometry) {
         guard let plan else { return nil }

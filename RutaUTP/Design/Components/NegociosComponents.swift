@@ -3,9 +3,8 @@
 //  RutaUTP
 //
 //  UI de los "negocios en ruta": burbuja del mapa + card de detalle con
-//  cupón (el ticket vive en CuponTicket.swift). Nace en la vista de Tracking
-//  (el usuario viajando en el micro); cuando la feature pase al mapa
-//  principal, estos mismos componentes sirven sin cambios.
+//  cupón (el ticket vive en CuponTicket.swift). La comparten el Mapa (ruta y
+//  viaje), el demo de seguimiento y Mis cupones de Perfil.
 //
 //  Regla visual: lo patrocinado se distingue (badge + borde de categoría),
 //  nunca se disfraza de contenido orgánico. La confianza es el activo.
@@ -342,6 +341,28 @@ struct NegocioDetailCard: View {
         dynamicTypeSize.isAccessibilitySize
             ? AnyShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             : AnyShape(Capsule())
+    }
+}
+
+// MARK: - Hoja de la ficha
+
+/// La ficha del local en una hoja de media altura, ampliable: la misma al
+/// tocar una burbuja del Mapa y al abrir un cupón de Mis cupones.
+struct FichaNegocioSheet: View {
+    let negocio: Negocio
+    /// Posición del usuario, para la distancia; nil la oculta.
+    var ubicacion: CLLocationCoordinate2D?
+    let onClose: () -> Void
+
+    var body: some View {
+        ScrollView {
+            NegocioDetailCard(negocio: negocio, ubicacion: ubicacion, onClose: onClose)
+                .padding(20)
+        }
+        .background(Color.appBackground)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .seguirTemaForzado()
     }
 }
 

@@ -7,6 +7,7 @@
 //   - textoBusqueda (binding del TextField)
 //   - destinoSeleccionado (chip activo)
 //   - busesAnimados (buses simulados sobre shapes reales del feed GTFS)
+//   - negociosEnMapa (locales con cupón junto a la ruta o al viaje, ver +Negocios)
 //
 //  El timer se inicia al seleccionar destino y se detiene al limpiar
 //  o al desaparecer la vista.
@@ -148,6 +149,27 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
     /// Avisos por opción de ruta. Evita volver a proyectar cada aviso sobre el
     /// recorrido en cada redibujado del panel.
     @ObservationIgnored var cambiosPorOpcion: [[String]: [String]] = [:]
+
+    // Negocios con cupón a lo largo del recorrido (ver +Negocios).
+    /// Burbujas visibles: el corredor de la ruta, espaciado según el área del mapa.
+    var negociosEnMapa: [Negocio] = []
+    /// Local abierto en su ficha. Sigue en el mapa aunque salga del área visible.
+    var negocioSeleccionado: Negocio? {
+        didSet {
+            guard oldValue?.id != negocioSeleccionado?.id else { return }
+            refrescarNegociosEnMapa()
+        }
+    }
+    /// Local con cupón a pocos metros de la posición: su burbuja late.
+    var negocioDestacadoID: String?
+    /// Sube cuando el área visible cambia lo bastante para elegir otras burbujas.
+    var revisionAreaNegocios = 0
+    /// Locales con cupón vigente junto al recorrido, en orden de recorrido.
+    @ObservationIgnored var corredorNegocios: [PromocionEnRuta] = []
+    /// Recorrido del corredor vigente: repetir el mismo no lo recalcula.
+    @ObservationIgnored var claveCorredorNegocios: [String]?
+    @ObservationIgnored var areaNegocios: MKCoordinateRegion?
+    @ObservationIgnored var ultimaPosicionNegocios: CLLocationCoordinate2D?
 
     // Buses Animados en Tiempo Real
     /// Estado VIVO de la simulación: avanza en cada tick (10 Hz) y NO se
@@ -410,6 +432,7 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
                     guard UbicacionPuntual.esValida(location, ahora: Date()) else { continue }
                     let isInitialFix = (self.userRealCoordinate == nil)
                     self.userRealCoordinate = location.coordinate
+                    self.actualizarNegocioCercano()
                     let pidioRecentrar = self.recentrarAlRecibirUbicacion
                     self.recentrarAlRecibirUbicacion = false
                     if isInitialFix {

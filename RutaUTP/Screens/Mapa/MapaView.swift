@@ -7,6 +7,8 @@
 //  - Header con botón de menú y título "Mapa".
 //  - Panel de búsqueda con TextField funcional y chips de destino.
 //  - Al seleccionar destino: mapa hace zoom + traza la ruta con buses animados.
+//  - Con ruta o viaje: negocios con cupón junto al recorrido; su ficha se
+//    abre en una hoja y el cupón se guarda en Mis cupones.
 //  - Bottom panel con botón REPORTAR y cards de buses.
 //
 
@@ -111,6 +113,18 @@ private struct MapaScreenContent: View {
     }
     private var viajeActivo: Bool {
         trackingCoordinator.isEnabled && trackingCoordinator.selectedTripRoute != nil
+    }
+
+    /// Cambia con el recorrido que acompañan los negocios con cupón: la guía
+    /// instalada o el tramo del viaje.
+    private var claveNegociosEnRuta: [String] {
+        [viajeActivo ? trackingCoordinator.selectedTripRoute?.id ?? "" : "",
+         vm.itinerario == nil ? "" : String(vm.itinerarioFocusTick)]
+    }
+
+    /// Los negocios aparecen en cuanto hay ruta y siguen durante el viaje.
+    private func prepararNegociosEnRuta() {
+        vm.prepararNegociosEnRuta(rutaViaje: viajeActivo ? trackingCoordinator.selectedTripRoute : nil)
     }
 
     var body: some View {
@@ -289,6 +303,7 @@ private struct MapaScreenContent: View {
             vm.iniciarGPS()
             vm.refrescarDestinos() // chips: refleja lo guardado en Guardado
             consumirDestinoPendiente()
+            prepararNegociosEnRuta()
         }
         .onDisappear {
             pantallaVisible = false
@@ -317,6 +332,9 @@ private struct MapaScreenContent: View {
         }
         .onChange(of: trackingCoordinator.tripStartedAt, initial: true) { _, _ in
             prepararVistaDeViaje()
+        }
+        .onChange(of: claveNegociosEnRuta) { _, _ in
+            prepararNegociosEnRuta()
         }
         .onChange(of: viajeActivo) { _, active in
             vm.actualizarActividadVisual(pantallaVisible && scenePhase == .active && !active)
@@ -395,6 +413,12 @@ private struct MapaScreenContent: View {
         }
         .sheet(isPresented: $showRouteAlternatives) {
             RouteAlternativesSheet(vm: vm)
+        }
+        // Ficha del local tocado en el mapa: promoción, cupón y guardar.
+        .sheet(item: $vm.negocioSeleccionado) { negocio in
+            FichaNegocioSheet(negocio: negocio, ubicacion: vm.userRealCoordinate) {
+                vm.negocioSeleccionado = nil
+            }
         }
         .sheet(isPresented: $showReportarSheet) {
             // La ruta del itinerario calculado entra ya seleccionada: si el
@@ -510,7 +534,7 @@ private struct MapaScreenContent: View {
                     // Mantener el recordatorio pendiente sin interrumpir otras pantallas.
                     guard scenePhase == .active else { return }
                     if !showReportarSheet && !showElegirEnMapa && !showDestinosGuardados && !showRouteAlternatives && !routeDetailsPresented && !mostrarDrawer && !modoColocarMarcador
-                        && vm.busSeleccionado == nil && !mostrarBuscador {
+                        && vm.busSeleccionado == nil && vm.negocioSeleccionado == nil && !mostrarBuscador {
                         boardingReminderDate = nil
                         showBoardingConfirmation = true
                         return

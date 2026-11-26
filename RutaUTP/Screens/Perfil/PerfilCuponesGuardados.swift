@@ -143,14 +143,7 @@ struct PerfilCuponesGuardados: View {
                      "The data was not reset. Retry reading and check available storage."))
         }
         .sheet(item: $seleccionado, onDismiss: actualizar) { negocio in
-            ScrollView {
-                NegocioDetailCard(negocio: negocio, ubicacion: nil) { seleccionado = nil }
-                    .padding(20)
-            }
-            .background(Color.appBackground)
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
-            .seguirTemaForzado()
+            FichaNegocioSheet(negocio: negocio) { seleccionado = nil }
         }
     }
 
