@@ -19,6 +19,9 @@ enum VarianteTransporte3D: String, CaseIterable, Identifiable {
     case original, detallado
     var id: String { rawValue }
 
+    /// Variante elegida por la persona; la precarga empieza por ella.
+    static let claveGuardada = "transportes3d.variante"
+
     var nombre: String {
         switch self {
         case .original: return L.t("Original", "Original")
@@ -113,37 +116,29 @@ struct PanelTransporte3D: View {
     var identificacion: IdentificacionRuta3D? = nil
     var activo = true
     /// En el detalle de ruta el panel queda bajo el mapa, casi siempre fuera
-    /// de la pantalla al entrar. Con `true`, el visor espera a que el panel se
-    /// vea dentro del scroll y a que el desplazamiento se detenga antes de
-    /// crear RealityKit.
-    var esperarVisibilidad = false
+    /// de la pantalla al entrar. Con `true`, el visor se prepara en cuanto
+    /// termina la entrada, sin esperar a que el panel se vea: al llegar a él,
+    /// el modelo ya está dibujado. Si hay que arrancar RealityKit, espera
+    /// además a que el desplazamiento se detenga.
+    var dentroDeScroll = false
     @Environment(\.scenePhase) private var scenePhase
-    @AppStorage("transportes3d.variante") private var variante: VarianteTransporte3D = .original
+    @AppStorage(VarianteTransporte3D.claveGuardada) private var variante: VarianteTransporte3D = .original
     @State private var estado: EstadoTransporte3D = .cargando
     @State private var intento = 0
     @State private var orden: OrdenTransporte3D?
-    /// RealityKit crea el `ARView` (y su sesión gráfica) dentro del `init` de
-    /// la vista UIKit. Montarlo cuando la sección entra en pantalla durante la
-    /// transición del detalle costaba fotogramas en las líneas con modelo y no
-    /// en las que muestran «próximamente». Se espera a que la transición
-    /// termine para que todas las rutas respondan igual.
+    /// RealityKit arranca su motor gráfico dentro del `init` del `ARView`:
+    /// es la parte más cara de mostrar el modelo. Montarlo durante la
+    /// transición del detalle costaba fotogramas, y esperar a que el panel se
+    /// viera hacía que el modelo tardara en aparecer en todas las líneas.
     ///
-    /// Aun diferido, crear el `ARView` sigue siendo la parte más cara de la
-    /// primera entrada, y ocurría aunque el panel estuviera fuera de la
-    /// pantalla. En el detalle se monta cuando el panel ya se ve y el scroll
-    /// se detuvo un momento; una vez montado se conserva.
-    ///
-    /// La espera usaba `onScrollVisibilityChange`, que solo existe en iOS 18:
-    /// en iOS 17 el visor se creaba 350 ms después de entrar, dentro de la
-    /// animación de entrada. Ahora la visibilidad se mide igual en ambas
-    /// versiones y el visor no se crea mientras el contenido se desplaza.
+    /// Ahora `ReservaVisor3D` conserva la vista con su motor entre una línea y
+    /// la siguiente, y `CatalogoModelos3D` guarda los modelos ya leídos. Con
+    /// una vista preparada, el visor se monta al terminar la entrada aunque el
+    /// contenido se desplace. Sin ella (la primera vez, o tras el segundo
+    /// plano) espera también a que el contenido lleve un momento quieto. Una
+    /// vez montado se conserva.
     @State private var visorListo = false
-    @State private var visibleEnScroll = false
     @State private var seguimiento = SeguimientoScroll()
-
-    private var puedeMontarVisor: Bool {
-        esperarVisibilidad ? visibleEnScroll : true
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -207,9 +202,7 @@ struct PanelTransporte3D: View {
                     .accessibilityIdentifier("transportes3d.modelo")
             }
             if !modeloListo && estado != .fallo {
-                ProgressView(L.t("Cargando modelo…", "Loading model…"))
-                    .tint(Color(UIColor.darkGray))
-                    .foregroundStyle(Color(UIColor.darkGray))
+                IndicadorCargaModelo()
             } else if estado == .fallo {
                 VStack(spacing: 12) {
                     Image(systemName: "cube.transparent")
@@ -228,21 +221,18 @@ struct PanelTransporte3D: View {
         }
         .frame(height: 340)
         .clipShape(RoundedRectangle(cornerRadius: 24))
-        .modifier(VisibilidadEnScroll(activa: esperarVisibilidad, visible: $visibleEnScroll,
-                                      seguimiento: seguimiento))
-        .task(id: puedeMontarVisor) {
-            guard puedeMontarVisor, !visorListo else { return }
-            if esperarVisibilidad {
-                // Crear el visor detiene la interfaz un instante: se espera a
-                // que termine la entrada de la pantalla y a que el contenido
-                // lleve un momento quieto.
-                while !Task.isCancelled, !seguimiento.enReposo {
-                    try? await Task.sleep(for: .milliseconds(120))
-                }
-            } else {
-                try? await Task.sleep(for: .milliseconds(500))
+        .modifier(SeguimientoDesplazamiento(activo: dentroDeScroll, seguimiento: seguimiento))
+        .task {
+            guard !visorListo else { return }
+            // En el detalle basta con que termine el fundido de la sección.
+            // La galería es una hoja: se espera a que termine de subir.
+            while !Task.isCancelled {
+                let preparada = ReservaVisor3D.hayVistaLista
+                let entrada: TimeInterval = dentroDeScroll ? 0.25 : (preparada ? 0.35 : 0.5)
+                if seguimiento.puedeMontar(tras: entrada, conVistaPreparada: preparada) { break }
+                try? await Task.sleep(for: .milliseconds(50))
             }
-            guard !Task.isCancelled, puedeMontarVisor else { return }
+            guard !Task.isCancelled else { return }
             visorListo = true
         }
     }
@@ -308,45 +298,56 @@ private struct SelectorTransporte3D<Opcion: Hashable & RawRepresentable>: View w
     }
 }
 
-/// Momento del último desplazamiento del panel. No es estado de la vista:
-/// actualizarlo en cada fotograma del scroll no vuelve a evaluar ningún `body`.
+/// «Cargando modelo…» solo aparece si la carga se alarga. Con el modelo ya en
+/// memoria el visor queda listo antes y el indicador no llega a parpadear.
+private struct IndicadorCargaModelo: View {
+    @State private var visible = false
+
+    var body: some View {
+        ProgressView(L.t("Cargando modelo…", "Loading model…"))
+            .tint(Color(UIColor.darkGray))
+            .foregroundStyle(Color(UIColor.darkGray))
+            .opacity(visible ? 1 : 0)
+            .accessibilityHidden(!visible)
+            .task {
+                try? await Task.sleep(for: .milliseconds(400))
+                guard !Task.isCancelled else { return }
+                visible = true
+            }
+    }
+}
+
+/// Momento en que se creó el panel y de su último desplazamiento. No es estado
+/// de la vista: actualizarlo en cada fotograma del scroll no vuelve a evaluar
+/// ningún `body`.
 private final class SeguimientoScroll {
     private let creado = Date()
     var ultimoMovimiento = Date.distantPast
 
-    /// La pantalla ya terminó de entrar y el contenido lleva un momento quieto.
-    var enReposo: Bool {
+    /// La entrada del panel terminó y, si hay que arrancar RealityKit, el
+    /// contenido lleva un momento quieto: crear el motor detiene la interfaz
+    /// un instante y no debe coincidir con un desplazamiento.
+    func puedeMontar(tras entrada: TimeInterval, conVistaPreparada preparada: Bool) -> Bool {
         let ahora = Date()
-        return ahora.timeIntervalSince(creado) >= 0.7 && ahora.timeIntervalSince(ultimoMovimiento) >= 0.3
+        guard ahora.timeIntervalSince(creado) >= entrada else { return false }
+        return preparada || ahora.timeIntervalSince(ultimoMovimiento) >= 0.25
     }
 }
 
-/// Informa si el panel se ve dentro del scroll que lo contiene y anota cada
-/// desplazamiento. Fuera de un scroll el panel cuenta como visible.
-private struct VisibilidadEnScroll: ViewModifier {
-    let activa: Bool
-    @Binding var visible: Bool
+/// Anota cada desplazamiento del scroll que contiene el panel. Fuera de un
+/// scroll no hay nada que anotar.
+private struct SeguimientoDesplazamiento: ViewModifier {
+    let activo: Bool
     let seguimiento: SeguimientoScroll
 
-    private struct Marco: Equatable {
-        let visible: Bool
-        /// Posición del panel en tramos de 24 puntos: basta para saber que se movió.
-        let tramo: Int
-    }
-
     func body(content: Content) -> some View {
-        if activa {
-            content.onGeometryChange(for: Marco.self) { proxy in
-                let propio = CGRect(origin: .zero, size: proxy.size)
-                guard propio.height > 0, let ventana = proxy.bounds(of: .scrollView) else {
-                    return Marco(visible: true, tramo: 0)
-                }
-                let visto = propio.intersection(ventana)
-                let fraccion = visto.isNull ? 0 : visto.height / propio.height
-                return Marco(visible: fraccion >= 0.25, tramo: Int((ventana.minY / 24).rounded(.down)))
-            } action: { marco in
+        if activo {
+            content.onGeometryChange(for: Int.self) { proxy in
+                // Posición del panel en tramos de 24 puntos: basta para saber que se movió.
+                guard let ventana = proxy.bounds(of: .scrollView) else { return 0 }
+                return Int((ventana.minY / 24).rounded(.down))
+            } action: { _ in
                 seguimiento.ultimoMovimiento = Date()
-                if visible != marco.visible { visible = marco.visible }
             }
         } else {
             content

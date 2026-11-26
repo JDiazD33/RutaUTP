@@ -52,6 +52,9 @@ struct RutasView: View {
         .task {
             await viewModel.cargar()
             guard !Task.isCancelled else { return }
+            // Los modelos 3D y RealityKit quedan listos antes de abrir una
+            // línea: «Reconoce tu transporte» aparece sin esperar.
+            PrecargaTransportes3D.preparar()
             procesarHookDebug()
             consumirLugarCercano()
             consumirRutaPendiente()

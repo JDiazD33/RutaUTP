@@ -33,7 +33,8 @@ struct VisorTransporte3D: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(estado: $estado) }
 
     func makeUIView(context: Context) -> VistaTransporte3D {
-        let view = VistaTransporte3D()
+        // Reutiliza la vista de otra línea si queda una: su motor ya está en marcha.
+        let view = ReservaVisor3D.tomar()
         view.cambioEstado = { [weak coordinator = context.coordinator] nuevo, generacion in
             coordinator?.publicar(nuevo, generacion: generacion)
         }
@@ -48,7 +49,7 @@ struct VisorTransporte3D: UIViewRepresentable {
 
     static func dismantleUIView(_ view: VistaTransporte3D, coordinator: Coordinator) {
         coordinator.generacion = nil
-        view.cerrar()
+        ReservaVisor3D.devolver(view)
     }
 }
 
@@ -64,7 +65,6 @@ final class VistaTransporte3D: UIView, UIGestureRecognizerDelegate {
     private var carrocerias: [(Entity, [Int])] = []
     private var identificacion: IdentificacionRuta3D?
     private var carga: Task<Void, Never>?
-    private var cargaAnterior: AnyCancellable?
     private var generacion = UUID()
     private var recurso: String?
     private var ultimaOrden: UUID?
@@ -138,39 +138,27 @@ final class VistaTransporte3D: UIView, UIGestureRecognizerDelegate {
     private func cargar(_ tipo: TipoTransporte3D, variante: VarianteTransporte3D) {
         generacion = UUID()
         carga?.cancel()
-        cargaAnterior?.cancel()
         modelo?.removeFromParent()
         modelo = nil
         contornos.removeAll()
         carrocerias.removeAll()
-        let solicitud = generacion
-        publicarEstado(.cargando)
-        guard let url = Bundle.main.url(forResource: tipo.rawValue, withExtension: "usdz", subdirectory: variante.subdirectorioRecurso) else {
-            publicarEstado(.fallo)
+        // Ya leído en esta sesión: el modelo se presenta en este mismo
+        // fotograma, sin pasar por «Cargando modelo…».
+        if let copia = CatalogoModelos3D.compartido.copiaInmediata(tipo, variante) {
+            presentar(copia, tipo: tipo, variante: variante)
             return
         }
-        if #available(iOS 18.0, *) {
-            carga = Task { @MainActor [weak self] in
-                do {
-                    let entidad = try await Entity(contentsOf: url)
-                    guard !Task.isCancelled, let self, self.generacion == solicitud else { return }
-                    self.presentar(entidad, tipo: tipo, variante: variante)
-                } catch {
-                    guard !Task.isCancelled, let self, self.generacion == solicitud else { return }
-                    self.publicarEstado(.fallo)
-                }
+        let solicitud = generacion
+        publicarEstado(.cargando)
+        carga = Task { @MainActor [weak self] in
+            do {
+                let entidad = try await CatalogoModelos3D.compartido.copia(tipo, variante)
+                guard !Task.isCancelled, let self, self.generacion == solicitud else { return }
+                self.presentar(entidad, tipo: tipo, variante: variante)
+            } catch {
+                guard !Task.isCancelled, let self, self.generacion == solicitud else { return }
+                self.publicarEstado(.fallo)
             }
-        } else {
-            // La version asincrona de Combine mantiene compatibilidad con iOS 17.5.
-            cargaAnterior = Entity.loadAsync(contentsOf: url)
-                .receive(on: DispatchQueue.main)
-                .sink { [weak self] resultado in
-                    guard let self, self.generacion == solicitud else { return }
-                    if case .failure = resultado { self.publicarEstado(.fallo) }
-                } receiveValue: { [weak self] entidad in
-                    guard let self, self.generacion == solicitud else { return }
-                    self.presentar(entidad, tipo: tipo, variante: variante)
-                }
         }
     }
 
@@ -424,16 +412,232 @@ final class VistaTransporte3D: UIView, UIGestureRecognizerDelegate {
         gestureRecognizer.view === render && otherGestureRecognizer.view === render
     }
 
-    func cerrar() {
+    /// Deja la vista vacía para otra pantalla. Conserva la cámara, las luces
+    /// y el motor de RealityKit; descarta el modelo y los avisos pendientes.
+    func reiniciar() {
         generacion = UUID()
         carga?.cancel()
         carga = nil
-        cargaAnterior?.cancel()
-        cargaAnterior = nil
+        modelo?.removeFromParent()
         modelo = nil
         contornos.removeAll()
         carrocerias.removeAll()
-        render.scene.anchors.removeAll()
+        identificacion = nil
+        recurso = nil
+        ultimaOrden = nil
         cambioEstado = nil
+        // La siguiente pantalla puede tener otro tamaño: se vuelve a encuadrar.
+        tamanoAnterior = .zero
+    }
+
+    /// Vacía también la escena antes de soltar la vista.
+    func liberar() {
+        reiniciar()
+        render.scene.anchors.removeAll()
+    }
+}
+
+/// Cada USDZ se lee una sola vez por sesión. El visor recibe copias: comparten
+/// las mallas con la plantilla y llevan sus propios materiales, pintura y
+/// cartel, así que cambiarlos no altera la plantilla.
+@MainActor
+final class CatalogoModelos3D {
+    static let compartido = CatalogoModelos3D()
+
+    private struct Clave: Hashable {
+        let tipo: TipoTransporte3D
+        let variante: VarianteTransporte3D
+    }
+
+    private var plantillas: [Clave: Entity] = [:]
+    private var lecturas: [Clave: Task<Entity, Error>] = [:]
+    private var suscripciones: [Clave: AnyCancellable] = [:]
+    private var precarga: Task<Void, Never>?
+
+    private init() {}
+
+    /// Copia lista para presentar sin esperar, si el modelo ya se leyó.
+    func copiaInmediata(_ tipo: TipoTransporte3D, _ variante: VarianteTransporte3D) -> Entity? {
+        plantillas[Clave(tipo: tipo, variante: variante)]?.clone(recursive: true)
+    }
+
+    /// Copia del modelo; lo lee si aún no está en memoria. Varias peticiones
+    /// del mismo modelo comparten una sola lectura.
+    func copia(_ tipo: TipoTransporte3D, _ variante: VarianteTransporte3D) async throws -> Entity {
+        try await plantilla(Clave(tipo: tipo, variante: variante)).clone(recursive: true)
+    }
+
+    /// Lee los seis modelos de uno en uno, empezando por la variante elegida.
+    /// La lectura ocurre fuera del hilo principal.
+    func precargar(primero elegida: VarianteTransporte3D) {
+        guard precarga == nil else { return }
+        let variantes = [elegida] + VarianteTransporte3D.allCases.filter { $0 != elegida }
+        precarga = Task {
+            for variante in variantes {
+                for tipo in TipoTransporte3D.allCases {
+                    _ = try? await plantilla(Clave(tipo: tipo, variante: variante))
+                }
+            }
+            precarga = nil
+        }
+    }
+
+    /// Ante un aviso de memoria: los modelos se vuelven a leer cuando se pidan.
+    func vaciar() {
+        plantillas.removeAll()
+    }
+
+    private func plantilla(_ clave: Clave) async throws -> Entity {
+        if let plantilla = plantillas[clave] { return plantilla }
+        if let lectura = lecturas[clave] { return try await lectura.value }
+        let lectura = Task { try await leer(clave) }
+        lecturas[clave] = lectura
+        // Un fallo no se guarda: «Reintentar» vuelve a leer el archivo.
+        defer { lecturas[clave] = nil }
+        let plantilla = try await lectura.value
+        plantillas[clave] = plantilla
+        return plantilla
+    }
+
+    private func leer(_ clave: Clave) async throws -> Entity {
+        guard let url = Bundle.main.url(forResource: clave.tipo.rawValue, withExtension: "usdz",
+                                        subdirectory: clave.variante.subdirectorioRecurso) else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        if #available(iOS 18.0, *) {
+            return try await Entity(contentsOf: url)
+        }
+        // La version asincrona de Combine mantiene compatibilidad con iOS 17.5.
+        return try await withCheckedThrowingContinuation { continuacion in
+            var entregada = false
+            suscripciones[clave] = Entity.loadAsync(contentsOf: url)
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] resultado in
+                    self?.suscripciones[clave] = nil
+                    if case let .failure(error) = resultado {
+                        continuacion.resume(throwing: error)
+                    } else if !entregada {
+                        continuacion.resume(throwing: CocoaError(.fileReadCorruptFile))
+                    }
+                } receiveValue: { entidad in
+                    entregada = true
+                    continuacion.resume(returning: entidad)
+                }
+        }
+    }
+}
+
+/// Una vista de RealityKit ya creada para la siguiente pantalla que la pida.
+///
+/// Cada `ARView` arranca su propio motor gráfico al crearse y lo apaga al
+/// destruirse. Era la mayor parte de la espera al abrir cualquier línea: el
+/// visor se destruía al salir del detalle y se creaba otra vez en la siguiente.
+/// Ahora, al cerrarse, la vista se guarda vacía y la siguiente línea la usa.
+///
+/// Se libera en segundo plano, ante un aviso de memoria y tras un minuto sin
+/// uso, para que el motor no siga en marcha mientras se usan otras pantallas.
+@MainActor
+enum ReservaVisor3D {
+    private static let caducidad: Duration = .seconds(60)
+    private static var reservada: VistaTransporte3D?
+    /// Vistas montadas ahora. Referencias débiles: una vista que SwiftUI suelte
+    /// sin `dismantleUIView` no bloquea la precarga para siempre.
+    private static let enUso = NSHashTable<VistaTransporte3D>.weakObjects()
+    private static var expiracion: Task<Void, Never>?
+    private static var precalentado: Task<Void, Never>?
+    private static var observadores: [NSObjectProtocol] = []
+
+    /// Hay una vista con el motor en marcha: montar el visor es barato.
+    static var hayVistaLista: Bool { reservada != nil }
+
+    static func tomar() -> VistaTransporte3D {
+        observarSistema()
+        expiracion?.cancel()
+        expiracion = nil
+        let vista = reservada ?? VistaTransporte3D()
+        reservada = nil
+        enUso.add(vista)
+        return vista
+    }
+
+    static func devolver(_ vista: VistaTransporte3D) {
+        enUso.remove(vista)
+        vista.reiniciar()
+        guard reservada == nil, UIApplication.shared.applicationState != .background else {
+            vista.liberar()
+            return
+        }
+        reservada = vista
+        programarCaducidad()
+    }
+
+    /// Crea la vista de antemano, cuando la pantalla lleva un momento quieta,
+    /// para que la primera línea que se abra no tenga que arrancar el motor.
+    static func precalentar() {
+        guard reservada == nil, enUso.allObjects.isEmpty, precalentado == nil else { return }
+        observarSistema()
+        precalentado = Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            // En el modo por defecto el bloque no se ejecuta mientras se
+            // arrastra o desliza un scroll: espera a que termine.
+            RunLoop.main.perform(inModes: [.default]) {
+                MainActor.assumeIsolated {
+                    precalentado = nil
+                    guard reservada == nil, enUso.allObjects.isEmpty,
+                          UIApplication.shared.applicationState == .active else { return }
+                    reservada = VistaTransporte3D()
+                    programarCaducidad()
+                }
+            }
+        }
+    }
+
+    private static func vaciar() {
+        precalentado?.cancel()
+        precalentado = nil
+        expiracion?.cancel()
+        expiracion = nil
+        reservada?.liberar()
+        reservada = nil
+    }
+
+    private static func programarCaducidad() {
+        expiracion?.cancel()
+        expiracion = Task {
+            try? await Task.sleep(for: caducidad)
+            guard !Task.isCancelled else { return }
+            expiracion = nil
+            reservada?.liberar()
+            reservada = nil
+        }
+    }
+
+    private static func observarSistema() {
+        guard observadores.isEmpty else { return }
+        let centro = NotificationCenter.default
+        observadores.append(centro.addObserver(forName: UIApplication.didEnterBackgroundNotification,
+                                               object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { vaciar() }
+        })
+        observadores.append(centro.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification,
+                                               object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                vaciar()
+                CatalogoModelos3D.compartido.vaciar()
+            }
+        })
+    }
+}
+
+/// Lo que necesita el visor antes de abrir una línea: los modelos en memoria
+/// y una vista de RealityKit con su motor en marcha.
+enum PrecargaTransportes3D {
+    @MainActor
+    static func preparar() {
+        let elegida = UserDefaults.standard.string(forKey: VarianteTransporte3D.claveGuardada)
+            .flatMap(VarianteTransporte3D.init(rawValue:)) ?? .original
+        CatalogoModelos3D.compartido.precargar(primero: elegida)
+        ReservaVisor3D.precalentar()
     }
 }
