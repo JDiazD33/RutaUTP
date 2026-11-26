@@ -107,25 +107,35 @@ struct SeguridadView: View {
                     .padding(.horizontal, 20)
                     .padding(.vertical, 14)
                 selectorSeccion
-                ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(spacing: 24) {
-                        if Self.soloComunidadDebug {
-                            comunidadSection
-                        } else if Self.soloZonasDebug {
-                            paraderosSection
-                            AvisosLineasSeguridad(rutas: catalogoLineas)
-                        } else if seccion == .ayuda {
-                            accesosRapidos
-                            cercaDeTi
-                            paraderosSection
-                            AvisosLineasSeguridad(rutas: catalogoLineas)
-                        } else {
-                            comunidadSection
+                // Cada sección tiene su propio desplazamiento y empieza arriba.
+                // Con uno compartido, volver a Ayuda tras bajar por Comunidad
+                // conservaba el desplazamiento de Comunidad, más larga: Ayuda
+                // quedaba por encima de lo visible y la pantalla se veía vacía.
+                // El ZStack superpone las dos durante el fundido, sin repartir
+                // la altura entre ellas.
+                ZStack {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        LazyVStack(spacing: 24) {
+                            if Self.soloComunidadDebug {
+                                comunidadSection
+                            } else if Self.soloZonasDebug {
+                                paraderosSection
+                                AvisosLineasSeguridad(rutas: catalogoLineas)
+                            } else if seccion == .ayuda {
+                                accesosRapidos
+                                cercaDeTi
+                                paraderosSection
+                                AvisosLineasSeguridad(rutas: catalogoLineas)
+                            } else {
+                                comunidadSection
+                            }
+                            Spacer(minLength: 20)
                         }
-                        Spacer(minLength: 20)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 16)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 16)
+                    .id(seccion)
+                    .transition(.opacity)
                 }
             }
             .padding(.bottom, tabBarHeight)
