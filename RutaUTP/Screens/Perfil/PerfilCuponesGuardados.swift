@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 // MARK: - Cupones de los negocios del Tracking Demo
 
@@ -12,6 +11,7 @@ struct PerfilCuponesGuardados: View {
     @State private var confirmarReinicio = false
     @State private var errorRecuperacion = false
     @State private var respaldo: URL?
+    @ScaledMetric(relativeTo: .body) private var anchoCupon: CGFloat = 296
 
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
 
@@ -56,12 +56,16 @@ struct PerfilCuponesGuardados: View {
                 }
                 .padding(.horizontal, 20)
             } else if negocios.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
+                // Hueco de un cupón todavía sin guardar: misma forma de ticket,
+                // contorno discontinuo y el acento de la temática.
+                EstructuraCupon(fondoSuperior: acento.opacity(0.06), fondoInferior: acento.opacity(0.10),
+                                borde: acento.opacity(0.45), contornoDiscontinuo: true) {
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: "ticket")
-                            .font(.body)
+                            .font(.title3)
                             .foregroundStyle(acento)
-                            .frame(width: 28, height: 28)
+                            .frame(width: 44, height: 44)
+                            .background(acento.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(L.t("Sin cupones guardados", "No saved coupons"))
@@ -73,7 +77,7 @@ struct PerfilCuponesGuardados: View {
                         .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(16)
-                    Divider().padding(.leading, 56).accessibilityHidden(true)
+                } inferior: {
                     Button {
                         router.navigate(to: .trackingDemo)
                     } label: {
@@ -98,17 +102,13 @@ struct PerfilCuponesGuardados: View {
                     }
                     .buttonStyle(.plain)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(uiColor: .secondarySystemGroupedBackground),
-                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .padding(.horizontal, 20)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 14) {
                         ForEach(negocios) { negocio in
                             PerfilCuponCard(negocio: negocio) { seleccionado = negocio }
-                                .frame(width: 285)
+                                .frame(width: min(anchoCupon, 340))
                         }
                     }
                     .scrollTargetLayout()
@@ -162,73 +162,31 @@ struct PerfilCuponesGuardados: View {
     }
 }
 
+/// Cupón guardado: el mismo ticket de la ficha del local, con el local en la
+/// cabecera y las acciones de Perfil en el talón.
 private struct PerfilCuponCard: View {
     let negocio: Negocio
     let abrir: () -> Void
-    @State private var copiado = false
     @State private var errorGuardado = false
 
     var body: some View {
         if let cupon = negocio.cupon {
-            VStack(alignment: .leading, spacing: 14) {
-                Button(action: abrir) {
-                    HStack(spacing: 10) {
-                        NegocioIcono(categoria: negocio.categoria, size: 26)
-                            .foregroundStyle(Color.onSurface)
-                            .frame(width: 50, height: 50)
-                            .background(negocio.categoria.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(negocio.nombre).font(.headline).lineLimit(2)
-                            Text(negocio.categoria.etiqueta)
-                                .font(.caption).foregroundStyle(Color.onSurfaceVariant)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.caption.bold())
+            let paleta = negocio.paletaCupon
+            CuponTicket(negocio: negocio, cupon: cupon, mostrarNegocio: true, alAbrir: abrir) {
+                HStack(spacing: 8) {
+                    Button(action: abrir) {
+                        Text(L.t("Ver promoción", "View offer"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(paleta.sobreRelleno)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .frame(minHeight: 44)
+                            .background(Capsule().fill(paleta.relleno))
+                            .contentShape(Capsule())
                     }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                Text(cupon.detalle.texto)
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                HStack {
-                    Label(cupon.vigente ? L.t("Guardado", "Saved") : L.t("Vencido", "Expired"),
-                          systemImage: cupon.vigente ? "bookmark.fill" : "clock.badge.exclamationmark")
-                    Spacer()
-                    Text(L.t("Cupón demo", "Demo coupon"))
-                }
-                .font(.caption).foregroundStyle(Color.onSurfaceVariant)
-                if let fecha = cupon.fechaVencimiento {
-                    Text(L.t("Vence: ", "Expires: ") + fecha.formatted(
-                        .dateTime.day().month(.abbreviated).year()
-                            .locale(FormatoFecha.localeActivo)))
-                        .font(.caption).foregroundStyle(Color.onSurfaceVariant)
-                }
-                Rectangle().fill(negocio.categoria.color.opacity(0.25)).frame(height: 1)
-                Button {
-                    UIPasteboard.general.string = cupon.codigo
-                    copiado = true
-                    AppHaptics.success()
-                } label: {
-                    HStack {
-                        Text(cupon.codigo).font(.system(.body, design: .monospaced).bold())
-                        Spacer()
-                        Image(systemName: copiado ? "checkmark.circle.fill" : "doc.on.doc")
-                    }
-                    .padding(12)
-                    .background(negocio.categoria.color.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
-                }
-                .buttonStyle(.plain)
-                .disabled(!cupon.vigente)
-                .accessibilityLabel(L.t("Copiar código ", "Copy code ") + cupon.codigo)
-                if copiado {
-                    Text(L.t("Código copiado", "Code copied"))
-                        .font(.caption).foregroundStyle(Color.onSurfaceVariant)
-                }
-                HStack {
-                    Button(L.t("Ver promoción", "View offer"), action: abrir)
-                        .font(.subheadline.bold()).foregroundStyle(negocio.categoria.color)
-                    Spacer()
+                    .buttonStyle(.plain)
+                    Spacer(minLength: 4)
                     Button(role: .destructive) {
                         do {
                             try NegociosService.shared.quitarCupon(negocio)
@@ -237,15 +195,15 @@ private struct PerfilCuponCard: View {
                         }
                     } label: {
                         Image(systemName: "bookmark.slash")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(paleta.tinta)
                             .frame(width: 44, height: 44)
+                            .background(Circle().fill(paleta.fondo))
                     }
+                    .buttonStyle(.plain)
                     .accessibilityLabel(L.t("Quitar cupón de ", "Remove coupon from ") + negocio.nombre)
                 }
-                .buttonStyle(.plain)
             }
-            .padding(18)
-            .background(Color(uiColor: .secondarySystemGroupedBackground),
-                        in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .alert(L.t("No se pudo quitar el cupón", "Couldn't remove coupon"), isPresented: $errorGuardado) {
                 Button(L.t("Aceptar", "OK"), role: .cancel) {}
             } message: {

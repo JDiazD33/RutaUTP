@@ -6,27 +6,30 @@ struct TrackingInstructionPanel: View {
     let vm: RouteTrackingViewModel
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
     @Environment(\.scenePhase) private var scenePhase
+    @ScaledMetric(relativeTo: .title3) private var ladoIcono: CGFloat = 44
 
     var body: some View {
         // Instrucción principal según estado
         HStack(spacing: 12) {
             Image(systemName: iconoEstado)
-                .font(.system(size: 22, weight: .bold))
+                .font(.title3.weight(.bold))
                 .foregroundStyle(colorEstado)
-                .frame(width: 44, height: 44)
-                .background(RoundedRectangle(cornerRadius: 12).fill(colorEstado.opacity(0.15)))
+                .frame(width: ladoIcono, height: ladoIcono)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(colorEstado.opacity(0.15)))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(instruccion)
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.headline)
                     .foregroundStyle(Color.onSurface)
-                    .lineLimit(2)
-                Text(subtitulo)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Color.onSurface.opacity(0.6))
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !subtitulo.isEmpty {
+                    Text(subtitulo)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.onSurfaceVariant)
+                        .lineLimit(2)
+                }
             }
-            Spacer()
+            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(instruccion)

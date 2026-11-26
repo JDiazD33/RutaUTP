@@ -2,8 +2,9 @@
 //  RouteTrackingViewModel+Viaje.swift
 //  RutaUTP
 //
-//  Ciclo del viaje de Tracking: búsqueda de destino, inicio, recálculo,
-//  instalación del itinerario y registro de la sesión.
+//  Ciclo del viaje de Tracking: inicio, recálculo, instalación del
+//  itinerario y registro de la sesión. El destino sale de los chips fijos:
+//  el demo no tiene buscador propio.
 //
 
 import Foundation
@@ -11,31 +12,6 @@ import CoreLocation
 import MapKit
 
 extension RouteTrackingViewModel {
-
-    func buscarDestino(_ text: String) async -> DestinoDemo? {
-        let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty, !buscandoDestino else { return nil }
-        buscandoDestino = true
-        defer { buscandoDestino = false }
-        let request = MKLocalSearch.Request()
-        request.naturalLanguageQuery = query + ", Trujillo, Perú"
-        request.region = MKCoordinateRegion(center: TransporteApp.referenciaInicio,
-                                            span: MKCoordinateSpan(latitudeDelta: 0.3, longitudeDelta: 0.3))
-        do {
-            let response = try await MKLocalSearch(request: request).start()
-            guard let item = response.mapItems.first else {
-                errorMessage = L.t("No encontramos ese lugar en Trujillo.", "No matching place found in Trujillo.")
-                return nil
-            }
-            errorMessage = nil
-            return DestinoDemo(id: 999, label: item.name ?? query, icon: "mappin.circle.fill",
-                               coordinate: item.placemark.coordinate)
-        } catch {
-            errorMessage = L.t("No pudimos buscar ese destino. Comprueba tu conexión.",
-                               "Could not search for that destination. Check your connection.")
-            return nil
-        }
-    }
 
     // MARK: - Inicio de viaje
 
@@ -69,6 +45,7 @@ extension RouteTrackingViewModel {
         progreso = 0
         consecutiveOffRoute = 0
         resumen = nil
+        reiniciarPromocionesDelViaje()
 
         calculandoRuta = true
         defer {
@@ -172,6 +149,8 @@ extension RouteTrackingViewModel {
     /// Publica el plan aceptado, su geometría y los efectos asociados juntos.
     /// Solo calcularRuta decide si una revisión todavía puede instalarse.
     private func instalarItinerario(_ installed: InstalledTransitItinerary) {
+        // Lo recorrido sobre la ruta anterior: un recálculo vuelve a medir desde cero.
+        let avanceAnterior = tripInProgress ? progreso * distanciaTotalM : 0
         errorMessage = nil
         installedItinerary = installed
         let plan = installed.plan
@@ -185,6 +164,7 @@ extension RouteTrackingViewModel {
         distanciaRestanteM = distanciaTotalM
         (vehicleProvider as? SimulatedTrackingProvider)?.follow(routeID: plan.route.id, near: plan.board.coordinate)
         tripRecorder?.actualizarEstado(.inProgress)
+        prepararPromociones(avanceAnteriorM: avanceAnterior)
     }
 
     /// Conserva el cierre del inicio según el estado instalado, incluso cuando
@@ -200,6 +180,9 @@ extension RouteTrackingViewModel {
             tripInProgress = true
             estado = .enRuta
             distanciaRestanteM = distanciaTotalM
+            // El itinerario se instaló antes de activar el viaje: ahora las
+            // burbujas ya pueden dar prioridad al corredor de la ruta.
+            refrescarNegocios(force: true)
         } else {
             tripInProgress = false
             destinoSeleccionado = nil
@@ -233,11 +216,15 @@ extension RouteTrackingViewModel {
         let duracion = max(0, Date().timeIntervalSince1970 - inicio)
         let distancia = distanciaTotalM * progreso
         let puntos = tripRecorder?.cantidadPuntos ?? 0
+        // Al llegar, los locales junto al destino acompañan al resumen.
+        if nuevo == .completed { prepararPromocionesDestino() }
         resumen = ResumenViaje(
             duracionS: duracion,
             distanciaM: distancia,
             puntos: puntos,
-            velocidadKmh: duracion > 0 ? (distancia / duracion) * 3.6 : 0
+            velocidadKmh: duracion > 0 ? (distancia / duracion) * 3.6 : 0,
+            promocionesVistas: metricasPromociones.vistas.count,
+            cuponesGuardados: metricasPromociones.guardados.count
         )
         tripRecorder?.finalizar(estado: nuevo)
     }

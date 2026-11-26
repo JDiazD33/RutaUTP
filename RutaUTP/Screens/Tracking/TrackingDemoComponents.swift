@@ -10,7 +10,9 @@
 //   - VehiclePopupCard: popup en vivo del vehículo tocado (línea, rumbo,
 //     velocidad estimada, distancia y frescura de la señal).
 //   - ResumenLlegadaCard: alerta de llegada con métricas del viaje
-//     (duración, distancia, velocidad media y puntos GPS).
+//     (duración, distancia, velocidad media y puntos GPS) y promociones
+//     junto al destino.
+//   - BotonTracking: estilo de los botones del panel.
 //
 
 import SwiftUI
@@ -270,14 +272,18 @@ struct VehiclePopupCard: View {
 
 // MARK: - Resumen de llegada
 
-/// Alerta de fin de viaje con las métricas de la sesión: duración,
-/// distancia recorrida, velocidad media y puntos GPS registrados.
+/// Alerta de fin de viaje con las métricas de la sesión (duración, distancia,
+/// velocidad media y puntos GPS), las promociones vistas en la ruta y los
+/// locales con cupón junto al destino.
 struct ResumenLlegadaCard: View {
     @Environment(\.dynamicTypeSize) private var textSize
 
     private var apilarContenido: Bool { textSize >= .xxxLarge }
     let resumen: RouteTrackingViewModel.ResumenViaje
     let destino: String
+    /// Locales con cupón vigente cerca del destino (hasta tres).
+    var promociones: [Negocio] = []
+    var onAbrirNegocio: (Negocio) -> Void = { _ in }
     let onCerrar: () -> Void
 
     var body: some View {
@@ -285,6 +291,7 @@ struct ResumenLlegadaCard: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 50))
                 .foregroundStyle(Color(light: "#087C55", dark: "#8affc1"))
+                .accessibilityHidden(true)
 
             VStack(spacing: 4) {
                 Text(L.t("¡Llegaste a tu destino!", "You arrived!"))
@@ -298,6 +305,7 @@ struct ResumenLlegadaCard: View {
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Color.appAccent)
             }
+            .accessibilityElement(children: .combine)
 
             (apilarContenido ? AnyLayout(VStackLayout(spacing: 8))
                               : AnyLayout(HStackLayout(spacing: 8))) {
@@ -315,19 +323,40 @@ struct ResumenLlegadaCard: View {
                       L.t("Puntos GPS", "GPS points"))
             }
 
+            if !promociones.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(L.t("Cerca de tu destino", "Near your destination"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.onSurface)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 4)
+                        Text(L.t("Promocionado", "Sponsored"))
+                            .font(.caption)
+                            .foregroundStyle(Color.onSurfaceVariant)
+                    }
+                    ForEach(promociones) { negocio in
+                        FilaPromocionCompacta(negocio: negocio) { onAbrirNegocio(negocio) }
+                    }
+                }
+            }
+
+            if let actividad = textoActividadPromociones {
+                Text(actividad)
+                    .font(.footnote)
+                    .foregroundStyle(Color.onSurfaceVariant)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Button(action: onCerrar) {
                 Text(L.t("Terminar", "Done"))
-                    .font(.headline.weight(.heavy))
-                    .foregroundStyle(.onPrimaryFill)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .padding(.vertical, 13)
-                    .background(Capsule().fill(Color.primaryFill))
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(BotonTracking(estilo: .principal))
         }
         .padding(22)
-        .frame(maxWidth: 320)
+        .frame(maxWidth: 340)
         .background(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(Color.surfaceContainerLowest)
@@ -339,6 +368,22 @@ struct ResumenLlegadaCard: View {
         )
     }
 
+    /// «Viste 4 promociones en tu ruta · 1 cupón guardado».
+    private var textoActividadPromociones: String? {
+        guard resumen.promocionesVistas > 0 else { return nil }
+        let vistas = resumen.promocionesVistas == 1
+            ? L.t("Viste 1 promoción en tu ruta", "You saw 1 deal on your route")
+            : L.f("Viste {0} promociones en tu ruta", "You saw {0} deals on your route",
+                  ["\(resumen.promocionesVistas)"])
+        switch resumen.cuponesGuardados {
+        case 0: return vistas
+        case 1: return vistas + " · " + L.t("1 cupón guardado", "1 coupon saved")
+        default:
+            return vistas + " · " + L.f("{0} cupones guardados", "{0} coupons saved",
+                                        ["\(resumen.cuponesGuardados)"])
+        }
+    }
+
     private func celda(_ icono: String, _ valor: String, _ etiqueta: String) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icono)
@@ -348,12 +393,11 @@ struct ResumenLlegadaCard: View {
                 .font(.headline.weight(.heavy))
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(Color.onSurface)
-            Text(etiqueta.uppercased())
-                .font(.caption2.weight(.semibold))
+            Text(etiqueta)
+                .font(.caption.weight(.medium))
                 .fixedSize(horizontal: false, vertical: true)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(Color.onSurface.opacity(0.5))
-                .appTracking(AppTracking.wideLabel)
+                .foregroundStyle(Color.onSurfaceVariant)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
@@ -370,6 +414,62 @@ struct ResumenLlegadaCard: View {
             return String(format: "%dh %02dm", total / 3600, (total % 3600) / 60)
         }
         return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
+// MARK: - Botones del panel
+
+/// Botones del panel de seguimiento: relleno de la temática, tonal o
+/// destructivo. Alto mínimo de 48 pt, Dynamic Type y un estado desactivado
+/// legible. `mantenerColor` conserva el relleno mientras una acción está en
+/// curso (el botón sigue desactivado).
+struct BotonTracking: ButtonStyle {
+    enum Estilo { case principal, tonal, destructivo }
+    var estilo: Estilo = .principal
+    var mantenerColor = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        EtiquetaBotonTracking(configuration: configuration, estilo: estilo, mantenerColor: mantenerColor)
+    }
+
+    private struct EtiquetaBotonTracking: View {
+        let configuration: ButtonStyleConfiguration
+        let estilo: Estilo
+        let mantenerColor: Bool
+        @Environment(\.isEnabled) private var habilitado
+
+        private var activo: Bool { habilitado || mantenerColor }
+
+        var body: some View {
+            configuration.label
+                .font(estilo == .principal ? .headline : .subheadline.weight(.semibold))
+                .foregroundStyle(primerPlano)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .frame(minHeight: 48)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(fondo))
+                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .opacity(configuration.isPressed ? 0.8 : 1)
+        }
+
+        private var fondo: Color {
+            guard activo else { return Color.onSurface.opacity(0.10) }
+            switch estilo {
+            case .principal:   return .primaryFill
+            case .tonal:       return Color.appPrimary.opacity(0.14)
+            case .destructivo: return Color.appError.opacity(0.12)
+            }
+        }
+
+        private var primerPlano: Color {
+            guard activo else { return Color.onSurface.opacity(0.45) }
+            switch estilo {
+            case .principal:   return .onPrimaryFill
+            case .tonal:       return .appAccent
+            case .destructivo: return .appError
+            }
+        }
     }
 }
 
@@ -406,7 +506,8 @@ struct ResumenLlegadaCard: View {
     ZStack {
         Color.appBackground.ignoresSafeArea()
         ResumenLlegadaCard(
-            resumen: .init(duracionS: 1140, distanciaM: 3200, puntos: 87, velocidadKmh: 10.1),
+            resumen: .init(duracionS: 1140, distanciaM: 3200, puntos: 87, velocidadKmh: 10.1,
+                           promocionesVistas: 4, cuponesGuardados: 1),
             destino: "UTP",
             onCerrar: {}
         )

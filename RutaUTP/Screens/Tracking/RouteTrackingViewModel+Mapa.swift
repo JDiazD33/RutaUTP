@@ -57,15 +57,22 @@ extension RouteTrackingViewModel {
     /// Recalcula las burbujas visibles alrededor del viewport actual.
     ///
     /// `force` salta el filtro de distancia (lo usa el refresco con retardo
-    /// que agrupa movimientos rápidos del mapa).
+    /// que agrupa movimientos rápidos del mapa). En viaje, las promociones del
+    /// corredor que quedan por delante entran primero: son las que el usuario
+    /// va a encontrar. El área visible completa el resto.
     func refrescarNegocios(force: Bool = false) {
         let pos = businessMapCenter ?? posicion ?? TransporteApp.referenciaInicio
         if !force, let ultimo = ultimoRefreshNegocios,
            NegociosService.distanciaMetros(ultimo, pos) < 120 { return }
         ultimoRefreshNegocios = pos
+        let enRuta = tripInProgress
+            ? PromocionesEnRuta.porDelante(corredorPromociones, avanceM: avanceM, limite: 24).map(\.negocio)
+            : []
         let nuevos = NegociosService.shared.distribuidos(cercaDe: pos,
                                                         radioMetros: businessMapRadius,
-                                                        limite: 14)
+                                                        limite: 14,
+                                                        prioritarios: enRuta,
+                                                        limitePrioritarios: 8)
         if nuevos.map(\.id) != negociosCerca.map(\.id) {
             negociosCerca = nuevos
         }

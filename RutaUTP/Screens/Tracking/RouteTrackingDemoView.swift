@@ -1,6 +1,8 @@
-// Tracking Demo: tema persistido, transporte GTFS y tramos a pie diferenciados.
-// El usuario puede buscar un destino y escoger uno de los radios de Preferencia.radio.
-// Los comercios son datos demo, distribuidos según el área visible del mapa.
+// Demo de seguimiento: viaje en transporte público sobre GTFS, con las
+// promociones de los negocios en ruta como foco. No tiene buscador propio: el
+// destino se elige entre la sede y las referencias fijas del Mapa, y la
+// caminata máxima entre los radios de Preferencia.radio.
+// Los comercios y sus cupones son datos demo del catálogo local.
 
 import SwiftUI
 import MapKit
@@ -30,8 +32,12 @@ private struct TrackingScreenContent: View {
     @EnvironmentObject private var router: AppRouter
     @Bindable var vm: RouteTrackingViewModel
     @Environment(\.scenePhase) private var scenePhase
-    @State private var pantallaVisible = false
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
+    @State private var pantallaVisible = false
+    @ScaledMetric(relativeTo: .body) private var ladoBotonBarra: CGFloat = 44
 
     // Las anotaciones cambian durante la simulación: nunca usar encuadre automático.
     @State private var cameraPosition: MapCameraPosition = .region(MKCoordinateRegion(
@@ -44,9 +50,8 @@ private struct TrackingScreenContent: View {
     /// Chip tocado; nil conserva el viaje o usa la sede/centro como sugerencia.
     @State private var destinoElegido: RouteTrackingViewModel.DestinoDemo?
 
-    /// Tema elegido en Ajustes. La pantalla de tracking está estilizada en
-    /// oscuro (navegación), pero la card de negocio es contenido flotante y
-    /// debe seguir el tema del usuario como el resto del app.
+    /// Tema elegido en Ajustes. La card de negocio es contenido flotante y
+    /// sigue el tema del usuario como el resto del app.
     @AppStorage("isDarkMode") private var isDarkMode = false
 
     // Los negocios en ruta viven en el ViewModel: son datos y una consulta,
@@ -54,20 +59,12 @@ private struct TrackingScreenContent: View {
 
     /// Confirmación antes de cortar un viaje en curso.
     @State private var confirmarDetener: Bool = false
-    @State private var destinoTexto = ""
-    @FocusState private var destinationFocused: Bool
-    @State private var showDestinationSearch = false
-    @State private var destinationSearchError: String?
-    @State private var destinationSearchTask: Task<Void, Never>?
+    /// Pasos del itinerario: plegados para dejar a la vista el avance y la promoción.
+    @State private var mostrarPasos = false
 
     /// Al recrear la pantalla, el destino del viaje sigue siendo el seleccionado.
     private var destinoActual: RouteTrackingViewModel.DestinoDemo {
         destinoElegido ?? vm.destinoSeleccionado ?? vm.destinos[0]
-    }
-
-    /// Color de la ruta activa: el oficial de la línea GTFS o el del tema.
-    private var colorRuta: Color {
-        vm.rutaGTFS?.color ?? Color.primaryContainer
     }
 
     var body: some View {
@@ -92,7 +89,7 @@ private struct TrackingScreenContent: View {
 
                 // Card del negocio o del vehículo tocado: directamente sobre
                 // el panel inferior, sin taparlo nunca. La de negocio sigue el
-                // tema elegido en Ajustes (la pantalla fuerza oscuro; esa no).
+                // tema elegido en Ajustes.
                 if let negocio = vm.negocioSeleccionado {
                     // La tarjeta puede crecer con Dynamic Type. Comparte el
                     // espacio disponible con el panel y permite leerla completa.
@@ -104,12 +101,15 @@ private struct TrackingScreenContent: View {
                                 withAnimation(.easeInOut(duration: 0.2)) {
                                     vm.negocioSeleccionado = nil
                                 }
-                            }
+                            },
+                            alInteractuar: { vm.registrarInteraccion($0, negocio: negocio) }
                         )
+                        // Otro local es otra ficha: su estado de guardado no se hereda.
+                        .id(negocio.id)
                         .environment(\.colorScheme, isDarkMode ? .dark : .light)
                         .padding(.horizontal, 14)
                     }
-                    .frame(maxHeight: 360)
+                    .frame(maxHeight: 380)
                     .scrollBounceBehavior(.basedOnSize)
                     .padding(.bottom, 10)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -129,7 +129,7 @@ private struct TrackingScreenContent: View {
                 ScrollView(showsIndicators: false) {
                     panelInferior
                 }
-                .frame(maxHeight: vm.tripInProgress ? 410 : 360)
+                .frame(maxHeight: vm.tripInProgress ? 430 : 400)
                 .scrollBounceBehavior(.basedOnSize)
             }
 
@@ -150,16 +150,11 @@ private struct TrackingScreenContent: View {
                 }
             }
         }
-        .sheet(isPresented: $showDestinationSearch, onDismiss: {
-            destinationFocused = false
-            destinationSearchTask?.cancel()
-            destinationSearchTask = nil
-        }) {
-            destinationSearchSheet
-        }
         .navigationBarTitleDisplayMode(.inline)
         .task {
             vm.actualizarActividadVisual(pantallaVisible && scenePhase == .active)
+            // Sin GPS todavía: sugerencias alrededor de la referencia de la ciudad.
+            if vm.posicion == nil { vm.refrescarPromocionesCercanas(en: TransporteApp.referenciaInicio) }
             await vm.requestPermissionAndStart()
         }
         .onAppear {
@@ -189,7 +184,10 @@ private struct TrackingScreenContent: View {
             if !calculating && vm.itinerary != nil { encuadrarRuta() }
         }
         .onChange(of: vm.tripInProgress) { _, activo in
-            if activo { encuadrarRuta() }
+            if activo {
+                mostrarPasos = false
+                encuadrarRuta()
+            }
         }
         // Activar el demo implica querer VER el avance: seguimiento automático.
         .onChange(of: vm.modoDemo) { _, activo in
@@ -206,6 +204,15 @@ private struct TrackingScreenContent: View {
             case .finalizado:   AppHaptics.success()
             default: break
             }
+        }
+        // Aviso de una promoción cercana: un toque suave y, con VoiceOver, su anuncio.
+        .onChange(of: vm.promocionDestacada?.id) { _, id in
+            guard id != nil, let promocion = vm.promocionDestacada else { return }
+            AppHaptics.impact(.light)
+            guard voiceOverOn, scenePhase == .active else { return }
+            let oferta = promocion.negocio.cupon.map { ". " + $0.detalle.texto } ?? ""
+            AccesibilidadIdioma.anunciar(L.f("Promoción cerca: {0}", "Deal nearby: {0}",
+                                             [promocion.negocio.nombre]) + oferta)
         }
         .confirmationDialog(L.t("¿Finalizar el viaje?", "End the trip?"),
                             isPresented: $confirmarDetener,
@@ -236,8 +243,30 @@ private struct TrackingScreenContent: View {
         ResumenLlegadaCard(
             resumen: resumen,
             destino: vm.destinoSeleccionado?.label ?? L.t("tu destino", "your destination"),
+            promociones: vm.promocionesDestino,
+            onAbrirNegocio: { negocio in
+                vm.cancelTrip()
+                abrirNegocio(negocio)
+            },
             onCerrar: { vm.cancelTrip() }
         )
+    }
+
+    /// Abre la ficha de un local desde el panel y lo encuadra por encima de
+    /// las tarjetas, que cubren la mitad inferior del mapa.
+    private func abrirNegocio(_ negocio: Negocio) {
+        AppHaptics.impact(.light)
+        seguir = false
+        withAnimation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.8)) {
+            vm.vehiculoSeleccionadoID = nil
+            vm.negocioSeleccionado = negocio
+        }
+        let centro = CLLocationCoordinate2D(latitude: negocio.coordinate.latitude - 0.0035,
+                                            longitude: negocio.coordinate.longitude)
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.6)) {
+            cameraPosition = .region(MKCoordinateRegion(
+                center: centro, span: MKCoordinateSpan(latitudeDelta: 0.014, longitudeDelta: 0.014)))
+        }
     }
 
     // MARK: - Cámara: seguimiento suave con rumbo
@@ -320,160 +349,156 @@ private struct TrackingScreenContent: View {
         }
     }
 
-    // MARK: - Top bar
+    // MARK: - Barra superior
 
     private var topBar: some View {
-        HStack(spacing: 10) {
-            Button {
+        HStack(spacing: 12) {
+            botonBarra(icono: "xmark", etiqueta: L.t("Cerrar seguimiento", "Close tracking")) {
                 vm.stop()
                 router.navigate(to: .mapaPrincipal)
                 dismiss()
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 28))
-                    .foregroundStyle(Color.onSurface.opacity(0.85))
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(L.t("Cerrar seguimiento", "Close tracking"))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(vm.fuenteVehiculos == .real
-                     ? L.t("SEGUIMIENTO", "TRACKING")
-                     : L.t("DEMO DE SEGUIMIENTO", "TRACKING DEMO"))
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(Color.onSurface.opacity(0.6))
-                    .appTracking(AppTracking.wideLabel)
-                Text(L.t("Tu viaje, paso a paso", "Your journey, step by step"))
-                    .font(.system(size: 15, weight: .heavy))
+                     ? L.t("Seguimiento", "Tracking")
+                     : L.t("Demo de seguimiento", "Tracking demo"))
+                    .font(.headline)
                     .foregroundStyle(Color.onSurface)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                estadoConexion
             }
+            .accessibilityElement(children: .combine)
 
-            Spacer()
+            Spacer(minLength: 8)
 
-            Button {
+            botonBarra(icono: isDarkMode ? "sun.max.fill" : "moon.fill",
+                       etiqueta: L.t("Cambiar tema claro u oscuro", "Toggle light or dark theme")) {
                 isDarkMode.toggle()
-            } label: {
-                Image(systemName: isDarkMode ? "sun.max.fill" : "moon.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.onSurface)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(Color.surfaceContainerLowest))
             }
-            .accessibilityLabel(L.t("Cambiar tema claro u oscuro", "Toggle light or dark theme"))
-            badgeFuente
-            badgePermiso
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 8)
         .background(
-            LinearGradient(colors: [Color.appBackground.opacity(0.92), .clear],
+            LinearGradient(colors: [Color.appBackground.opacity(0.92), Color.appBackground.opacity(0)],
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea(edges: .top)
         )
     }
 
-    /// Fuente de los vehículos del mapa (VehicleTrackingProviding.source).
-    private var badgeFuente: some View {
-        let enVivo = vm.fuenteVehiculos == .real
-        let estado = vm.vehiculos.isEmpty
-            ? L.t("ESPERANDO DATOS", "WAITING FOR DATA")
-            : L.t("DATOS RECIENTES", "RECENT DATA")
-        return Text(enVivo ? estado : L.t("DEMO", "DEMO"))
-            .font(.system(size: 9, weight: .bold))
-            .foregroundStyle(enVivo ? (isDarkMode ? Color.black : Color.white) : Color.onSurface)
-            .appTracking(AppTracking.wideLabel)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(Capsule().fill(enVivo ? Color(light: "#087C55", dark: "#8affc1") : Color.onSurface.opacity(0.14)))
+    private func botonBarra(icono: String, etiqueta: String,
+                            accion: @escaping () -> Void) -> some View {
+        let lado = min(ladoBotonBarra, 60)
+        return Button(action: accion) {
+            Image(systemName: icono)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.onSurface)
+                .frame(width: lado, height: lado)
+                .background(Circle().fill(Color.surfaceContainerLowest.opacity(0.94)))
+                .overlay(Circle().stroke(Color.onSurface.opacity(0.08), lineWidth: 1))
+                .shadow(color: .black.opacity(0.18), radius: 6, x: 0, y: 2)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(etiqueta)
     }
 
-    private var badgePermiso: some View {
-        let status = vm.authStatus
-        let (text, color): (String, Color) = {
-            switch status {
-            case .authorizedAlways, .authorizedWhenInUse: return (L.t("GPS ACTIVO", "GPS ON"), Color(light: "#087C55", dark: "#8affc1"))
-            case .denied, .restricted:                    return (L.t("GPS DESACTIVADO", "GPS OFF"), .appError)
-            case .notDetermined:                          return (L.t("SIN GPS", "NO GPS"), .gray)
-            @unknown default:                             return ("GPS", .gray)
+    /// Procedencia de la flota (VehicleTrackingProviding.source) y permiso de GPS.
+    private var estadoConexion: some View {
+        let gps: (texto: String, color: Color) = {
+            switch vm.authStatus {
+            case .authorizedAlways, .authorizedWhenInUse:
+                return (L.t("GPS activo", "GPS on"), Color(light: "#087C55", dark: "#8affc1"))
+            case .denied, .restricted:
+                return (L.t("GPS desactivado", "GPS off"), .appError)
+            case .notDetermined:
+                return (L.t("Sin GPS", "No GPS"), .onSurfaceVariant)
+            @unknown default:
+                return ("GPS", .onSurfaceVariant)
             }
         }()
-        return Text(text)
-            .font(.system(size: 9, weight: .bold))
-            .foregroundStyle(status.isAuthorized ? (isDarkMode ? Color.black : Color.white) : Color.onSurface)
-            .appTracking(AppTracking.wideLabel)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(Capsule().fill(color))
+        let flota = vm.fuenteVehiculos == .real
+            ? (vm.vehiculos.isEmpty ? L.t("Esperando datos", "Waiting for data")
+                                    : L.t("Datos recientes", "Recent data"))
+            : L.t("Flota simulada", "Simulated fleet")
+        return HStack(spacing: 6) {
+            Circle()
+                .fill(gps.color)
+                .frame(width: 7, height: 7)
+                .accessibilityHidden(true)
+            Text(flota + " · " + gps.texto)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(Color.onSurfaceVariant)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     // MARK: - Panel inferior
 
     private var panelInferior: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             TrackingInstructionPanel(vm: vm)
 
             if let err = vm.errorMessage {
-                Text(err)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.onErrorContainer)
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.errorContainer))
+                Label {
+                    Text(L.aviso(err))
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                }
+                .font(.footnote)
+                .foregroundStyle(Color.onErrorContainer)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.errorContainer))
             }
 
             // Banner de recálculo (desvío sostenido detectado).
             if vm.recalculando {
                 HStack(spacing: 8) {
                     ProgressView()
-                        .tint(.orange)
                         .controlSize(.small)
+                        .tint(Self.tintaAviso)
                     Text(L.t("Recalculando ruta…", "Recalculating route…"))
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.orange)
+                        .font(.subheadline.weight(.semibold))
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
+                .foregroundStyle(Self.tintaAviso)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.orange.opacity(0.14)))
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Self.fondoAviso))
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
             if vm.tripInProgress {
-                // Identidad de la ruta: línea real del GTFS o avisos de respaldo.
-                if let rutaReal = vm.rutaGTFS {
-                    HStack(spacing: 6) {
-                        Circle().fill(rutaReal.color).frame(width: 7, height: 7)
-                        Text(L.t("Ruta real · ", "Real route · ") + (vm.itinerary?.lineDescription ?? rutaReal.linea))
-                            .lineLimit(1)
-                    }
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color(light: "#087C55", dark: "#8affc1"))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color(light: "#087C55", dark: "#8affc1").opacity(0.10)))
-                } else if vm.rutaAproximada {
-                    // El trazado es el respaldo directo: mismo aviso, con el
-                    // motivo cambiado, para no tener dos lenguajes distintos.
-                    AvisoRutaAproximada(motivo: .rutaSinDatos)
-                }
-
-                if let installed = vm.installedItinerary {
-                    itinerarySummary(installed)
-                }
                 TrackingProgressPanel(vm: vm)
+                if let promocion = vm.promocionEnRuta {
+                    FilaPromocionEnRuta(
+                        promocion: promocion,
+                        metros: vm.metrosHastaPromocion,
+                        destacada: vm.promocionDestacada?.id == promocion.id
+                    ) {
+                        abrirNegocio(promocion.negocio)
+                    }
+                    .transition(.opacity)
+                }
+                pasosDelViaje
                 controlesViaje
             } else {
                 if let stop = vm.nearestStop, let meters = vm.nearestStopMeters {
                     Label(L.t("Paradero cercano: ", "Nearest stop: ") + stop.nombreVisible + " · \(Int(meters)) m",
                           systemImage: "bus.fill")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Color.secondary)
-                        .lineLimit(2)
+                        .font(.footnote)
+                        .foregroundStyle(Color.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 selectorDestino
                     .disabled(vm.calculandoRuta)
+                if !vm.promocionesCercanas.isEmpty {
+                    CarruselPromocionesCercanas(negocios: vm.promocionesCercanas,
+                                                ubicacion: vm.posicion) { negocio in
+                        abrirNegocio(negocio)
+                    }
+                }
             }
 
             if vm.estado == .sinPermiso {
@@ -483,290 +508,160 @@ private struct TrackingScreenContent: View {
                     }
                 } label: {
                     Label(L.t("Abrir Ajustes", "Open Settings"), systemImage: "gearshape.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(.onPrimaryFill)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.primaryFill))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(BotonTracking(estilo: .principal))
             }
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color.surfaceContainerLowest.opacity(0.96))
-                .shadow(color: .black.opacity(0.4), radius: 16, x: 0, y: -4)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(Color.surfaceContainerLowest.opacity(0.97))
+                .shadow(color: .black.opacity(0.28), radius: 16, x: 0, y: -4)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .stroke(Color.onSurface.opacity(0.08), lineWidth: 1)
         )
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: vm.promocionEnRuta?.id)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: vm.recalculando)
     }
+
+    /// Naranja del aviso de recálculo, legible en claro y en oscuro.
+    private static let tintaAviso = Color(light: "#84410B", dark: "#F9BC8B")
+    private static let fondoAviso = Color(light: "#FCEEE3", dark: "#2D1F13")
 
     // MARK: - Selección de destino (chips = chips fijos del Mapa)
 
     private var selectorDestino: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(L.t("DESTINO", "DESTINATION"))
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(Color.onSurface.opacity(0.5))
-                .appTracking(AppTracking.wideLabel)
-
-            Button {
-                destinationSearchError = nil
-                showDestinationSearch = true
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                    Text(destinoActual.id == 999 ? destinoActual.label : L.t("Busca una dirección o lugar", "Search an address or place"))
-                        .lineLimit(2)
-                    Spacer(minLength: 0)
-                }
-                .font(.system(size: 13))
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L.t("Destino", "Destination"))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.onSurface)
-                .padding(12)
-                .frame(minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 12).fill(Color.surfaceContainerHigh))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(L.t("Buscar destino", "Search destination"))
-            Picker(L.t("Caminata máxima en cada extremo", "Maximum walk at each end"), selection: $vm.radioParadero) {
-                ForEach(RouteTrackingViewModel.Preferencia.radio.valoresPermitidos, id: \.self) { radio in
-                    Text("\(Int(radio)) m").tag(radio)
-                }
-            }
-            .pickerStyle(.segmented)
-            Text(L.f("Paraderos a menos de {0} m del origen y destino", "Stops within {0} m of origin and destination", ["\(Int(vm.radioParadero))"]))
-                .font(.system(size: 10)).foregroundStyle(Color.onSurfaceVariant)
-            HStack(spacing: 8) {
-                ForEach(vm.destinos) { destino in
-                    let seleccionado = destino.id == destinoActual.id
-                        && destino.coordinate.latitude == destinoActual.coordinate.latitude
-                        && destino.coordinate.longitude == destinoActual.coordinate.longitude
-                    Button {
-                        AppHaptics.selection()
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                            destinoElegido = destino
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: destino.icon)
-                                .font(.system(size: 12, weight: .bold))
-                            Text(destino.label)
-                                .font(.system(size: 12, weight: .bold))
-                                .lineLimit(1)
-                        }
-                        .foregroundStyle(seleccionado ? Color.onPrimaryFill : Color.onSurface)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(seleccionado ? Color.primaryFill
-                                                                : Color.onSurface.opacity(0.12)))
+                .accessibilityAddTraits(.isHeader)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(vm.destinos) { destino in
+                        chipDestino(destino)
                     }
-                    .buttonStyle(.plain)
                 }
             }
+            .scrollClipDisabled()
+
+            filaCaminata
 
             Button {
-                destinationFocused = false
                 Task { await vm.iniciar(destino: destinoActual) }
             } label: {
                 HStack(spacing: 8) {
                     if vm.calculandoRuta {
                         ProgressView()
-                            .tint(.white)
-                            .controlSize(.small)
+                            .tint(Color.onPrimaryFill)
                         Text(L.t("Calculando ruta…", "Calculating route…"))
-                            .font(.system(size: 15, weight: .heavy))
                     } else {
                         Image(systemName: "play.fill")
                         Text(L.f("Iniciar viaje a {0}", "Start trip to {0}", ["\(destinoActual.label)"]))
-                            .font(.system(size: 15, weight: .heavy))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
                     }
                 }
-                .foregroundStyle(vm.posicion == nil ? Color.white : Color.onPrimaryFill)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(vm.posicion == nil ? Color.onSurface.opacity(0.25) : Color.primaryContainer))
+                .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.plain)
-            .disabled(vm.posicion == nil || vm.calculandoRuta || vm.buscandoDestino)
+            .buttonStyle(BotonTracking(estilo: .principal, mantenerColor: vm.calculandoRuta))
+            .disabled(vm.posicion == nil || vm.calculandoRuta)
             .accessibilityHint(L.t("Calcula la ruta real y activa el tracking",
                                    "Calculates the real route and starts tracking"))
         }
     }
 
-    // MARK: - Controles del viaje (demo / velocidad / detener)
-
-    private var controlesViaje: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                // Modo demo: simula el avance por la ruta (prueba en simulador).
-                Button {
-                    AppHaptics.impact(.light)
-                    vm.modoDemo.toggle()
-                } label: {
-                    Label(vm.modoDemo ? L.t("Pausar demo", "Pause demo")
-                                      : L.t("Simular avance", "Simulate progress"),
-                          systemImage: vm.modoDemo ? "pause.circle.fill" : "play.circle.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(vm.modoDemo ? Color.onPrimaryFill : Color.onSurface)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(vm.modoDemo ? Color.primaryFill
-                                                               : Color.onSurface.opacity(0.12)))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L.t("Simular avance por la ruta", "Simulate progress along the route"))
-
-                Button {
-                    confirmarDetener = true
-                } label: {
-                    Label(L.t("Detener", "Stop"), systemImage: "stop.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(.onPrimaryFill)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.primaryFill))
-                }
-                .buttonStyle(.plain)
+    private func chipDestino(_ destino: RouteTrackingViewModel.DestinoDemo) -> some View {
+        let seleccionado = destino.id == destinoActual.id
+            && destino.coordinate.latitude == destinoActual.coordinate.latitude
+            && destino.coordinate.longitude == destinoActual.coordinate.longitude
+        return Button {
+            AppHaptics.selection()
+            withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8)) {
+                destinoElegido = destino
             }
+        } label: {
+            Label(destino.label, systemImage: destino.icon)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(seleccionado ? Color.onPrimaryFill : Color.onSurface)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .frame(minHeight: 44)
+                .background(Capsule().fill(seleccionado ? Color.primaryFill : Color.surfaceContainerHigh))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(seleccionado ? .isSelected : [])
+    }
 
-            // Velocidad de la simulación (visible solo con el demo corriendo).
-            // 1× = ritmo real de la ruta activa; 3× y 10× para no esperar.
-            if vm.modoDemo {
-                VStack(spacing: 5) {
-                    HStack(spacing: 0) {
-                        ForEach(RouteTrackingViewModel.Preferencia.velocidad.valoresPermitidos, id: \.self) { factor in
-                            let activo = vm.velocidadDemo == factor
-                            Button {
-                                AppHaptics.selection()
-                                vm.velocidadDemo = factor
-                            } label: {
-                                Text("\(Int(factor))×")
-                                    .font(.system(size: 12, weight: .bold))
-                                    .foregroundStyle(activo ? Color.onPrimaryFill : Color.onSurface.opacity(0.8))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 7)
-                                    .background(Capsule().fill(activo ? Color.primaryFill : .clear))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(3)
-                    .background(Capsule().fill(Color.onSurface.opacity(0.10)))
-                    .accessibilityLabel(L.t("Velocidad de la simulación", "Simulation speed"))
-
-                    Text(L.f("1× = ritmo real (~{0} km/h)", "1× = real pace (~{0} km/h)", ["\(vm.velocidadSimKmh)"]))
-                        .font(.system(size: 9))
-                        .foregroundStyle(Color.onSurface.opacity(0.45))
-                }
-                .transition(.opacity.combined(with: .move(edge: .top)))
+    /// Caminata máxima hasta el paradero, al subir y al bajar.
+    private var filaCaminata: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        return layout {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L.t("Caminata máxima en cada extremo", "Maximum walk at each end"))
+                    .font(.subheadline)
+                    .foregroundStyle(Color.onSurface)
+                Text(L.f("Paraderos a menos de {0} m del origen y destino",
+                         "Stops within {0} m of origin and destination", ["\(Int(vm.radioParadero))"]))
+                    .font(.caption)
+                    .foregroundStyle(Color.onSurfaceVariant)
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Picker(L.t("Caminata máxima en cada extremo", "Maximum walk at each end"),
+                   selection: $vm.radioParadero) {
+                ForEach(RouteTrackingViewModel.Preferencia.radio.valoresPermitidos, id: \.self) { radio in
+                    Text("\(Int(radio)) m").tag(radio)
+                }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .tint(Color.appAccent)
+            .frame(minHeight: 44)
         }
     }
 
-    // MARK: Helpers
+    // MARK: - Pasos del viaje
 
-    // MARK: Negocios en ruta
-
-    /// Al mover el mapa selecciona negocios espaciados según el zoom.
-    /// En seguimiento, las actualizaciones de cámara mantienen el área al día.
-
-    /// Hoja independiente: el campo queda arriba y respeta el teclado de iOS.
-    private var destinationSearchSheet: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
+    @ViewBuilder
+    private var pasosDelViaje: some View {
+        if let installed = vm.installedItinerary {
+            let ruta = vm.rutaGTFS ?? installed.plan.route
+            DisclosureGroup(isExpanded: $mostrarPasos) {
+                itinerarySummary(installed)
+                    .padding(.top, 10)
+            } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(Color.onSurfaceVariant)
-                    TextField(L.t("Dirección o lugar en Trujillo", "Address or place in Trujillo"), text: $destinoTexto)
-                        .font(.body)
-                        .foregroundStyle(Color.onSurface)
-                        .tint(Color.appAccent)
-                        .submitLabel(.search)
-                        .focused($destinationFocused)
-                        .onSubmit { searchDestination() }
-                    if !destinoTexto.isEmpty {
-                        Button {
-                            destinoTexto = ""
-                            destinationSearchError = nil
-                            destinationFocused = true
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(Color.onSurfaceVariant)
-                                .frame(width: 44, height: 44)
-                        }
-                        .accessibilityLabel(L.t("Borrar búsqueda", "Clear search"))
+                    Circle()
+                        .fill(ruta.color)
+                        .frame(width: 10, height: 10)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(L.t("Ruta real · ", "Real route · ") + installed.plan.lineDescription)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.onSurface)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(L.t("Pasos del viaje", "Trip steps"))
+                            .font(.caption)
+                            .foregroundStyle(Color.onSurfaceVariant)
                     }
                 }
-                .padding(.horizontal, 12)
-                .frame(minHeight: 52)
-                .background(Color.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 12))
-
-                Button(action: searchDestination) {
-                    HStack {
-                        if vm.buscandoDestino { ProgressView().tint(Color.onPrimaryFill) }
-                        Text(vm.buscandoDestino ? L.t("Buscando…", "Searching…") : L.t("Buscar destino", "Search destination"))
-                    }
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Color.primaryFill)
-                .foregroundStyle(Color.onPrimaryFill)
-                .disabled(vm.buscandoDestino || destinoTexto.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-
-                if let error = destinationSearchError {
-                    Text(L.aviso(error))
-                        .font(.callout)
-                        .foregroundStyle(Color.appError)
-                } else {
-                    Text(L.t("Escribe el nombre del lugar o su dirección. Al encontrarlo, lo seleccionaremos como destino del viaje.",
-                             "Enter a place name or address. Once found, it will be selected as your trip destination."))
-                        .font(.callout)
-                        .foregroundStyle(Color.onSurfaceVariant)
-                }
-                Spacer(minLength: 0)
             }
-            .padding(20)
-            .background(Color.appBackground)
-            .navigationTitle(L.t("Buscar destino", "Search destination"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(L.t("Cancelar", "Cancel")) { showDestinationSearch = false }
-                }
+            .tint(Color.appAccent)
+            // Plegado, el aviso de caminata estimada sigue a la vista.
+            if installed.plan.walkingApproximate && !mostrarPasos {
+                AvisoRutaAproximada()
             }
-            .task { destinationFocused = true }
-        }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-    }
-
-    private func searchDestination() {
-        guard !vm.buscandoDestino,
-              !destinoTexto.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        destinationFocused = false
-        destinationSearchError = nil
-        let query = destinoTexto
-        destinationSearchTask?.cancel()
-        destinationSearchTask = Task {
-            let destination = await vm.buscarDestino(query)
-            guard !Task.isCancelled, showDestinationSearch else { return }
-            if let destination {
-                destinoElegido = destination
-                seguir = false
-                cameraPosition = .region(MKCoordinateRegion(center: destination.coordinate,
-                    span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)))
-                showDestinationSearch = false
-            } else {
-                destinationSearchError = vm.errorMessage
-            }
+        } else if vm.rutaAproximada {
+            AvisoRutaAproximada(motivo: .rutaSinDatos)
         }
     }
 
@@ -794,19 +689,80 @@ private struct TrackingScreenContent: View {
             Label((plan.transfer == nil ? "2 · " : "4 · ") + plan.alight.nombreVisible + " · \(Int(metrics.walkToDestinationMeters)) m " + L.t("al destino", "to destination"),
                   systemImage: "flag.checkered")
             Text(L.t("··· Caminata     ━ Recorrido del micro", "··· Walk     ━ Bus route"))
-                .font(.system(size: 10)).foregroundStyle(Color.onSurfaceVariant)
+                .font(.caption)
+                .foregroundStyle(Color.onSurfaceVariant)
             if plan.walkingApproximate {
                 AvisoRutaAproximada()
             }
         }
-        .font(.system(size: 11, weight: .medium))
+        .font(.footnote.weight(.medium))
         .foregroundStyle(Color.onSurface)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.surfaceContainerHigh))
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.surfaceContainerHigh))
     }
 
+    // MARK: - Controles del viaje (demo / velocidad / detener)
 
+    private var controlesViaje: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: 10))
+                : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                // Modo demo: simula el avance por la ruta (prueba en simulador).
+                Button {
+                    AppHaptics.impact(.light)
+                    vm.modoDemo.toggle()
+                } label: {
+                    Label(vm.modoDemo ? L.t("Pausar demo", "Pause demo")
+                                      : L.t("Simular avance", "Simulate progress"),
+                          systemImage: vm.modoDemo ? "pause.fill" : "play.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(BotonTracking(estilo: vm.modoDemo ? .tonal : .principal))
+                .accessibilityLabel(vm.modoDemo ? L.t("Pausar demo", "Pause demo")
+                                                : L.t("Simular avance por la ruta", "Simulate progress along the route"))
+
+                Button(role: .destructive) {
+                    confirmarDetener = true
+                } label: {
+                    Label(L.t("Detener", "Stop"), systemImage: "stop.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(BotonTracking(estilo: .destructivo))
+            }
+
+            // Velocidad de la simulación (visible solo con el demo corriendo).
+            // 1× = ritmo real de la ruta activa; 3× y 10× para no esperar.
+            if vm.modoDemo {
+                VStack(alignment: .leading, spacing: 6) {
+                    Picker(L.t("Velocidad de la simulación", "Simulation speed"), selection: velocidadDemo) {
+                        ForEach(RouteTrackingViewModel.Preferencia.velocidad.valoresPermitidos, id: \.self) { factor in
+                            Text("\(Int(factor))×").tag(factor)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    Text(L.f("1× = ritmo real (~{0} km/h)", "1× = real pace (~{0} km/h)", ["\(vm.velocidadSimKmh)"]))
+                        .font(.caption)
+                        .foregroundStyle(Color.onSurfaceVariant)
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: vm.modoDemo)
+    }
+
+    /// El selector segmentado conserva la validación del modelo y su háptica.
+    private var velocidadDemo: Binding<Double> {
+        Binding(get: { vm.velocidadDemo }, set: { nuevo in
+            guard nuevo != vm.velocidadDemo else { return }
+            AppHaptics.selection()
+            vm.velocidadDemo = nuevo
+        })
+    }
 }
 
 #Preview {

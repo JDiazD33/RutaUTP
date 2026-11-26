@@ -66,12 +66,25 @@ final class NegociosService {
     }
 
     /// Selección espaciada según el zoom, para explorar toda la ciudad sin amontonar pins.
+    ///
+    /// `prioritarios` (las promociones por delante en la ruta del viaje) entran
+    /// primero, hasta `limitePrioritarios`, con una separación corta: van a lo
+    /// largo de la calle y no deben perderse por el zoom. El área visible
+    /// completa el resto sin acercarse a ninguno de los ya elegidos.
     func distribuidos(cercaDe center: CLLocationCoordinate2D, radioMetros: Double,
-                      limite: Int) -> [Negocio] {
-        let candidates = cerca(de: center, radioMetros: radioMetros, limite: cantidad)
+                      limite: Int, prioritarios: [Negocio] = [],
+                      limitePrioritarios: Int = 0) -> [Negocio] {
         let separation = max(110, radioMetros / 5)
+        let separacionPrioritarios = min(separation, 140)
         var result: [Negocio] = []
-        for business in candidates {
+        for business in prioritarios where result.count < min(limitePrioritarios, limite) {
+            guard result.allSatisfy({ Self.distanciaMetros($0.coordinate, business.coordinate) >= separacionPrioritarios })
+            else { continue }
+            result.append(business)
+        }
+        guard result.count < limite else { return result }
+        let candidates = cerca(de: center, radioMetros: radioMetros, limite: cantidad)
+        for business in candidates where !result.contains(where: { $0.id == business.id }) {
             guard result.allSatisfy({ Self.distanciaMetros($0.coordinate, business.coordinate) >= separation }) else { continue }
             result.append(business)
             if result.count >= limite { break }

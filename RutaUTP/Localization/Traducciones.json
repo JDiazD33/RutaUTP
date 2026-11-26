@@ -2281,13 +2281,6 @@
     "pt-BR": "Busque uma avenida ou um ponto de ônibus",
     "zh-Hans": "搜索大道或公交站点"
   },
-  "Busca una dirección o lugar": {
-    "de": "Suchen Sie eine Adresse oder einen Ort",
-    "en": "Search an address or place",
-    "fr": "Rechercher une adresse ou un lieu",
-    "pt-BR": "Pesquise um endereço ou lugar",
-    "zh-Hans": "搜索地址或地点"
-  },
   "Busca una ruta desde tu ubicación hasta este destino.": {
     "de": "Findet Wegbeschreibungen von Ihrem Standort zu diesem Ziel.",
     "en": "Finds directions from your location to this destination.",
@@ -2364,13 +2357,6 @@
     "fr": "Recherche de position",
     "pt-BR": "Buscando localização",
     "zh-Hans": "正在定位"
-  },
-  "Buscando…": {
-    "de": "Suche…",
-    "en": "Searching…",
-    "fr": "Recherche…",
-    "pt-BR": "Procurando…",
-    "zh-Hans": "正在寻找..."
   },
   "Buscar cerca de mí": {
     "de": "Finden Sie Haltestellen in meiner Nähe",
@@ -3443,13 +3429,6 @@
     "pt-BR": "Copiado",
     "zh-Hans": "已复制"
   },
-  "Copiar código ": {
-    "de": "Code kopieren ",
-    "en": "Copy code ",
-    "fr": "Copier le code ",
-    "pt-BR": "Copiar código ",
-    "zh-Hans": "复制代码 "
-  },
   "Copiar código del cupón": {
     "de": "Gutscheincode kopieren",
     "en": "Copy coupon code",
@@ -3583,20 +3562,6 @@
     "pt-BR": "Cuidado com os batedores de carteira na parada Mercado Mayorista durante a hora do rush.",
     "zh-Hans": "高峰时段在 Mercado Mayorista 车站提防扒手。"
   },
-  "Cupón demo": {
-    "de": "Demo-Gutschein",
-    "en": "Demo coupon",
-    "fr": "Coupon de démonstration",
-    "pt-BR": "Cupom de demonstração",
-    "zh-Hans": "演示优惠券"
-  },
-  "Cupón vencido": {
-    "de": "Gutschein abgelaufen",
-    "en": "Coupon expired",
-    "fr": "Coupon expiré",
-    "pt-BR": "Cupom expirou",
-    "zh-Hans": "优惠券已过期"
-  },
   "CÓDIGO DE MUESTRA": {
     "de": "BEISPIELCODE",
     "en": "SAMPLE CODE",
@@ -3702,26 +3667,12 @@
     "pt-BR": "DEMONSTRAÇÃO",
     "zh-Hans": "演示版"
   },
-  "DEMO DE SEGUIMIENTO": {
-    "de": "TRACKING-DEMO",
-    "en": "TRACKING DEMO",
-    "fr": "DÉMO DE SUIVI",
-    "pt-BR": "DEMONSTRAÇÃO DE RASTREAMENTO",
-    "zh-Hans": "追踪演示"
-  },
   "DESCRIPCIÓN": {
     "de": "BESCHREIBUNG",
     "en": "DESCRIPTION",
     "fr": "DESCRIPTION",
     "pt-BR": "DESCRIÇÃO",
     "zh-Hans": "描述"
-  },
-  "DESTINO": {
-    "de": "ZIEL",
-    "en": "DESTINATION",
-    "fr": "DESTINATION",
-    "pt-BR": "DESTINO",
-    "zh-Hans": "目的地"
   },
   "DIRECCIÓN": {
     "de": "ADRESSE",
@@ -4016,13 +3967,6 @@
     "fr": "Adresse du lieu marqué ✓",
     "pt-BR": "Endereço do local marcado ✓",
     "zh-Hans": "标记地点的地址 ✓"
-  },
-  "Dirección o lugar en Trujillo": {
-    "de": "Adresse oder Ort in Trujillo",
-    "en": "Address or place in Trujillo",
-    "fr": "Adresse ou lieu à Trujillo",
-    "pt-BR": "Endereço ou local em Trujillo",
-    "zh-Hans": "地址或地点在 Trujillo"
   },
   "Diseño y desarrollo": {
     "de": "Design und Entwicklung",
@@ -5004,13 +4948,6 @@
     "pt-BR": "Digitalize um QR",
     "zh-Hans": "扫描二维码"
   },
-  "Escribe el nombre del lugar o su dirección. Al encontrarlo, lo seleccionaremos como destino del viaje.": {
-    "de": "Geben Sie einen Ortsnamen oder eine Adresse ein. Sobald es gefunden wurde, wird es als Ihr Reiseziel ausgewählt.",
-    "en": "Enter a place name or address. Once found, it will be selected as your trip destination.",
-    "fr": "Saisissez un nom de lieu ou une adresse. Une fois trouvé, il sera sélectionné comme destination de votre voyage.",
-    "pt-BR": "Insira um nome de local ou endereço. Uma vez encontrado, ele será selecionado como destino de viagem.",
-    "zh-Hans": "输入地名或地址。一旦找到，它将被选为您的旅行目的地。"
-  },
   "Escribe una dirección o elige un punto con las acciones del mapa": {
     "de": "Geben Sie eine Adresse ein oder wählen Sie mithilfe der Kartenaktionen einen Punkt aus",
     "en": "Enter an address or choose a point using the map actions",
@@ -5465,20 +5402,6 @@
     "fr": "Football",
     "pt-BR": "Futebol",
     "zh-Hans": "足球"
-  },
-  "GPS ACTIVO": {
-    "de": "GPS EIN",
-    "en": "GPS ON",
-    "fr": "GPS activé",
-    "pt-BR": "GPS LIGADO",
-    "zh-Hans": "GPS 开启"
-  },
-  "GPS DESACTIVADO": {
-    "de": "GPS AUS",
-    "en": "GPS OFF",
-    "fr": "GPS désactivé",
-    "pt-BR": "GPS DESLIGADO",
-    "zh-Hans": "GPS 关闭"
   },
   "GPS listo · elige un destino": {
     "de": "GPS-fähig · Wählen Sie ein Ziel",
@@ -7762,13 +7685,6 @@
     "pt-BR": "NE",
     "zh-Hans": "东北"
   },
-  "NEGOCIO DEMO · PROMOCIÓN DE EJEMPLO": {
-    "de": "DEMO-GESCHÄFT · MUSTERANGEBOT",
-    "en": "DEMO BUSINESS · SAMPLE OFFER",
-    "fr": "ENTREPRISE DE DÉMO · EXEMPLE D'OFFRE",
-    "pt-BR": "NEGÓCIO DEMO · OFERTA DE AMOSTRA",
-    "zh-Hans": "演示业务·样品优惠"
-  },
   "NO": {
     "de": "NW",
     "en": "NW",
@@ -7852,13 +7768,6 @@
     "fr": "Cette ligne est introuvable.",
     "pt-BR": "Não encontramos essa linha.",
     "zh-Hans": "未找到该线路。"
-  },
-  "No encontramos ese lugar en Trujillo.": {
-    "de": "Kein passender Ort in Trujillo gefunden.",
-    "en": "No matching place found in Trujillo.",
-    "fr": "Aucun lieu correspondant trouvé dans Trujillo.",
-    "pt-BR": "Nenhum local correspondente encontrado em Trujillo.",
-    "zh-Hans": "在 Trujillo 中找不到匹配的地方。"
   },
   "No encontramos esta ubicación.": {
     "de": "Dieser Ort wurde nicht gefunden.",
@@ -7992,13 +7901,6 @@
     "fr": "Impossible de trouver l'emplacement. Vérifiez votre connexion.",
     "pt-BR": "Não foi possível encontrar o local. Verifique sua conexão.",
     "zh-Hans": "找不到位置。检查您的连接。"
-  },
-  "No pudimos buscar ese destino. Comprueba tu conexión.": {
-    "de": "Dieses Ziel konnte nicht gesucht werden. Überprüfen Sie Ihre Verbindung.",
-    "en": "Could not search for that destination. Check your connection.",
-    "fr": "Impossible de rechercher cette destination. Vérifiez votre connexion.",
-    "pt-BR": "Não foi possível pesquisar esse destino. Verifique sua conexão.",
-    "zh-Hans": "无法搜索该目的地。检查您的连接。"
   },
   "No pudimos cargar el catálogo de paraderos.": {
     "de": "Der Haltestellenkatalog konnte nicht geladen werden.",
@@ -10317,13 +10219,6 @@
     "pt-BR": "SEM hora prevista de chegada",
     "zh-Hans": "没有预计到达时间"
   },
-  "SIN GPS": {
-    "de": "KEIN GPS",
-    "en": "NO GPS",
-    "fr": "PAS DE GPS",
-    "pt-BR": "SEM GPS",
-    "zh-Hans": "无 GPS 定位"
-  },
   "SO": {
     "de": "SW",
     "en": "SW",
@@ -11738,13 +11633,6 @@
     "pt-BR": "Sua viagem",
     "zh-Hans": "你的旅行"
   },
-  "Tu viaje, paso a paso": {
-    "de": "Ihre Reise, Schritt für Schritt",
-    "en": "Your journey, step by step",
-    "fr": "Votre voyage, étape par étape",
-    "pt-BR": "Sua jornada, passo a passo",
-    "zh-Hans": "你的旅程，一步一步"
-  },
   "Tus datos se conservaron. Reintenta la lectura para recuperarlos.": {
     "de": "Ihre Daten blieben erhalten. Versuchen Sie es noch einmal zu lesen, um Ihre Ziele wiederherzustellen.",
     "en": "Your data was preserved. Retry reading it to recover your destinations.",
@@ -12031,13 +11919,6 @@
     "fr": "Vitesse de simulation",
     "pt-BR": "Velocidade de simulação",
     "zh-Hans": "模拟速度"
-  },
-  "Vence: ": {
-    "de": "Läuft ab: ",
-    "en": "Expires: ",
-    "fr": "Expire : ",
-    "pt-BR": "Expira: ",
-    "zh-Hans": "到期时间： "
   },
   "Vencido": {
     "de": "Abgelaufen",
@@ -15399,13 +15280,6 @@
     "de": "Verfolgung schließen",
     "zh-Hans": "关闭跟踪"
   },
-  "SEGUIMIENTO": {
-    "en": "TRACKING",
-    "fr": "SUIVI",
-    "pt-BR": "ACOMPANHAMENTO",
-    "de": "VERFOLGUNG",
-    "zh-Hans": "跟踪"
-  },
   "Ubicación del vehículo": {
     "en": "Vehicle location",
     "fr": "Position du véhicule",
@@ -15825,5 +15699,201 @@
     "pt-BR": "No mapa, o trecho pontilhado é o que a linha deixa de percorrer.",
     "de": "Auf der Karte ist der gepunktete Abschnitt der Teil, den die Linie nicht mehr befährt.",
     "zh-Hans": "地图上，虚线路段是该线路不再经过的部分。"
+  },
+  "Promoción cerca: {0}": {
+    "en": "Deal nearby: {0}",
+    "fr": "Offre à proximité : {0}",
+    "pt-BR": "Promoção por perto: {0}",
+    "de": "Angebot in der Nähe: {0}",
+    "zh-Hans": "附近有优惠：{0}"
+  },
+  "Seguimiento": {
+    "en": "Tracking",
+    "fr": "Suivi",
+    "pt-BR": "Rastreamento",
+    "de": "Tracking",
+    "zh-Hans": "跟踪"
+  },
+  "GPS activo": {
+    "en": "GPS on",
+    "fr": "GPS activé",
+    "pt-BR": "GPS ligado",
+    "de": "GPS an",
+    "zh-Hans": "GPS 已开启"
+  },
+  "GPS desactivado": {
+    "en": "GPS off",
+    "fr": "GPS désactivé",
+    "pt-BR": "GPS desligado",
+    "de": "GPS aus",
+    "zh-Hans": "GPS 已关闭"
+  },
+  "Sin GPS": {
+    "en": "No GPS",
+    "fr": "Sans GPS",
+    "pt-BR": "Sem GPS",
+    "de": "Kein GPS",
+    "zh-Hans": "无 GPS"
+  },
+  "Esperando datos": {
+    "en": "Waiting for data",
+    "fr": "En attente de données",
+    "pt-BR": "Aguardando dados",
+    "de": "Warten auf Daten",
+    "zh-Hans": "正在等待数据"
+  },
+  "Datos recientes": {
+    "en": "Recent data",
+    "fr": "Données récentes",
+    "pt-BR": "Dados recentes",
+    "de": "Aktuelle Daten",
+    "zh-Hans": "最新数据"
+  },
+  "Flota simulada": {
+    "en": "Simulated fleet",
+    "fr": "Flotte simulée",
+    "pt-BR": "Frota simulada",
+    "de": "Simulierte Flotte",
+    "zh-Hans": "模拟车队"
+  },
+  "Pasos del viaje": {
+    "en": "Trip steps",
+    "fr": "Étapes du trajet",
+    "pt-BR": "Etapas da viagem",
+    "de": "Schritte der Fahrt",
+    "zh-Hans": "行程步骤"
+  },
+  "Abre la promoción y su cupón": {
+    "en": "Opens the offer and its coupon",
+    "fr": "Ouvre l'offre et son coupon",
+    "pt-BR": "Abre a oferta e o cupom",
+    "de": "Öffnet das Angebot und seinen Gutschein",
+    "zh-Hans": "打开优惠及其优惠券"
+  },
+  "En tu ruta": {
+    "en": "On your route",
+    "fr": "Sur votre trajet",
+    "pt-BR": "No seu trajeto",
+    "de": "Auf deiner Route",
+    "zh-Hans": "在你的路线上"
+  },
+  "Pasas por aquí": {
+    "en": "You're passing by",
+    "fr": "Vous passez devant",
+    "pt-BR": "Você está passando por aqui",
+    "de": "Du kommst hier vorbei",
+    "zh-Hans": "你正经过这里"
+  },
+  "Estás cerca": {
+    "en": "You're close",
+    "fr": "Vous êtes tout près",
+    "pt-BR": "Você está perto",
+    "de": "Du bist in der Nähe",
+    "zh-Hans": "你就在附近"
+  },
+  "Promociones cerca de ti": {
+    "en": "Deals near you",
+    "fr": "Offres près de vous",
+    "pt-BR": "Promoções perto de você",
+    "de": "Angebote in deiner Nähe",
+    "zh-Hans": "你附近的优惠"
+  },
+  "Cerca de tu destino": {
+    "en": "Near your destination",
+    "fr": "Près de votre destination",
+    "pt-BR": "Perto do seu destino",
+    "de": "In der Nähe deines Ziels",
+    "zh-Hans": "目的地附近"
+  },
+  "Viste 1 promoción en tu ruta": {
+    "en": "You saw 1 deal on your route",
+    "fr": "Vous avez vu 1 offre sur votre trajet",
+    "pt-BR": "Você viu 1 promoção no seu trajeto",
+    "de": "Du hast 1 Angebot auf deiner Route gesehen",
+    "zh-Hans": "你在路线上看到了 1 个优惠"
+  },
+  "Viste {0} promociones en tu ruta": {
+    "en": "You saw {0} deals on your route",
+    "fr": "Vous avez vu {0} offres sur votre trajet",
+    "pt-BR": "Você viu {0} promoções no seu trajeto",
+    "de": "Du hast {0} Angebote auf deiner Route gesehen",
+    "zh-Hans": "你在路线上看到了 {0} 个优惠"
+  },
+  "1 cupón guardado": {
+    "en": "1 coupon saved",
+    "fr": "1 coupon enregistré",
+    "pt-BR": "1 cupom salvo",
+    "de": "1 Gutschein gespeichert",
+    "zh-Hans": "已保存 1 张优惠券"
+  },
+  "{0} cupones guardados": {
+    "en": "{0} coupons saved",
+    "fr": "{0} coupons enregistrés",
+    "pt-BR": "{0} cupons salvos",
+    "de": "{0} Gutscheine gespeichert",
+    "zh-Hans": "已保存 {0} 张优惠券"
+  },
+  "Cupón": {
+    "en": "Coupon",
+    "fr": "Coupon",
+    "pt-BR": "Cupom",
+    "de": "Gutschein",
+    "zh-Hans": "优惠券"
+  },
+  "Abre la promoción": {
+    "en": "Opens the offer",
+    "fr": "Ouvre l'offre",
+    "pt-BR": "Abre a oferta",
+    "de": "Öffnet das Angebot",
+    "zh-Hans": "打开优惠"
+  },
+  "Código": {
+    "en": "Code",
+    "fr": "Code",
+    "pt-BR": "Código",
+    "de": "Code",
+    "zh-Hans": "代码"
+  },
+  "Venció el {0}": {
+    "en": "Expired on {0}",
+    "fr": "Expiré le {0}",
+    "pt-BR": "Expirou em {0}",
+    "de": "Abgelaufen am {0}",
+    "zh-Hans": "已于{0}过期"
+  },
+  "Negocio demo · promoción de ejemplo": {
+    "en": "Demo business · sample offer",
+    "fr": "Commerce de démonstration · offre d'exemple",
+    "pt-BR": "Negócio de demonstração · oferta de exemplo",
+    "de": "Demo-Geschäft · Beispielangebot",
+    "zh-Hans": "演示商家 · 示例优惠"
+  },
+  "Calificación {0} de 5": {
+    "en": "Rated {0} out of 5",
+    "fr": "Note de {0} sur 5",
+    "pt-BR": "Avaliação {0} de 5",
+    "de": "Bewertung {0} von 5",
+    "zh-Hans": "评分 {0}（满分 5）"
+  },
+  "Lo quita de Mis cupones": {
+    "en": "Removes it from My coupons",
+    "fr": "Le retire de Mes bons de réduction",
+    "pt-BR": "Remove de Meus cupons",
+    "de": "Entfernt ihn aus Meine Gutscheine",
+    "zh-Hans": "将其从“我的优惠券”中移除"
+  },
+  "Lo guarda en Mis cupones, en Perfil": {
+    "en": "Saves it to My coupons, in Profile",
+    "fr": "L'enregistre dans Mes bons de réduction, dans Profil",
+    "pt-BR": "Salva em Meus cupons, no Perfil",
+    "de": "Speichert ihn unter Meine Gutscheine im Profil",
+    "zh-Hans": "保存到“个人中心”的“我的优惠券”"
+  },
+  "Lo encuentras en Perfil, en Mis cupones.": {
+    "en": "You'll find it in Profile, under My coupons.",
+    "fr": "Vous le trouverez dans Profil, sous Mes bons de réduction.",
+    "pt-BR": "Você o encontra no Perfil, em Meus cupons.",
+    "de": "Du findest ihn im Profil unter Meine Gutscheine.",
+    "zh-Hans": "可在“个人中心”的“我的优惠券”中找到。"
   }
 }

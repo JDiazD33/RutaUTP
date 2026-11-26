@@ -131,7 +131,6 @@ final class RouteTrackingViewModel {
     var itinerary: TransitItinerary? { installedItinerary?.plan }
     private(set) var nearestStop: ParaderoGTFS?
     private(set) var nearestStopMeters: Double?
-    var buscandoDestino = false
     @ObservationIgnored var routeRevision = UUID()
     @ObservationIgnored var lastRecalculation = Date.distantPast
     private var allStops: [ParaderoGTFS] = []
@@ -331,6 +330,7 @@ final class RouteTrackingViewModel {
 
         // Sin viaje en curso: GPS listo, a la espera de destino.
         guard tripInProgress, estado != .finalizado, !polyCoords.isEmpty else {
+            if !tripInProgress { refrescarPromocionesCercanas(en: coordenada) }
             if estado == .esperandoGPS || estado == .sinPermiso { estado = .listo }
             return
         }
@@ -377,6 +377,7 @@ final class RouteTrackingViewModel {
         }
 
         registrarPunto(coordenada, rumbo: rumbo)
+        actualizarPromocionesEnRuta()
 
         // Llegó: cerrar la sesión (una sola vez) y frenar la simulación demo
         // para no seguir tick-eando sobre el destino.
@@ -397,7 +398,14 @@ final class RouteTrackingViewModel {
 
     /// Negocio cuya card está abierta. El usuario ya mostró interés: se
     /// mantiene aunque salga del top cercano y se cierra solo con su botón.
-    var negocioSeleccionado: Negocio?
+    /// Abrirla durante un viaje cuenta como apertura de la promoción.
+    var negocioSeleccionado: Negocio? {
+        didSet {
+            guard tripInProgress, let negocio = negocioSeleccionado,
+                  negocio.id != oldValue?.id else { return }
+            metricasPromociones.registrar(.apertura, negocio: negocio.id)
+        }
+    }
 
     /// Cambia cuando el viewport se movió lo bastante como para reprocesar las
     /// burbujas; la vista lo observa para agrupar movimientos rápidos.
@@ -406,6 +414,26 @@ final class RouteTrackingViewModel {
     var businessMapCenter: CLLocationCoordinate2D?
     var businessMapRadius: Double = 1800
     @ObservationIgnored var ultimoRefreshNegocios: CLLocationCoordinate2D?
+
+    // MARK: - Promociones en ruta (decisiones en PromocionesEnRuta)
+
+    /// Locales con cupón del corredor de la ruta instalada, en orden de recorrido.
+    @ObservationIgnored var corredorPromociones: [PromocionEnRuta] = []
+    /// Próxima promoción por delante del avance: la ranura del panel del viaje.
+    var promocionEnRuta: PromocionEnRuta?
+    /// Metros de recorrido hasta pasar frente a `promocionEnRuta`, de 10 en 10.
+    var metrosHastaPromocion: Double?
+    /// Promoción destacada al acercarse, con tope de frecuencia.
+    var promocionDestacada: PromocionEnRuta?
+    @ObservationIgnored var destacadaDesde: Date?
+    @ObservationIgnored var avisosPromocion = ControlAvisosPromocion()
+    /// Interacciones del viaje en curso; el resumen de llegada las muestra.
+    var metricasPromociones = MetricasPromociones()
+    /// Locales con cupón cerca del usuario mientras no hay viaje.
+    var promocionesCercanas: [Negocio] = []
+    @ObservationIgnored var anclaPromocionesCercanas: CLLocationCoordinate2D?
+    /// Locales con cupón junto al destino, para la tarjeta de llegada.
+    var promocionesDestino: [Negocio] = []
 
     // MARK: - Cancelación
 
@@ -435,6 +463,7 @@ final class RouteTrackingViewModel {
         rutaGTFS = nil
         velocidadSimMs = 6.0
         ultimoFraccionPolyline = 0
+        reiniciarPromocionesDelViaje()
         estado = posicion != nil ? .listo : .esperandoGPS
     }
 

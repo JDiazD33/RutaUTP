@@ -107,8 +107,10 @@ struct TrackingMapCanvas: View {
                 }
             }
 
-            // Catálogo demo espaciado según el área visible, también al explorar la ciudad.
-            ForEach(vm.negociosCerca) { negocio in
+            // Catálogo demo espaciado según el área visible, también al explorar
+            // la ciudad. En viaje, primero las promociones por delante en la ruta;
+            // el local abierto sigue visible aunque salga del área.
+            ForEach(vm.negociosEnMapa) { negocio in
                 Annotation(negocio.nombre, coordinate: negocio.coordinate, anchor: .bottom) {
                     Button {
                         AppHaptics.impact(.light)
@@ -117,7 +119,9 @@ struct TrackingMapCanvas: View {
                             vehiculoSeleccionadoID = nil
                         }
                     } label: {
-                        NegocioBubbleMarker(negocio: negocio, seleccionado: vm.negocioSeleccionado?.id == negocio.id)
+                        NegocioBubbleMarker(negocio: negocio,
+                                            seleccionado: vm.negocioSeleccionado?.id == negocio.id,
+                                            destacado: vm.promocionDestacada?.id == negocio.id)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(vm.negocioSeleccionado?.id == negocio.id ? .isSelected : [])

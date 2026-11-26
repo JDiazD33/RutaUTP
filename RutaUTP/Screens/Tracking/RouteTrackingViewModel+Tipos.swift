@@ -98,5 +98,9 @@ extension RouteTrackingViewModel {
         let distanciaM: Double
         let puntos: Int
         let velocidadKmh: Double
+        /// Promociones distintas que el viaje mostró en el panel o en el mapa.
+        var promocionesVistas = 0
+        /// Cupones guardados durante el viaje.
+        var cuponesGuardados = 0
     }
 }
