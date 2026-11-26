@@ -21,7 +21,7 @@ from typing import Callable
 import uuid
 
 from .simulation_models import canonical_uuid, finite_time
-from .simulation_profile import PROFILE_DAY_LIMITS
+from .simulation_profile import PROFILE_DAY_LIMITS, PROFILE_SPECS
 
 MAX_REVISION = 2**53 - 1
 STATE_KEYS = frozenset({"revision", "enabled", "profile", "runId", "owner", "serviceDate",
@@ -324,9 +324,13 @@ class ControlStore:
 
     def reserve_publish(self, run_id: str, revision: int, owner: str, instance: str,
                         service_date: str, *, max_run: int, max_day: int) -> tuple[int, int]:
-        if (type(max_run) is not int or not 1 <= max_run <= 6000
+        if (type(max_run) is not int or not 1 <= max_run <= 10000
                 or type(max_day) is not int or max_day < 1):
-            raise ValueError("presupuesto inicial inválido; máximo por run 6000")
+            raise ValueError("presupuesto inicial inválido; máximo por run 10000")
+        # Tope por run propio de cada perfil: solo los de 50 cuentas llegan a 10000.
+        profile_name = (self.read().get("profile") or {}).get("name")
+        if max_run > PROFILE_SPECS.get(profile_name, (0, 0, 0, 0))[3]:
+            raise ValueError("presupuesto inicial inválido; excede el máximo por run del perfil")
         counts = []
         def reserve(runtime, state):
             # Aplicar el techo del perfil y el manifiesto fijado en ESTE run.
@@ -335,8 +339,11 @@ class ControlStore:
                 profile = state["profile"]
                 ceiling = PROFILE_DAY_LIMITS[profile["name"]]
                 pinned_day = json.loads(profile["raw"])["limits"]["maxObservationPublishCallsPerDay"]
+                run_ceiling = PROFILE_SPECS[profile["name"]][3]
             except (KeyError, TypeError, ValueError) as error:
                 raise ControlUnavailable("presupuesto del perfil fijado inválido") from error
+            if max_run > run_ceiling:
+                raise ControlUnavailable("presupuesto por run excede el perfil fijado")
             if type(pinned_day) is not int or not 1 <= pinned_day <= ceiling or max_day > pinned_day:
                 raise ControlUnavailable("presupuesto diario excede el perfil fijado")
             claims = runtime.get("producerClaims", {})

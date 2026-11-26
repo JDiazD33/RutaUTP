@@ -9,11 +9,13 @@ Abre **Terminal** y pega estas dos líneas:
 
 ```sh
 cd /Users/joaquindiaz05/Documents/RU-IOQT/RutaUTP
-backend/.venv/bin/python backend/tools/presentacion.py iniciar --seconds 180
+backend/.venv/bin/python backend/tools/presentacion.py iniciar --seconds 900
 ```
 
-Inicia una prueba de **3 minutos**. Deja esta terminal abierta y la Mac encendida,
-con Internet y sin cerrar la tapa. No abras también el backend antiguo.
+Inicia la simulación de **900 segundos (15 minutos)**, el máximo de este perfil.
+Para una prueba corta de 3 minutos, cambia `900` por `180`. Deja esta terminal
+abierta y la Mac encendida, con Internet y sin cerrar la tapa. No abras también
+el backend antiguo.
 
 ## 2. Comprobar y abrir la app
 
@@ -44,15 +46,13 @@ backend/.venv/bin/python backend/tools/presentacion.py detener
 No borres bases ni vuelvas a importar las cuentas para reiniciar. Para encender
 otra vez, repite el paso 1.
 
-**Para presentar hasta 15 minutos**, sustituye la segunda línea del paso 1 por:
-
-```sh
-backend/.venv/bin/python backend/tools/presentacion.py iniciar
-```
-
-Solo arrancará si alcanza la cuota del día; las pruebas de hoy ya consumieron
-parte de ella. No borres contadores: el consumo se cuenta por fecha de Lima.
-Horario actual: 07:00–22:30, Lima. Para consultar el estado desde otra terminal:
+**Duración y cupo.** El paso 1 ya presenta 15 minutos; `iniciar` sin `--seconds`
+también usa ese máximo. Cada sesión de 900 s reserva hasta 5430 mensajes del cupo
+diario de 30000, compartido por todas las sesiones de presentación del día: sin
+otras sesiones caben cinco. Solo arrancará si queda cupo. No borres contadores:
+el consumo se cuenta por fecha de Lima.
+Horario actual: 07:00–22:30, Lima; una sesión de 900 s debe empezar antes de las
+22:14. Para consultar el estado desde otra terminal:
 `backend/.venv/bin/python backend/tools/presentacion.py estado` (en la misma carpeta).
 La firma del iPhone debe estar vigente: la examinada vence el 30/10 a las 15:35.
 
@@ -74,5 +74,7 @@ backend/.venv/bin/python backend/tools/presentacion.py iniciar --micros 20 --sec
 Reparte las 50 cuentas entre los micros, con 2 o más por micro, que es el mínimo
 para que el backend lo publique. Con 25 micros cada uno tiene 2: si una cuenta
 falla, ese micro desaparece. Hasta 15 micros se usan las rutas del ensayo de 50 y
-desde 16 se suman 10 rutas más del feed. Dura hasta 5 minutos por sesión y gasta
-la misma cuota que el ensayo de 50. No uses `--micros` junto con `--profile`.
+desde 16 se suman 10 rutas más del feed. Dura hasta 15 minutos por sesión (`--seconds 900`) y gasta
+la misma cuota que el ensayo de 50: una sesión de 900 s con 50 cuentas reserva
+9050 mensajes, así que el cupo diario de 30000 alcanza para tres. No uses
+`--micros` junto con `--profile`.

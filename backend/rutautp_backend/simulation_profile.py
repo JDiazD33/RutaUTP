@@ -15,7 +15,7 @@ from .simulation_models import FEED_HASH_FILES, SimulationRunRecord
 PROFILE_DIRECTORY = Path(__file__).resolve().parents[1] / "simulation/scenarios"
 # Perfiles explícitos: cada ampliación conserva su whitelist y presupuesto.
 PROFILE_SPECS = {'ensayo-2': (2, 1, 300, 240), 'ensayo-6': (6, 2, 300, 720),
-                 'pasajeros-30': (30, 10, 900, 6000), 'pasajeros-50': (50, 15, 300, 6000)}
+                 'pasajeros-30': (30, 10, 900, 6000), 'pasajeros-50': (50, 15, 900, 10000)}
 # Tope diario de mensajes de la presentación (suma de todas sus sesiones del día,
 # hora de Lima). Protege la cuota del plan de EMQX y frena una simulación que no
 # se apague. Antes era 10000: subirlo exige cambiarlo aquí y en los escenarios.
@@ -25,11 +25,12 @@ PROFILE_DAY_LIMITS = {'ensayo-2': 6000, 'ensayo-6': 6000, 'pasajeros-30': CUPO_D
 
 # Variantes `micros-N`: las mismas 50 cuentas de pasajeros-50 repartidas en N
 # micros. El backend exige 2 cuentas distintas por micro, así que 50 cuentas
-# admiten hasta 25. Conservan duración y presupuestos de pasajeros-50.
+# admiten hasta 25. Conservan duración (15 min) y presupuestos de pasajeros-50:
+# 50 cuentas × 181 envíos en 900 s = 9050 mensajes, bajo el tope de 10000/run.
 MICROS_BASE = 'pasajeros-50'
 MICROS_MINIMO, MICROS_MAXIMO = 10, 25
 for _micros in range(MICROS_MINIMO, MICROS_MAXIMO + 1):
-    PROFILE_SPECS[f'micros-{_micros}'] = (50, _micros, 300, 6000)
+    PROFILE_SPECS[f'micros-{_micros}'] = (50, _micros, 900, 10000)
     PROFILE_DAY_LIMITS[f'micros-{_micros}'] = CUPO_DIARIO_PRESENTACION
 del _micros
 

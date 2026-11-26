@@ -22,7 +22,7 @@ def test_fifty_profile_has_exact_independent_identities_and_three_or_four_per_bu
     assert len(profile.principals)==50 and len(body['vehicles'])==15
     assert Counter(len(v['principals']) for v in body['vehicles'])=={3:10,4:5}
     assert len({v['routeId'] for v in body['vehicles']})==15
-    assert profile.max_run_seconds==300
+    assert profile.max_run_seconds==900
 
 
 def test_fifty_motor_preserves_all_fifteen_vehicles_through_short_trial():
@@ -63,14 +63,14 @@ def test_second_preparation_refuses_to_rotate_existing_extension(prepared):
     assert file.read_bytes()==before
 
 
-@pytest.mark.parametrize('seconds,calls',[(60,650),(180,1850),(300,3050)])
+@pytest.mark.parametrize('seconds,calls',[(60,650),(300,3050),(900,9050)])
 def test_fifty_budget_counts_fifty_identities(seconds,calls):
-    assert p.required_calls(seconds,50,300)==calls
+    assert p.required_calls(seconds,50,900)==calls
 
 
-@pytest.mark.parametrize('seconds',[301,900])
-def test_fifty_cannot_inherit_thirty_fifteen_minute_duration(seconds):
-    with pytest.raises(ValueError):p.required_calls(seconds,50,300)
+@pytest.mark.parametrize('seconds',[59,901])
+def test_fifty_rejects_durations_outside_fifteen_minutes(seconds):
+    with pytest.raises(ValueError):p.required_calls(seconds,50,900)
 
 
 def test_unprepared_hundred_profile_is_still_rejected(prepared):
