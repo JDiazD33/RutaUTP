@@ -39,6 +39,15 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
     /// hay forma de saber cuál de los dos va bien.
     nonisolated static let radioBusquedaRuta: Double = 1600
 
+    /// Si ningún micro pasa a `radioBusquedaRuta` de los dos extremos, se busca
+    /// hasta aquí: al menos una sugerencia de dónde subir, dónde bajar y cuánto
+    /// caminar. El panel avisa de la caminata larga.
+    nonisolated static let radioSugerenciaRuta: Double = 3000
+
+    /// Opciones que se comprueban con la caminata real antes de quedarse con
+    /// la de menos caminata como sugerencia.
+    static let opcionesComprobadas = 6
+
     let busesUTPActivos = TransporteApp.busesUTPActivos
     private(set) var utpComoReferencia = TransporteApp.utpComoReferencia
     private(set) var sedeTrabajo = TransporteApp.sedeVisible
@@ -128,6 +137,12 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
     var seleccionandoAlternativa: [String]?
     var mensajeAlternativa: String?
     @ObservationIgnored var catalogoAlternativas: GTFSRouteCatalog?
+    /// Caminata máxima de la búsqueda que dio las alternativas: la normal o la
+    /// ampliada para sugerir al menos una ruta.
+    @ObservationIgnored var limiteCaminataAlternativas = MapaViewModel.radioBusquedaRuta
+    /// Catálogo con obras, cierres y desvíos aplicados a sus líneas (ver
+    /// RecorridoVigente). La guía se calcula sobre él.
+    @ObservationIgnored var catalogoVigente: CatalogoVigente?
     var calculandoItinerario = false
     var buscandoItinerarioInicial: Bool { calculandoItinerario && seleccionandoAlternativa == nil }
     var mensajeRuta: String?

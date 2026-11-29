@@ -7,7 +7,9 @@
 //  - Badge "RECORRIDO OFICIAL" sobre el mapa en esquina superior derecha.
 //    Antes decía "RUTA SEGURA", que afirmaba una seguridad que el feed GTFS
 //    no respalda: el feed describe el trazado y los paraderos, no si la zona
-//    es segura. "Recorrido oficial" sí es cierto y verificable.
+//    es segura. "Recorrido oficial" sí es cierto y verificable. Con obras,
+//    cierres o desvíos confirmados, el trazado es el de hoy y dice
+//    "RECORRIDO CON CAMBIOS": ya no es el oficial.
 //  - No captura gestos: el padre abre el explorador al tocarla.
 //
 
@@ -30,8 +32,10 @@ enum InstantaneaRecorrido {
         let ancho: Int
         let alto: Int
         let escala: Int
+        /// El mismo route_id cambia de trazado con un desvío: otra imagen.
+        var trazado: Int = 0
 
-        var texto: NSString { "\(idRuta)|\(oscuro)|\(ancho)x\(alto)@\(escala)" as NSString }
+        var texto: NSString { "\(idRuta)|\(trazado)|\(oscuro)|\(ancho)x\(alto)@\(escala)" as NSString }
         var valida: Bool { ancho > 0 && alto > 0 && escala > 0 }
     }
 
@@ -195,6 +199,8 @@ private final class TareaInstantanea: @unchecked Sendable {
 // MARK: - Vista SwiftUI con mapa + badge
 struct RutaMapKitView: View {
     let ruta: RutaOpcion
+    /// El trazado incluye obras, cierres o desvíos confirmados.
+    var conCambios = false
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
@@ -214,7 +220,18 @@ struct RutaMapKitView: View {
     private var clave: InstantaneaRecorrido.Clave {
         InstantaneaRecorrido.Clave(idRuta: ruta.id, oscuro: colorScheme == .dark,
                                    ancho: Int(tamano.width.rounded()), alto: Int(tamano.height.rounded()),
-                                   escala: Int(displayScale.rounded()))
+                                   escala: Int(displayScale.rounded()), trazado: trazado)
+    }
+
+    /// Identidad del trazado dibujado; el del feed siempre es 0.
+    private var trazado: Int {
+        guard conCambios else { return 0 }
+        var hasher = Hasher()
+        for punto in coordenadas {
+            hasher.combine(punto.latitude)
+            hasher.combine(punto.longitude)
+        }
+        return hasher.finalize()
     }
 
     var body: some View {
@@ -235,11 +252,13 @@ struct RutaMapKitView: View {
                 sinTrazado
             }
 
-            // Badge "RECORRIDO OFICIAL"
+            // Badge "RECORRIDO OFICIAL", o "RECORRIDO CON CAMBIOS" con desvíos.
             HStack(spacing: 5) {
-                Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
+                Image(systemName: conCambios ? "arrow.triangle.turn.up.right.diamond"
+                                             : "point.topleft.down.curvedto.point.bottomright.up")
                     .accessibilityHidden(true)
-                Text(L.t("RECORRIDO OFICIAL", "OFFICIAL ROUTE"))
+                Text(conCambios ? L.t("RECORRIDO CON CAMBIOS", "ROUTE WITH CHANGES")
+                                : L.t("RECORRIDO OFICIAL", "OFFICIAL ROUTE"))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .font(.caption2.weight(.medium))

@@ -46,8 +46,14 @@ struct NavegacionRutaView: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
     @AccessibilityFocusState(for: .voiceOver) private var enfocarLlegada: Bool
 
-    init(ruta: RutaOpcion, locationService: LocationServiceProtocol, onFinish: @escaping () -> Void) {
+    /// Recorrido del feed cuando `ruta` ya trae obras, cierres o desvíos
+    /// aplicados: el tramo que la línea deja de atender se mide sobre él.
+    let recorridoFeed: [CLLocationCoordinate2D]?
+
+    init(ruta: RutaOpcion, locationService: LocationServiceProtocol,
+         recorridoFeed: [CLLocationCoordinate2D]? = nil, onFinish: @escaping () -> Void) {
         self.ruta = ruta
+        self.recorridoFeed = recorridoFeed
         self.onFinish = onFinish
         _viewModel = StateObject(wrappedValue: NavegacionRutaViewModel(ruta: ruta, locationService: locationService))
     }
@@ -176,11 +182,12 @@ struct NavegacionRutaView: View {
     /// avisos, no en cada lectura del GPS.
     private func actualizarCambios(_ alertas: [RouteChangeAlert]) {
         let recorrido = viewModel.shape
+        let feed = recorridoFeed ?? recorrido
         var afectan: [RouteChangeAlert] = []
         var enMapa: [CambioRutaEnMapa] = []
         for aviso in alertas {
             let misma = aviso.routeId == ruta.id
-            let tramo = misma ? TramoCambioRuta.coordenadas(de: aviso, en: recorrido) : nil
+            let tramo = misma ? TramoCambioRuta.coordenadas(de: aviso, en: feed) : nil
             guard TramoCambioRuta.afecta(aviso, tramo: tramo, recorrido: recorrido, mismaRuta: misma) else { continue }
             afectan.append(aviso)
             enMapa.append(CambioRutaEnMapa(aviso: aviso, tramo: tramo ?? [], calleNueva: aviso.calleNueva))

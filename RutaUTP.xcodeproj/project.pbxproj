@@ -143,6 +143,7 @@
 		C9E10B000000000000000012 /* MapaViewModel+Flota.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E10B000000000000000011 /* MapaViewModel+Flota.swift */; };
 		C9E10B000000000000000014 /* MapaViewModel+Itinerario.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E10B000000000000000013 /* MapaViewModel+Itinerario.swift */; };
 		CA7B1A000000000000000002 /* RouteChangePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA7B1A000000000000000001 /* RouteChangePresentation.swift */; };
+		D7A0C000000000000000000C /* RecorridoVigente.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A0C000000000000000000B /* RecorridoVigente.swift */; };
 		CA7B1A000000000000000004 /* MapaViewModel+CambiosRuta.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA7B1A000000000000000003 /* MapaViewModel+CambiosRuta.swift */; };
 		CA7B1A000000000000000006 /* CambiosRutaMapa.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA7B1A000000000000000005 /* CambiosRutaMapa.swift */; };
 		0A800509300AD9FE004E1676 /* MapMarkers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A8004D0300AD9FE004E1676 /* MapMarkers.swift */; };
@@ -452,6 +453,7 @@
 		C9E10B000000000000000011 /* MapaViewModel+Flota.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MapaViewModel+Flota.swift"; sourceTree = "<group>"; };
 		C9E10B000000000000000013 /* MapaViewModel+Itinerario.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MapaViewModel+Itinerario.swift"; sourceTree = "<group>"; };
 		CA7B1A000000000000000001 /* RouteChangePresentation.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RouteChangePresentation.swift; sourceTree = "<group>"; };
+		D7A0C000000000000000000B /* RecorridoVigente.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecorridoVigente.swift; sourceTree = "<group>"; };
 		CA7B1A000000000000000003 /* MapaViewModel+CambiosRuta.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MapaViewModel+CambiosRuta.swift"; sourceTree = "<group>"; };
 		CA7B1A000000000000000005 /* CambiosRutaMapa.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CambiosRutaMapa.swift; sourceTree = "<group>"; };
 		0A8004D0300AD9FE004E1676 /* MapMarkers.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MapMarkers.swift; sourceTree = "<group>"; };
@@ -1212,6 +1214,7 @@
 				BB9900000000000000000001 /* OccupancyService.swift */,
 				BA9900000000000000000001 /* RouteChangesService.swift */,
 				CA7B1A000000000000000001 /* RouteChangePresentation.swift */,
+				D7A0C000000000000000000B /* RecorridoVigente.swift */,
 				BC1200000000000000000001 /* ServiceDeadlineScheduler.swift */,
 			);
 			path = Community;
@@ -1517,6 +1520,7 @@
 				C9E10B000000000000000012 /* MapaViewModel+Flota.swift in Sources */,
 				C9E10B000000000000000014 /* MapaViewModel+Itinerario.swift in Sources */,
 				CA7B1A000000000000000002 /* RouteChangePresentation.swift in Sources */,
+				D7A0C000000000000000000C /* RecorridoVigente.swift in Sources */,
 				CA7B1A000000000000000004 /* MapaViewModel+CambiosRuta.swift in Sources */,
 				CA7B1A000000000000000006 /* CambiosRutaMapa.swift in Sources */,
 				0A8004FD300AD9FE004E1676 /* LugarGuardado.swift in Sources */,

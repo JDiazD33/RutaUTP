@@ -9582,6 +9582,13 @@
     "pt-BR": "ROTA OFICIAL",
     "zh-Hans": "官方路线"
   },
+  "RECORRIDO CON CAMBIOS": {
+    "en": "ROUTE WITH CHANGES",
+    "fr": "ITINÉRAIRE MODIFIÉ",
+    "pt-BR": "ROTA COM MUDANÇAS",
+    "de": "GEÄNDERTE ROUTE",
+    "zh-Hans": "路线有变更"
+  },
   "REPORTAR": {
     "de": "MELDEN",
     "en": "REPORT",
@@ -15895,5 +15902,19 @@
     "pt-BR": "Você o encontra no Perfil, em Meus cupons.",
     "de": "Du findest ihn im Profil unter Meine Gutscheine.",
     "zh-Hans": "可在“个人中心”的“我的优惠券”中找到。"
+  },
+  "Ningún micro llega más cerca. Baja en {0} y camina {1} m hasta tu destino.": {
+    "en": "No bus gets any closer. Get off at {0} and walk {1} m to your destination.",
+    "fr": "Aucun bus ne va plus près. Descendez à {0} et marchez {1} m jusqu'à votre destination.",
+    "pt-BR": "Nenhum ônibus chega mais perto. Desça em {0} e caminhe {1} m até o seu destino.",
+    "de": "Kein Bus fährt näher heran. Steig an {0} aus und geh {1} m bis zu deinem Ziel.",
+    "zh-Hans": "没有公交车更靠近目的地。请在{0}下车，再步行 {1} 米到达目的地。"
+  },
+  "Ningún micro pasa más cerca. Camina {0} m hasta {1} para subir.": {
+    "en": "No bus passes any closer. Walk {0} m to {1} to board.",
+    "fr": "Aucun bus ne passe plus près. Marchez {0} m jusqu'à {1} pour monter.",
+    "pt-BR": "Nenhum ônibus passa mais perto. Caminhe {0} m até {1} para embarcar.",
+    "de": "Kein Bus fährt näher vorbei. Geh {0} m bis {1}, um einzusteigen.",
+    "zh-Hans": "没有公交车经过更近的地方。请步行 {0} 米到{1}上车。"
   }
 }

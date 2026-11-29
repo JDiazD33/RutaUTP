@@ -54,55 +54,80 @@ extension MapaViewModel {
             }
             // Misma política del Tracking: hasta `radioBusquedaRuta` a pie en
             // cada extremo.
-            let radio = Self.radioBusquedaRuta
-            let options = await TransitPlanner.shared.options(in: catalog, origin: origen,
-                destination: destinoCoord, radius: radio)
+            var limite = Self.radioBusquedaRuta
+            // Las líneas como van hoy: sin subir ni bajar en un tramo cerrado y
+            // con el micro por la calle nueva de cada obra, cierre o desvío.
+            let vigente = self.catalogoConCambios(para: catalog).catalogo
+            var options = await TransitPlanner.shared.options(in: vigente, origin: origen,
+                destination: destinoCoord, radius: limite)
             guard !Task.isCancelled, self.routeRevision == revision else { return }
-            self.catalogoAlternativas = catalog
+            if options.alternatives.isEmpty {
+                // Ningún micro pasa tan cerca de los dos extremos: buscar más
+                // lejos para sugerir al menos dónde subir, dónde bajar y cuánto
+                // caminar. El panel avisa de la caminata larga.
+                limite = Self.radioSugerenciaRuta
+                options = await TransitPlanner.shared.options(in: vigente, origin: origen,
+                    destination: destinoCoord, radius: limite)
+                guard !Task.isCancelled, self.routeRevision == revision else { return }
+            }
+            self.limiteCaminataAlternativas = limite
+            self.catalogoAlternativas = vigente
             self.alternativasItinerario = options.alternatives
             self.rutasDestacadas = options.highlights
+            // Tras la recomendada, por cercanía de la subida, pero primero las
+            // opciones sensatas: el micro acerca al destino y no da una vuelta
+            // mucho más larga que la más rápida. Antes se comprobaban las cuatro
+            // subidas más cercanas aunque obligaran a caminar más que yendo a pie.
+            let rapida = options.alternatives.map(\.estimatedJourneySeconds).min() ?? 0
             let nearest = options.alternatives.map { plan in
-                (plan: plan, walk: plan.walkToBoardMeters,
-                 journey: plan.estimatedJourneySeconds, id: plan.optionID)
+                (plan: plan,
+                 sensata: plan.ahorraCaminata
+                    && TransitItinerary.tiempoRazonable(plan.estimatedJourneySeconds, frente: rapida),
+                 walk: plan.walkToBoardMeters, journey: plan.estimatedJourneySeconds, id: plan.optionID)
             }.sorted { lhs, rhs in
+                if lhs.sensata != rhs.sensata { return lhs.sensata }
                 if lhs.walk != rhs.walk { return lhs.walk < rhs.walk }
                 if lhs.journey != rhs.journey { return lhs.journey < rhs.journey }
                 return lhs.id.lexicographicallyPrecedes(rhs.id)
             }.map(\.plan)
             var checked = Set<[String]>()
+            /// La comprobada con menos caminata real, por si ninguna cumple el límite.
+            var sugerencia: (installed: InstalledTransitItinerary, caminata: Double)?
             // Si la subida más cercana no cumple Directions, reintentar por
             // cercanía; no saltar a la más rápida con una caminata mucho mayor.
             let recommended = options.highlights.filter { $0.categories.contains(.recommended) }.map(\.plan)
             for candidate in recommended + nearest {
                 guard checked.insert(candidate.optionID).inserted else { continue }
-                guard checked.count <= 4 else { break }
+                guard checked.count <= Self.opcionesComprobadas else { break }
                 let plan = await candidate.withWalkingDirections(using: self.routeService)
                 guard !Task.isCancelled, self.routeRevision == revision else { return }
                 let installed = InstalledTransitItinerary(plan: plan)
                 let metrics = installed.metrics
-                guard metrics.walkToBoardMeters <= radio, metrics.walkToDestinationMeters <= radio,
+                guard metrics.walkToBoardMeters <= limite, metrics.walkToDestinationMeters <= limite,
                       metrics.walkingWithinTransferLimit else {
+                    let caminata = metrics.walkToBoardMeters + metrics.transferWalkMeters
+                        + metrics.walkToDestinationMeters
+                    if metrics.walkingWithinTransferLimit, sugerencia.map({ caminata < $0.caminata }) ?? true {
+                        sugerencia = (installed, caminata)
+                    }
                     self.alternativasItinerario.removeAll { $0.optionID == candidate.optionID }
                     self.rutasDestacadas.removeAll { $0.plan.optionID == candidate.optionID }
                     continue
                 }
-                if !self.rutasDestacadas.contains(where: { $0.categories.contains(.recommended) }) {
-                    let previous = self.categorias(de: plan)
-                    self.rutasDestacadas.removeAll { $0.plan.optionID == plan.optionID }
-                    let categories = TransitRouteCategory.allCases.filter {
-                        $0 == .recommended || $0 == .closestBoarding || previous.contains($0)
-                    }
-                    self.rutasDestacadas.insert(TransitRouteHighlight(plan: plan, categories: categories), at: 0)
-                    self.rutasDestacadas = Array(self.rutasDestacadas.prefix(3))
-                }
-                self.instalarItinerario(installed)
+                self.instalarRecomendada(installed)
+                return
+            }
+            // Ninguna cumple el límite con la caminata real: mejor una sugerencia
+            // con el paradero y la caminata a la vista que ninguna ruta.
+            if let sugerencia {
+                self.instalarRecomendada(sugerencia.installed)
                 return
             }
             if !self.alternativasItinerario.isEmpty {
                 self.mensajeRuta = L.t("No pudimos confirmar la ruta recomendada. Revisa Otras rutas para elegir otra línea.",
                                       "We couldn't confirm the recommended route. Check Other routes to choose another line.")
             } else {
-                self.mensajeRuta = L.f("No encontramos una ruta directa ni con un transbordo con paraderos a menos de {0} m de ambos extremos. Prueba otro destino.", "No direct or one-transfer route has stops within {0} m of both ends. Try another destination.", ["\(Int(radio))"])
+                self.mensajeRuta = L.f("No encontramos una ruta directa ni con un transbordo con paraderos a menos de {0} m de ambos extremos. Prueba otro destino.", "No direct or one-transfer route has stops within {0} m of both ends. Try another destination.", ["\(Int(limite))"])
             }
         }
     }
@@ -129,8 +154,9 @@ extension MapaViewModel {
                 do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
             }
             guard !Task.isCancelled else { return }
-            let radio = Self.radioBusquedaRuta
             guard let self, !Task.isCancelled, self.routeRevision == revision else { return }
+            // El mismo límite de la búsqueda que dio la alternativa.
+            let radio = self.limiteCaminataAlternativas
             defer {
                 if self.routeRevision == revision {
                     self.calculandoItinerario = false
@@ -160,6 +186,21 @@ extension MapaViewModel {
         routeTask = nil
         seleccionandoAlternativa = nil
         calculandoItinerario = false
+    }
+
+    /// Instala la opción comprobada como recomendada si todavía no hay otra.
+    private func instalarRecomendada(_ installed: InstalledTransitItinerary) {
+        let plan = installed.plan
+        if !rutasDestacadas.contains(where: { $0.categories.contains(.recommended) }) {
+            let previous = categorias(de: plan)
+            rutasDestacadas.removeAll { $0.plan.optionID == plan.optionID }
+            let categories = TransitRouteCategory.allCases.filter {
+                $0 == .recommended || $0 == .closestBoarding || previous.contains($0)
+            }
+            rutasDestacadas.insert(TransitRouteHighlight(plan: plan, categories: categories), at: 0)
+            rutasDestacadas = Array(rutasDestacadas.prefix(3))
+        }
+        instalarItinerario(installed)
     }
 
     private func instalarItinerario(_ installed: InstalledTransitItinerary) {

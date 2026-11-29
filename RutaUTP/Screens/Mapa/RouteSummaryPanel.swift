@@ -87,6 +87,7 @@ struct RouteSummaryPanel: View {
                 if !pages.isEmpty {
                     carousel
                     avisoCambios
+                    avisoCaminataLarga
                 } else if let mensaje = vm.mensajeRuta {
                     Text(L.aviso(mensaje)).foregroundStyle(Color.onSurfaceVariant)
                     if !vm.alternativasItinerario.isEmpty {
@@ -119,6 +120,33 @@ struct RouteSummaryPanel: View {
         .onPreferenceChange(RoutePanelHeightKey.self) { height in
             let rounded = ceil(height)
             if rounded > 0, contentHeight != rounded { contentHeight = rounded }
+        }
+    }
+
+    /// Ningún micro llega más cerca: la opción es una sugerencia y dice dónde
+    /// bajar, o dónde subir, y cuánto caminar.
+    @ViewBuilder
+    private var avisoCaminataLarga: some View {
+        if let plan = pages.first(where: { $0.optionID == visibleOptionID }) ?? pages.first {
+            let installed = vm.itinerarioInstalado
+            let metrics = (installed?.plan.optionID == plan.optionID ? installed?.metrics : nil)
+                ?? ItineraryMetrics(plan: plan)
+            Group {
+                if metrics.walkToDestinationMeters > MapaViewModel.radioBusquedaRuta {
+                    Label(L.f("Ningún micro llega más cerca. Baja en {0} y camina {1} m hasta tu destino.",
+                              "No bus gets any closer. Get off at {0} and walk {1} m to your destination.",
+                              [plan.alight.nombreVisible, "\(Int(ceil(metrics.walkToDestinationMeters)))"]),
+                          systemImage: "figure.walk")
+                } else if metrics.walkToBoardMeters > MapaViewModel.radioBusquedaRuta {
+                    Label(L.f("Ningún micro pasa más cerca. Camina {0} m hasta {1} para subir.",
+                              "No bus passes any closer. Walk {0} m to {1} to board.",
+                              ["\(Int(ceil(metrics.walkToBoardMeters)))", plan.board.nombreVisible]),
+                          systemImage: "figure.walk")
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(Color.onSurfaceVariant)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 

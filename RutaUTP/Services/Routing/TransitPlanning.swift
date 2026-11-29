@@ -76,6 +76,27 @@ struct TransitItinerary {
     }
     var boardingWaitSeconds: Double { Double(max(0, route.headwayMin)) * 30 }
     var estimatedJourneySeconds: Double { totalSeconds + boardingWaitSeconds }
+
+    /// Con el micro hay que caminar menos que esta fracción de la distancia
+    /// directa. Una línea que pasa junto al origen sin acercar al destino no
+    /// es una sugerencia: de la UTP a Mallplaza (1,1 km) proponía subir a
+    /// 66 m, viajar 200 m y caminar 1,2 km.
+    static let fraccionMaximaCaminata = 0.8
+
+    /// Una opción que tarda más que esto frente a la más rápida da una vuelta:
+    /// 34 min con 11,8 km a bordo para un trayecto de 9 min.
+    static func tiempoRazonable(_ segundos: Double, frente rapida: Double) -> Bool {
+        segundos <= rapida * 1.5 + 300
+    }
+
+    /// Todo lo que se camina: hasta subir, en el transbordo y hasta el destino.
+    var walkingMeters: Double { walkToBoardMeters + transferWalkMeters + walkToDestinationMeters }
+
+    /// El micro acerca al destino: se camina menos que yendo a pie en línea recta.
+    var ahorraCaminata: Bool {
+        guard let origen = walkToBoard.first, let destino = walkToDestination.last else { return true }
+        return walkingMeters < PolylineMatching.distanceMeters(origen, destino) * Self.fraccionMaximaCaminata
+    }
     static let maximumTransferWalk: Double = 350
     /// En la comparación del mapa un transbordo debe aportar dos tramos útiles.
     static let minimumTransferRideMeters: Double = 800
@@ -344,11 +365,35 @@ struct TransitItinerary {
                 return a == b ? precedes(lhs, rhs) : a < b
             }
         }
+        /// Todo lo que se camina con una opción, como `walkingMeters` del plan.
+        func walking(_ choice: TransitChoice) -> Double {
+            let first = prepared[choice.first]
+            var meters = first.startWalk[choice.board] + first.connectorMeters[choice.board]
+                + first.connectorMeters[choice.exit]
+            if let secondIndex = choice.second {
+                let second = prepared[secondIndex]
+                meters += PolylineMatching.distanceMeters(first.route.paraderos[choice.exit].coordinate,
+                                                          second.route.paraderos[choice.enter].coordinate)
+                    + second.connectorMeters[choice.enter] + second.connectorMeters[choice.alight]
+                    + second.endWalk[choice.alight]
+            } else {
+                meters += first.endWalk[choice.alight]
+            }
+            return meters
+        }
         var highlights: [TransitRouteHighlight] = []
         if includeLineAlternatives {
             // La recomendada es la subida más cercana, aunque otra línea
             // llegue antes al destino. El tiempo solo desempata caminatas iguales.
-            let closest = (eligible + closestTransferChoices.filter(usefulForComparison)).min { lhs, rhs in
+            // Solo compiten las opciones sensatas: el micro acerca al destino y
+            // no da una vuelta mucho más larga que la opción más rápida.
+            let pool = eligible + closestTransferChoices.filter(usefulForComparison)
+            let directMeters = PolylineMatching.distanceMeters(origin, destination)
+            let fastestTime = pool.map(journeyTime).min() ?? 0
+            let savesWalking = pool.filter { walking($0) < directMeters * fraccionMaximaCaminata }
+            let sensible = savesWalking.filter { tiempoRazonable(journeyTime($0), frente: fastestTime) }
+            let candidates = !sensible.isEmpty ? sensible : (!savesWalking.isEmpty ? savesWalking : pool)
+            let closest = candidates.min { lhs, rhs in
                 let a = boardWalk(lhs), b = boardWalk(rhs)
                 if a != b { return a < b }
                 let t1 = journeyTime(lhs), t2 = journeyTime(rhs)

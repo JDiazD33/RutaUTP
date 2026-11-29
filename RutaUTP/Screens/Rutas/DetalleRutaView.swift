@@ -13,6 +13,12 @@ struct DetalleRutaView: View {
     /// entrar. Construirlos en el primer fotograma retrasaba el inicio de la
     /// animación de entrada; se añaden cuando esta termina.
     @State private var seccionesListas = false
+    /// Obras, cierres y desvíos confirmados: los mapas muestran la línea como
+    /// va hoy. Solo consulta mientras la pantalla está a la vista.
+    @StateObject private var cambiosRuta = RouteChangesService()
+    @State private var rutaVigente: RutaOpcion?
+    @State private var pantallaVisible = false
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reducirMovimiento
     @Environment(\.bottomNavBarHeight) private var tabBarHeight
     @Environment(\.colorScheme) private var colorScheme
@@ -60,18 +66,39 @@ struct DetalleRutaView: View {
             guard !Task.isCancelled else { return }
             withAnimation(reducirMovimiento ? nil : .easeOut(duration: 0.2)) { seccionesListas = true }
         }
+        .onAppear {
+            pantallaVisible = true
+            actualizarCambiosRuta()
+        }
+        .onDisappear {
+            pantallaVisible = false
+            actualizarCambiosRuta()
+        }
+        .onChange(of: scenePhase) { _, _ in actualizarCambiosRuta() }
+        .onChange(of: cambiosRuta.alerts, initial: true) { _, avisos in
+            rutaVigente = RecorridoVigente.aplicar(avisos, a: ruta)
+        }
         // Explorador del recorrido (se abre tocando el mapa)
         .fullScreenCover(isPresented: $showExplorador) {
-            ExploradorRutaView(ruta: ruta, locationService: locationService)
+            ExploradorRutaView(ruta: rutaMostrada, locationService: locationService)
         }
-        // Navegación activa sobre el recorrido GTFS
+        // Navegación activa sobre el recorrido de hoy. El tramo cerrado de cada
+        // aviso se mide sobre el recorrido del feed.
         .fullScreenCover(isPresented: $showCarPlay) {
             NavegacionRutaView(
-                ruta: ruta,
+                ruta: rutaMostrada,
                 locationService: locationService,
+                recorridoFeed: rutaVigente == nil ? nil : ruta.shape,
                 onFinish: { showCarPlay = false }
             )
         }
+    }
+
+    /// La línea como va hoy; la del feed si ningún aviso la cambia.
+    private var rutaMostrada: RutaOpcion { rutaVigente ?? ruta }
+
+    private func actualizarCambiosRuta() {
+        if pantallaVisible && scenePhase == .active { cambiosRuta.start() } else { cambiosRuta.stop() }
     }
 
     private var header: some View {
@@ -224,7 +251,7 @@ struct DetalleRutaView: View {
 
                 // Imagen fija del recorrido: se prepara fuera del hilo principal
                 // y no cuesta nada al desplazar la pantalla.
-                RutaMapKitView(ruta: ruta)
+                RutaMapKitView(ruta: rutaMostrada, conCambios: rutaVigente != nil)
                     .frame(height: 240)
                     .allowsHitTesting(false)
             }

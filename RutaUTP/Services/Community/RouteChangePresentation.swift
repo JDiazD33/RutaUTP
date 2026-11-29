@@ -111,9 +111,20 @@ enum TramoCambioRuta {
 
     /// Parte del recorrido entre el inicio del cambio y el punto donde la
     /// línea lo retoma. `nil` si el aviso no trae punto final o no encaja.
+    ///
+    /// Primero, la pasada que también usan la guía y el backend
+    /// (`RecorridoVigente.tramoCerrado`): en una línea de ida y vuelta, el
+    /// punto más cercano a cada extremo puede caer en pasadas distintas. Si
+    /// los extremos quedan lejos de la línea, el ajuste amplio de siempre.
     static func coordenadas(de aviso: RouteChangeAlert,
                             en shape: [CLLocationCoordinate2D]) -> [CLLocationCoordinate2D]? {
         guard let fin = aviso.coordenadaFin else { return nil }
+        let acumuladas = RecorridoVigente.acumuladas(shape)
+        if let tramo = RecorridoVigente.tramoCerrado(salida: aviso.coordenada, regreso: fin,
+                                                     en: shape, acumuladas: acumuladas) {
+            return RecorridoVigente.tramo(de: shape, acumuladas: acumuladas,
+                                          desde: tramo.inicio, hasta: tramo.fin)
+        }
         return coordenadas(desde: aviso.coordenada, hasta: fin, en: shape)
     }
 
