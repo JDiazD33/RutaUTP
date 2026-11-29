@@ -186,6 +186,23 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
     @ObservationIgnored var areaNegocios: MKCoordinateRegion?
     @ObservationIgnored var ultimaPosicionNegocios: CLLocationCoordinate2D?
 
+    /// Locales reales de Apple Maps a los costados de la ruta (ver LugaresEnRuta):
+    /// los visibles, espaciados según el zoom sin pisar las burbujas con cupón.
+    var lugaresEnMapa: [LugarEnRuta] = []
+    /// Local de Apple Maps abierto en su ficha.
+    var lugarSeleccionado: LugarEnRuta? {
+        didSet {
+            guard oldValue?.id != lugarSeleccionado?.id else { return }
+            refrescarNegociosEnMapa()
+        }
+    }
+    /// Todos los encontrados a lo largo del recorrido; llegan por partes.
+    @ObservationIgnored var lugaresEnRuta: [LugarEnRuta] = []
+    @ObservationIgnored var tareaLugares: Task<Void, Never>?
+    /// En un viaje sin guía, la línea con sus obras, cierres y desvíos
+    /// aplicados: es la que se dibuja y la que acompañan los negocios.
+    var recorridoViajeVigente: [CLLocationCoordinate2D]?
+
     // Buses Animados en Tiempo Real
     /// Estado VIVO de la simulación: avanza en cada tick (10 Hz) y NO se
     /// publica. La instantánea para la UI se actualiza solo cuando el avance
@@ -393,6 +410,7 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
         lineasTask?.cancel()
         activeSearch?.cancel()
         busquedaLocalTask?.cancel()
+        tareaLugares?.cancel()
         busSimulationTask?.cancel()
         vehicleTrackingTask?.cancel()
         if let provider = vehicleProvider {
@@ -412,6 +430,10 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
             }
         }
         invalidarSeleccionAnterior()
+        // Las consultas a Apple Maps se rehacen al volver, con el recorrido de entonces.
+        tareaLugares?.cancel()
+        tareaLugares = nil
+        claveCorredorNegocios = nil
         // Al volver, el primer fix recalcula el destino que siga seleccionado.
         userRealCoordinate = nil
         recentrarAlRecibirUbicacion = false

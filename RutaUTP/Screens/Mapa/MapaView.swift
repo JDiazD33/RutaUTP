@@ -420,6 +420,8 @@ private struct MapaScreenContent: View {
                 vm.negocioSeleccionado = nil
             }
         }
+        // Local de Apple Maps: su ficha real, sin cupones inventados.
+        .modifier(FichaLugarModifier(vm: vm))
         .sheet(isPresented: $showReportarSheet) {
             // La ruta del itinerario calculado entra ya seleccionada: si el
             // usuario acaba de buscar cómo llegar y luego reporta un cambio,
@@ -534,7 +536,8 @@ private struct MapaScreenContent: View {
                     // Mantener el recordatorio pendiente sin interrumpir otras pantallas.
                     guard scenePhase == .active else { return }
                     if !showReportarSheet && !showElegirEnMapa && !showDestinosGuardados && !showRouteAlternatives && !routeDetailsPresented && !mostrarDrawer && !modoColocarMarcador
-                        && vm.busSeleccionado == nil && vm.negocioSeleccionado == nil && !mostrarBuscador {
+                        && vm.busSeleccionado == nil && vm.negocioSeleccionado == nil
+                        && vm.lugarSeleccionado == nil && !mostrarBuscador {
                         boardingReminderDate = nil
                         showBoardingConfirmation = true
                         return
@@ -813,6 +816,20 @@ private struct MapaScreenContent: View {
         .seniable("mapa.reportar", conGesto: false)
     }
 
+}
+
+/// Ficha de un local de Apple Maps: la de la app, con accesos grandes, en todas
+/// las versiones. «Ver en Mapas» abre la de Apple, con fotos y reseñas.
+private struct FichaLugarModifier: ViewModifier {
+    @Bindable var vm: MapaViewModel
+
+    func body(content: Content) -> some View {
+        content.sheet(item: $vm.lugarSeleccionado) { lugar in
+            FichaLugarSheet(lugar: lugar, ubicacion: vm.userRealCoordinate) {
+                vm.lugarSeleccionado = nil
+            }
+        }
+    }
 }
 
 /// Memoria del punto de selección y cámara, sin publicaciones por fotograma.

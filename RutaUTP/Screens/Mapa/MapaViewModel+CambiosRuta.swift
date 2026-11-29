@@ -86,6 +86,8 @@ extension MapaViewModel {
             let tramo = recorridos[aviso.routeId].flatMap { TramoCambioRuta.coordenadas(de: aviso, en: $0) }
             return CambioRutaEnMapa(aviso: aviso, tramo: tramo ?? [], calleNueva: aviso.calleNueva)
         }
+        // Un desvío nuevo en la línea del viaje mueve su trazo y sus negocios.
+        prepararNegociosEnRuta(rutaViaje: rutaViaje)
         // Un aviso que venció no debe seguir abierto ni destacado como si
         // estuviera vigente.
         let vigentesIDs = Set(avisos.map(\.id))

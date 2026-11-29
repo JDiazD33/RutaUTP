@@ -30,7 +30,8 @@ struct TransitMapCanvas: View {
         }
         if let rutaViaje {
             let tramo = TramoViaje(plan: vm.itinerario, rutaViaje: rutaViaje)
-            let bus = tramo?.bus ?? rutaViaje.shape
+            // Sin guía, la línea como va hoy: con la simulación, por sus desvíos.
+            let bus = tramo?.bus ?? vm.recorridoViajeVigente ?? rutaViaje.shape
             agregar("viaje-contorno-\(rutaViaje.id)", bus, .appSurface, contorno)
             agregar("viaje-linea-\(rutaViaje.id)", bus, .appPrimary, linea)
             if let transfer = tramo?.transbordo {
@@ -150,6 +151,21 @@ struct TransitMapCanvas: View {
             // Negocios con cupón junto a la ruta o al viaje, por debajo de
             // paraderos y micros. Al tocarlos se abre su ficha en una hoja; la
             // burbuja del local cercano late.
+            // Locales reales de Apple Maps a los costados de la ruta, por debajo
+            // de los de cupón: más pequeños y quietos.
+            ForEach(vm.lugaresEnMapa) { lugar in
+                Annotation(lugar.nombre, coordinate: lugar.coordinate, anchor: .bottom) {
+                    Button {
+                        AppHaptics.impact(.light)
+                        vm.abrirLugar(lugar)
+                    } label: {
+                        LugarBubbleMarker(lugar: lugar, seleccionado: vm.lugarSeleccionado?.id == lugar.id)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(vm.lugarSeleccionado?.id == lugar.id ? .isSelected : [])
+                }
+            }
+
             ForEach(vm.negociosEnMapa) { negocio in
                 Annotation(negocio.nombre, coordinate: negocio.coordinate, anchor: .bottom) {
                     Button {
@@ -285,6 +301,10 @@ struct TransitMapCanvas: View {
                 }
             }
         }
+        // Con locales de Apple Maps en la ruta, los de comida de Apple se ocultan:
+        // cada local aparece una sola vez, como burbuja que se puede tocar.
+        .mapStyle(.standard(pointsOfInterest: vm.lugaresEnMapa.isEmpty
+                            ? .all : .excluding(LugaresEnRuta.categorias)))
         .mapControls {
             MapCompass().mapControlVisibility(.hidden)
             if rutaViaje == nil { MapScaleView() }

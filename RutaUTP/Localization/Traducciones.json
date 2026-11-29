@@ -15916,5 +15916,75 @@
     "pt-BR": "Nenhum ônibus passa mais perto. Caminhe {0} m até {1} para embarcar.",
     "de": "Kein Bus fährt näher vorbei. Geh {0} m bis {1}, um einzusteigen.",
     "zh-Hans": "没有公交车经过更近的地方。请步行 {0} 米到{1}上车。"
+  },
+  "Demo": {
+    "en": "Demo",
+    "fr": "Démo",
+    "pt-BR": "Demo",
+    "de": "Demo",
+    "zh-Hans": "演示"
+  },
+  "Negocio de demostración con una promoción de ejemplo": {
+    "en": "Demo business with a sample offer",
+    "fr": "Commerce de démonstration avec une offre d'exemple",
+    "pt-BR": "Negócio de demonstração com uma promoção de exemplo",
+    "de": "Demo-Geschäft mit einem Beispielangebot",
+    "zh-Hans": "演示商家，示例优惠"
+  },
+  "Muestra el lugar de Apple Maps": {
+    "en": "Shows the Apple Maps place",
+    "fr": "Affiche le lieu dans Plans d'Apple",
+    "pt-BR": "Mostra o local do Apple Maps",
+    "de": "Zeigt den Ort aus Apple Karten",
+    "zh-Hans": "显示 Apple 地图中的地点"
+  },
+  "Sitio web": {
+    "en": "Website",
+    "fr": "Site web",
+    "pt-BR": "Site",
+    "de": "Website",
+    "zh-Hans": "网站"
+  },
+  "{0} min a pie": {
+    "en": "{0} min walk",
+    "fr": "{0} min à pied",
+    "pt-BR": "{0} min a pé",
+    "de": "{0} Min. zu Fuß",
+    "zh-Hans": "步行 {0} 分钟"
+  },
+  "Copiar": {
+    "en": "Copy",
+    "fr": "Copier",
+    "pt-BR": "Copiar",
+    "de": "Kopieren",
+    "zh-Hans": "复制"
+  },
+  "Válido hasta": {
+    "en": "Valid until",
+    "fr": "Valable jusqu'au",
+    "pt-BR": "Válido até",
+    "de": "Gültig bis",
+    "zh-Hans": "有效期至"
+  },
+  "Ver en Mapas": {
+    "en": "View in Maps",
+    "fr": "Voir dans Plans",
+    "pt-BR": "Ver no Mapas",
+    "de": "In Karten ansehen",
+    "zh-Hans": "在地图中查看"
+  },
+  "Muestra este código al pagar": {
+    "en": "Show this code when you pay",
+    "fr": "Montrez ce code au moment de payer",
+    "pt-BR": "Mostre este código ao pagar",
+    "de": "Zeig diesen Code beim Bezahlen",
+    "zh-Hans": "付款时出示此代码"
+  },
+  "Aún sin cupones en RutaUTP · Información de Apple Maps": {
+    "en": "No coupons on RutaUTP yet · Information from Apple Maps",
+    "fr": "Pas encore de coupons sur RutaUTP · Informations de Plans d'Apple",
+    "pt-BR": "Ainda sem cupons no RutaUTP · Informações do Apple Maps",
+    "de": "Noch keine Gutscheine in RutaUTP · Informationen aus Apple Karten",
+    "zh-Hans": "RutaUTP 上暂无优惠券 · 信息来自 Apple 地图"
   }
 }
