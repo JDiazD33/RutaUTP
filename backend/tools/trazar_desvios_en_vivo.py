@@ -2,8 +2,9 @@
 """Traza la calle nueva de cada línea afectada por los reportes en vivo.
 
 Los reportes en vivo de la presentación (REPORTES_EN_VIVO en
-generar_incidencias_presentacion.py) son incidencias de demostración, no
-reales. Para cada uno:
+generar_incidencias_presentacion.py) son obras reales reportadas durante la
+presentación. Las de motivo «works» no llevan calle nueva y este script las
+omite. Para cada uno de los demás:
 
 1. El tramo cerrado sigue a la línea que lo reporta, en su sentido, desde su
    punto más cercano a la zona y durante los metros indicados.
@@ -265,6 +266,9 @@ def main():
     gen.DESVIOS.mkdir(parents=True, exist_ok=True)
     resumen, faltan = [], []
     for reporte in gen.REPORTES_EN_VIVO:
+        if reporte[3] == "works":
+            # Una obra sin desvío oficial no lleva calle nueva.
+            continue
         zona, nombre, resultados, sin_desvio = trazar_zona(feed, reporte)
         faltan += [f"{zona}: {linea}" for linea in sin_desvio]
         if not resultados:

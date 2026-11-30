@@ -145,36 +145,44 @@ de días anteriores permanece guardado.
 La presentación publica cambios de ruta reales o comprobados en la calle; ya no
 usa motivos inventados:
 
-- Obra en la Av. Nicolás de Piérola (aviso de la MPT, noviembre de 2026), desde la
-  entrada por la Av. América Norte hasta el Hospital Primavera (C-01 «B»).
-- Su desvío oficial para 9 líneas rumbo al norte: Vera Enríquez, Federico Chopin,
-  Franz Liszt, Sibelius y Dunker Lavalle. Los micros simulados de esas líneas
-  recorren el desvío y el backend acepta sus posiciones sobre el trazo.
-- M-34 «A»: desvío en Av. Nicolás de Piérola y Calle los Diamantes, con la
-  calle nueva por Av. Mansiche hasta Av. Gerónimo de la Torre. El tramo queda
-  cerrado para las 12 líneas que lo recorren en ese sentido, y todas siguen la
-  misma calle nueva: M-34 (2 variantes), C-03, C-07, C-41, CT-23 (2), CT-24 (2),
-  CT-25 y CT-26 (2).
+- Obra en la Av. Nicolás de Piérola, desde la entrada por la Av. América Norte
+  hasta el Hospital Primavera (C-01 «B»). Sol TV la confirmó el 10/11/2026.
+- La MPT cerró el cruce de las avenidas Manuel Vera Enríquez, Teodoro Valcárcel y
+  Nicolás de Piérola y publicó sus planos de desvío el 03/11/2026 (Facebook de la
+  MPT, post 122322985742141403). La presentación sigue ese aviso en los dos
+  sentidos:
+  - Rumbo al norte, de la Av. España a Piérola: Vera Enríquez, Federico Chopin,
+    Franz Liszt, Sibelius y Dunker Lavalle, para 9 líneas.
+  - Bajando por Piérola: ingreso a la vía auxiliar hasta la Av. Mansiche. El aviso
+    no dice cómo seguir hacia el centro; el regreso a la ruta por Gerónimo de la
+    Torre y Vera Enríquez sigue la red de OpenStreetMap, con un giro en U en la
+    Av. Mansiche porque OSM no permite doblar directo hacia el este. Lo reporta la
+    M-34 «A» y lo siguen las 12 líneas que bajan por ese tramo: M-34 (2
+    variantes), C-03, C-07, C-41, CT-23 (2), CT-24 (2), CT-25 y CT-26 (2).
 
-Además hay seis «reportes en vivo» de demostración, no reales, en otras zonas.
-Cada uno afecta a todas las líneas que recorren su tramo en ese sentido, y cada
-línea sigue su calle nueva, trazada con OSRM sobre OpenStreetMap:
+  Los micros simulados de esas líneas recorren el desvío y el backend acepta sus
+  posiciones sobre el trazo. El GPX `tools/prueba-desvio/desvio-M-34-A.gpx` sigue
+  siendo solo el recorrido de prueba del iPhone (`simular-en-iphone.sh`).
 
-| Aparece | Zona | Motivo | Líneas |
+Además hay cuatro «reportes en vivo»: obras reales de otras zonas que aparecen
+durante la presentación como si un micro las reportara. Lo simulado es el
+reporte, no la obra. Cada uno afecta a todas las líneas que recorren su tramo en
+ese sentido. Son avisos de obra sin calle nueva, porque ninguna de estas obras
+tiene un desvío oficial publicado: los micros siguen por la misma vía.
+
+| Aparece | Obra real | Fuente | Líneas |
 |---|---|---|---|
-| 20 s | La Esperanza | desvío | C-06 «K» |
-| 45 s | El Porvenir | desvío | C-18, C-20 (2), C-22 (2), CT-10 A y CT-10 B |
-| 75 s | Víctor Larco | desvío | CT-05, CT-06 y CT-07 «V-A» |
-| 110 s | Florencia de Mora | cierre | C-07 «Z1» y C-41 «Z2» |
-| 150 s | Huanchaco, Av. La Rivera | desvío | C-27, C-28, M-05 «H» (2) y M-06 |
-| 200 s | Alto Trujillo | obras | M-13 y M-15 (2) |
+| 20 s | Av. América Sur, de Ricardo Palma a Gonzales Prada (MPT) | MEF, CUI 2686970; Sol TV, 06/07/2026 | 9, entre ellas C-01 «B» y C-21 «R» |
+| 50 s | Av. 26 de Marzo, Florencia de Mora | MEF, CUI 2592846 (91,5 % al 19/10/2026) | 7, entre ellas C-21 «R» y M-31 |
+| 90 s | Av. Miguel Grau, de El Milagro a Cuatro Suyos (Gobierno Regional) | El Búho, 05/07/2026; Congreso, 17/06/2026 | 11, entre ellas C-06 «K», C-07 y C-41 |
+| 140 s | Corredor vial Trujillo – Huanchaco junto a El Trópico, paralizado | Correo, 27/10/2026 | C-27, C-28, M-05 «H» (2) y M-06 |
 
-Los segundos cuentan desde que arranca el backend (campo `afterS`), con hasta
-5 s más por el ritmo del snapshot. Los micros simulados de esas líneas (C-06,
-C-07 y C-20 en el perfil de 30 pasajeros) toman la calle nueva desde el
-arranque, antes de que aparezca el aviso. En el mapa, tocar un punto abre el
-aviso de todas las líneas de ese lugar, y sus calles siguen dibujadas dos
-minutos después de cerrar la hoja.
+Las fuentes completas y el mapa de obras están en la revisión del 30/11/2026
+(artefacto «Revisión de desvíos RutaUTP»). Los segundos cuentan desde que
+arranca el backend (campo `afterS`), con hasta 5 s más por el ritmo del
+snapshot. En el mapa, tocar un punto abre el aviso de todas las líneas de ese
+lugar, y las calles nuevas siguen dibujadas dos minutos después de cerrar la
+hoja.
 
 En la app se ven como cualquier aviso, pero su detalle dice «Incidencia
 simulada para la presentación» y no se pueden confirmar. No generan avisos push
@@ -182,14 +190,24 @@ y desaparecen al apagar la presentación. El backend habitual nunca las publica:
 la opción `BACKEND_SIMULATION_ROUTE_CHANGES` exige la entrada sintética.
 
 Para moverlas o cambiarlas, editar o regenerar
-`simulation/incidencias-presentacion.json`. Si cambian el feed o los reportes en
-vivo (`REPORTES_EN_VIVO` en el generador), primero hay que volver a trazar sus
-calles nuevas. El trazado usa internet (el servidor público de OSRM) y tarda unos
-minutos. Los GPX quedan en `tools/prueba-desvio/vivo-*.gpx`:
+`simulation/incidencias-presentacion.json`. Los reportes en vivo actuales son
+obras sin calle nueva: si cambian el feed o `REPORTES_EN_VIVO`, basta con volver a
+generar el archivo. Solo un reporte en vivo con otro motivo necesita trazar antes
+su calle nueva. El trazado usa internet (el servidor público de OSRM), tarda unos
+minutos y deja los GPX en `tools/prueba-desvio/vivo-*.gpx`:
 
 ```sh
 cd /Users/joaquindiaz05/Documents/RU-IOQT/RutaUTP/backend
 .venv/bin/python tools/trazar_desvios_en_vivo.py
+.venv/bin/python tools/generar_incidencias_presentacion.py
+```
+
+Si cambia el aviso de la MPT para las líneas que bajan por Piérola, volver a
+trazar su desvío antes de generar el archivo:
+
+```sh
+cd /Users/joaquindiaz05/Documents/RU-IOQT/RutaUTP/backend
+.venv/bin/python tools/trazar_desvio_pierola_sur.py
 .venv/bin/python tools/generar_incidencias_presentacion.py
 ```
 

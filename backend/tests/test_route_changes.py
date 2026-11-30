@@ -465,11 +465,11 @@ def test_unreadable_simulated_file_publishes_nothing(feed, tmp_path, content):
 
 
 def test_presentation_incidents_stay_valid_with_the_feed(feed):
-    # Las reales (obra de Nicolás de Piérola, MPT, noviembre de 2026, sus
-    # desvíos oficiales y el desvío de prueba de la M-34 «A», extendido a las
-    # líneas que recorren su tramo) salen al arrancar con su calle nueva. Los
-    # reportes en vivo de demostración aparecen después, escalonados, y cada
-    # línea afectada lleva también su calle nueva.
+    # Las del arranque (obra de Nicolás de Piérola, MPT, noviembre de 2026, y
+    # sus desvíos oficiales en los dos sentidos; el de bajada lo reporta la
+    # M-34 «A» y lo comparten las líneas de su tramo) salen con su calle nueva.
+    # Los reportes en vivo, obras reales de otras zonas, aparecen después,
+    # escalonados; una obra sin desvío oficial no lleva calle nueva, y un desvío sí.
     items = json.loads(PRESENTATION_INCIDENTS.read_text(encoding="utf-8"))["alerts"]
     alerts = load_simulated(PRESENTATION_INCIDENTS, feed)
     assert len(alerts) == len(items)
@@ -479,7 +479,8 @@ def test_presentation_incidents_stay_valid_with_the_feed(feed):
     assert all("path" in a for a in reales if a["reason"] == "detour")
     m34 = next(a for a in reales if a["id"] == "sim-desvio-m34a")
     assert sum(a.get("path") == m34["path"] for a in reales) > 1
-    assert en_vivo and all(a["id"].startswith("sim-vivo-") and "path" in a for a in en_vivo)
+    assert en_vivo and all(a["id"].startswith("sim-vivo-") for a in en_vivo)
+    assert all("path" in a for a in en_vivo if a["reason"] == "detour")
     # Las líneas de un mismo reporte aparecen a la vez.
     demoras = {}
     for alert in en_vivo:
