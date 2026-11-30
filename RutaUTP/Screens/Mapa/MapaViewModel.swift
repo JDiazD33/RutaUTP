@@ -120,7 +120,14 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
 
     // Tracking & Ruteo Real (igual a RouteTrackingDemoView)
     var routePolyline: MKPolyline? = nil
-    var itinerarioInstalado: InstalledTransitItinerary?
+    var itinerarioInstalado: InstalledTransitItinerary? {
+        didSet {
+            guard oldValue != nil || itinerarioInstalado != nil else { return }
+            // Hasta los mismos paraderos pueden tener otra caminata o un nuevo desvío.
+            claveCorredorNegocios = nil
+            prepararNegociosEnRuta(rutaViaje: rutaViajeNegocios)
+        }
+    }
     var itinerario: TransitItinerary? { itinerarioInstalado?.plan }
     var alternativasItinerario: [TransitItinerary] = []
     var rutasDestacadas: [TransitRouteHighlight] = []
@@ -168,34 +175,32 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
     // Negocios con cupón a lo largo del recorrido (ver +Negocios).
     /// Burbujas visibles: el corredor de la ruta, espaciado según el área del mapa.
     var negociosEnMapa: [Negocio] = []
-    /// Local abierto en su ficha. Sigue en el mapa aunque salga del área visible.
-    var negocioSeleccionado: Negocio? {
+    var hojaNegocios: PaginaNegocios? {
         didSet {
-            guard oldValue?.id != negocioSeleccionado?.id else { return }
+            guard oldValue != hojaNegocios else { return }
+            navegacionNegocios = []
             refrescarNegociosEnMapa()
         }
     }
-    /// Local con cupón a pocos metros de la posición: su burbuja late.
-    var negocioDestacadoID: String?
+    var navegacionNegocios: [PaginaNegocios] = [] {
+        didSet {
+            if oldValue != navegacionNegocios { refrescarNegociosEnMapa() }
+        }
+    }
+    var paginaNegocioActual: PaginaNegocios? { navegacionNegocios.last ?? hojaNegocios }
+
     /// Sube cuando el área visible cambia lo bastante para elegir otras burbujas.
     var revisionAreaNegocios = 0
-    /// Locales con cupón vigente junto al recorrido, en orden de recorrido.
-    @ObservationIgnored var corredorNegocios: [PromocionEnRuta] = []
+    /// Locales con cupón vigente junto al recorrido, ordenados por cercanía al trazado.
+    var corredorNegocios: [PromocionEnRuta] = []
     /// Recorrido del corredor vigente: repetir el mismo no lo recalcula.
     @ObservationIgnored var claveCorredorNegocios: [String]?
     @ObservationIgnored var areaNegocios: MKCoordinateRegion?
-    @ObservationIgnored var ultimaPosicionNegocios: CLLocationCoordinate2D?
+    @ObservationIgnored var rutaViajeNegocios: DetectionRouteGeometry?
 
     /// Locales reales de Apple Maps a los costados de la ruta (ver LugaresEnRuta):
     /// los visibles, espaciados según el zoom sin pisar las burbujas con cupón.
     var lugaresEnMapa: [LugarEnRuta] = []
-    /// Local de Apple Maps abierto en su ficha.
-    var lugarSeleccionado: LugarEnRuta? {
-        didSet {
-            guard oldValue?.id != lugarSeleccionado?.id else { return }
-            refrescarNegociosEnMapa()
-        }
-    }
     /// Todos los encontrados a lo largo del recorrido; llegan por partes.
     @ObservationIgnored var lugaresEnRuta: [LugarEnRuta] = []
     @ObservationIgnored var tareaLugares: Task<Void, Never>?
@@ -429,7 +434,9 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
                 pausarSimulacionBuses()
             }
         }
+        rutaViajeNegocios = nil
         invalidarSeleccionAnterior()
+        prepararNegociosEnRuta(rutaViaje: nil)
         // Las consultas a Apple Maps se rehacen al volver, con el recorrido de entonces.
         tareaLugares?.cancel()
         tareaLugares = nil
@@ -469,7 +476,6 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
                     guard UbicacionPuntual.esValida(location, ahora: Date()) else { continue }
                     let isInitialFix = (self.userRealCoordinate == nil)
                     self.userRealCoordinate = location.coordinate
-                    self.actualizarNegocioCercano()
                     let pidioRecentrar = self.recentrarAlRecibirUbicacion
                     self.recentrarAlRecibirUbicacion = false
                     if isInitialFix {

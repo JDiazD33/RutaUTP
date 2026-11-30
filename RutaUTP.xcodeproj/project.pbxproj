@@ -167,6 +167,7 @@
 		D7A0C0000000000000000002 /* PromocionesEnRuta.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A0C0000000000000000001 /* PromocionesEnRuta.swift */; };
 		D7A0C000000000000000000E /* LugaresEnRuta.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A0C000000000000000000D /* LugaresEnRuta.swift */; };
 		D7A0C0000000000000000004 /* CuponTicket.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A0C0000000000000000003 /* CuponTicket.swift */; };
+		F9184DEAACEC4875AC3F9071 /* RaspadoCupon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34D5F043D091489B98237860 /* RaspadoCupon.swift */; };
 		D7A0C0000000000000000006 /* RouteTrackingViewModel+Promociones.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A0C0000000000000000005 /* RouteTrackingViewModel+Promociones.swift */; };
 		D7A0C0000000000000000008 /* TrackingPromociones.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A0C0000000000000000007 /* TrackingPromociones.swift */; };
 		D7A0C000000000000000000A /* MapaViewModel+Negocios.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A0C0000000000000000009 /* MapaViewModel+Negocios.swift */; };
@@ -477,6 +478,7 @@
 		D7A0C0000000000000000001 /* PromocionesEnRuta.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromocionesEnRuta.swift; sourceTree = "<group>"; };
 		D7A0C000000000000000000D /* LugaresEnRuta.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LugaresEnRuta.swift; sourceTree = "<group>"; };
 		D7A0C0000000000000000003 /* CuponTicket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuponTicket.swift; sourceTree = "<group>"; };
+		34D5F043D091489B98237860 /* RaspadoCupon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RaspadoCupon.swift; sourceTree = "<group>"; };
 		D7A0C0000000000000000005 /* RouteTrackingViewModel+Promociones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RouteTrackingViewModel+Promociones.swift"; sourceTree = "<group>"; };
 		D7A0C0000000000000000007 /* TrackingPromociones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingPromociones.swift; sourceTree = "<group>"; };
 		D7A0C0000000000000000009 /* MapaViewModel+Negocios.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MapaViewModel+Negocios.swift"; sourceTree = "<group>"; };
@@ -754,6 +756,7 @@
 				0A800427300AD9FE004E1676 /* ImagePicker.swift */,
 				AA7700000000000000000008 /* NegociosComponents.swift */,
 				D7A0C0000000000000000003 /* CuponTicket.swift */,
+				34D5F043D091489B98237860 /* RaspadoCupon.swift */,
 				AA6600000000000000000E09 /* ReportarSheet.swift */,
 				BB9900000000000000000141 /* TextoConsentimientoContribucion.swift */,
 				BB9900000000000000000011 /* BusOccupancyPanel.swift */,
@@ -1565,6 +1568,7 @@
 				D7A0C0000000000000000002 /* PromocionesEnRuta.swift in Sources */,
 				D7A0C000000000000000000E /* LugaresEnRuta.swift in Sources */,
 				D7A0C0000000000000000004 /* CuponTicket.swift in Sources */,
+				F9184DEAACEC4875AC3F9071 /* RaspadoCupon.swift in Sources */,
 				D7A0C0000000000000000006 /* RouteTrackingViewModel+Promociones.swift in Sources */,
 				D7A0C0000000000000000008 /* TrackingPromociones.swift in Sources */,
 				0A80050D300AD9FE004E1676 /* PerfilView.swift in Sources */,

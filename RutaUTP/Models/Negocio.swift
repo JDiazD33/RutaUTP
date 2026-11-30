@@ -82,7 +82,7 @@ struct CuponNegocio: Codable {
     /// el local sin el botón de canje).
     var vigente: Bool {
         guard let limite = fechaVencimiento else { return true }
-        return Date() <= limite
+        return Calendar.current.compare(Date(), to: limite, toGranularity: .day) != .orderedDescending
     }
 }
 

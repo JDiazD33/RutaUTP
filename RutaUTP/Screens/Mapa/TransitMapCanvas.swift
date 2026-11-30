@@ -124,17 +124,6 @@ struct TransitMapCanvas: View {
     private var mapa: some View {
         Map(position: $cameraPosition) {
 
-            if vm.utpComoReferencia {
-                Annotation(L.t("Campus UTP Trujillo", "UTP Trujillo campus"),
-                           coordinate: GTFSRepository.coordenadaUTP) {
-                    MarcadorCampusUTP(busesUTPActivos: vm.busesUTPActivos)
-                }
-            } else if let sede = vm.sedeTrabajo {
-                Annotation(sede.nombre, coordinate: sede.coordinate, anchor: .bottom) {
-                    MarcadorSedeTrabajo(sede: sede)
-                }
-            }
-
             // 2. Marcador del Usuario (GPS Real o Peatón)
             if let userCoord = vm.userRealCoordinate {
                 Annotation(L.t("Mi Ubicación", "My Location"), coordinate: userCoord) {
@@ -149,8 +138,7 @@ struct TransitMapCanvas: View {
             }
 
             // Negocios con cupón junto a la ruta o al viaje, por debajo de
-            // paraderos y micros. Al tocarlos se abre su ficha en una hoja; la
-            // burbuja del local cercano late.
+            // paraderos y micros. Al tocarlos se abre su ficha en una hoja.
             // Locales reales de Apple Maps a los costados de la ruta, por debajo
             // de los de cupón: más pequeños y quietos.
             ForEach(vm.lugaresEnMapa) { lugar in
@@ -159,10 +147,10 @@ struct TransitMapCanvas: View {
                         AppHaptics.impact(.light)
                         vm.abrirLugar(lugar)
                     } label: {
-                        LugarBubbleMarker(lugar: lugar, seleccionado: vm.lugarSeleccionado?.id == lugar.id)
+                        LugarBubbleMarker(lugar: lugar, seleccionado: vm.hojaNegocios == .lugar(lugar.id))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(vm.lugarSeleccionado?.id == lugar.id ? .isSelected : [])
+                    .accessibilityAddTraits(vm.hojaNegocios == .lugar(lugar.id) ? .isSelected : [])
                 }
             }
 
@@ -173,14 +161,12 @@ struct TransitMapCanvas: View {
                         vm.abrirNegocio(negocio)
                     } label: {
                         NegocioBubbleMarker(negocio: negocio,
-                                            seleccionado: vm.negocioSeleccionado?.id == negocio.id,
-                                            destacado: vm.negocioDestacadoID == negocio.id)
+                                            seleccionado: vm.paginaNegocioActual?.ofertaID == negocio.id)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(vm.negocioSeleccionado?.id == negocio.id ? .isSelected : [])
+                    .accessibilityAddTraits(vm.paginaNegocioActual?.ofertaID == negocio.id ? .isSelected : [])
                 }
-                // Abierto, la burbuja ya muestra el nombre.
-                .annotationTitles(vm.negocioSeleccionado?.id == negocio.id ? .hidden : .automatic)
+                .annotationTitles(.hidden)
             }
 
             if let rutaViaje {
@@ -250,6 +236,17 @@ struct TransitMapCanvas: View {
                                            "Shows the change on each affected line."))
                 }
                 .annotationTitles(avisoConLineas(cambio) ? .automatic : .hidden)
+            }
+
+            if vm.utpComoReferencia {
+                Annotation(L.t("Campus UTP Trujillo", "UTP Trujillo campus"),
+                           coordinate: GTFSRepository.coordenadaUTP) {
+                    MarcadorCampusUTP(busesUTPActivos: vm.busesUTPActivos)
+                }
+            } else if let sede = vm.sedeTrabajo {
+                Annotation(sede.nombre, coordinate: sede.coordinate, anchor: .bottom) {
+                    MarcadorSedeTrabajo(sede: sede)
+                }
             }
 
             // 4. Marcador del Destino Buscado (ej. UPAO, Casa, Mall Plaza)

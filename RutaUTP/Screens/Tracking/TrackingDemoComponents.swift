@@ -325,16 +325,10 @@ struct ResumenLlegadaCard: View {
 
             if !promociones.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(L.t("Cerca de tu destino", "Near your destination"))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Color.onSurface)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer(minLength: 4)
-                        Text(L.t("Promocionado", "Sponsored"))
-                            .font(.caption)
-                            .foregroundStyle(Color.onSurfaceVariant)
-                    }
+                    Text(L.t("Cerca de tu destino", "Near your destination"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.onSurface)
+                        .accessibilityAddTraits(.isHeader)
                     ForEach(promociones) { negocio in
                         FilaPromocionCompacta(negocio: negocio) { onAbrirNegocio(negocio) }
                     }

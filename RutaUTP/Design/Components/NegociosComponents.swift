@@ -6,124 +6,59 @@
 //  cupón (el ticket vive en CuponTicket.swift). La comparten el Mapa (ruta y
 //  viaje), el demo de seguimiento y Mis cupones de Perfil.
 //
-//  Regla visual: lo patrocinado se distingue (badge + borde de categoría),
-//  nunca se disfraza de contenido orgánico. La confianza es el activo.
-//
 
 import SwiftUI
 import CoreLocation
 import MapKit
+import Contacts
 import UIKit
 
 // MARK: - Burbuja del mapa
 
-/// Pin de un local con cupón: círculo con la comida de su categoría y aro de
-/// su color, con la marca del cupón. Da un saltito cada pocos segundos para
-/// llamar la atención, cada burbuja a su ritmo; con «Reducir movimiento» o en
-/// ahorro de energía se queda quieta. `destacado` late cuando el viaje pasa
-/// cerca de este local.
+/// La marca de ticket identifica una oferta. El área táctil es mayor que el dibujo.
 struct NegocioBubbleMarker: View {
     let negocio: Negocio
-    var seleccionado: Bool = false
-    var destacado: Bool = false
+    var seleccionado = false
+    var destacado = false
 
     var body: some View {
-        DecorativeAnimationScope { animar in
-            pin
-                .phaseAnimator(animar ? SaltoBurbuja.ciclo : [.reposo]) { vista, fase in
-                    vista
-                        .offset(y: fase.desplazamiento)
-                        .scaleEffect(fase.escala, anchor: .bottom)
-                } animation: { fase in
-                    fase.animacion(pausa: pausa)
-                }
-        }
-        .contentShape(Rectangle().inset(by: -4))
-        .scaleEffect(seleccionado || destacado ? 1.12 : 1, anchor: .bottom)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: seleccionado)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: destacado)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(negocio.nombre + ", " + negocio.categoria.etiqueta)
-        .accessibilityValue(destacado ? L.t("Estás cerca", "You're close") : "")
-        .accessibilityHint(L.t("Toca para ver la promoción de demostración", "Tap to view the demo offer"))
-    }
-
-    /// Cada local espera algo distinto entre saltos: no saltan todos a la vez.
-    private var pausa: Double {
-        2.2 + Double(negocio.id.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % 997 } % 9) * 0.15
-    }
-
-    private var pin: some View {
-        VStack(spacing: 0) {
-            ZStack(alignment: .topTrailing) {
-                Circle()
-                    .fill(Color.appSurface)
-                    .frame(width: 42, height: 42)
-                    .overlay(Circle().strokeBorder(negocio.categoria.color, lineWidth: 3))
-                    .overlay(Text(negocio.categoria.emoji).font(.system(size: 22)))
-                    .background {
-                        if destacado {
-                            DecorativeAnimationScope { animar in
-                                Circle()
-                                    .stroke(negocio.categoria.color, lineWidth: 3)
-                                    .frame(width: 50, height: 50)
-                                    .scaleEffect(animar ? 1.35 : 1)
-                                    .opacity(animar ? 0 : 0.9)
-                                    .animation(animar ? .easeOut(duration: 1.3).repeatForever(autoreverses: false) : nil,
-                                               value: animar)
-                            }
-                        }
-                    }
-                if negocio.cupon?.vigente == true {
+        let acento = negocio.paletaCupon.acento
+        VStack(spacing: -2) {
+            Image(systemName: negocio.categoria.simbolo)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(seleccionado ? Color.appSurface : Color.onSurface)
+                .frame(width: seleccionado ? 32 : 28, height: seleccionado ? 32 : 28)
+                .background(seleccionado ? Color.onSurface : Color.appSurface, in: Circle())
+                .overlay(Circle().strokeBorder(destacado ? acento : Color.outlineVariant, lineWidth: 1))
+                .overlay(alignment: .topTrailing) {
                     Image(systemName: "ticket.fill")
-                        .font(.system(size: 9, weight: .heavy))
-                        .foregroundStyle(.white)
-                        .frame(width: 19, height: 19)
-                        .background(Circle().fill(negocio.paletaCupon.degradado))
-                        .overlay(Circle().stroke(Color.appSurface, lineWidth: 1.5))
-                        .offset(x: 5, y: -4)
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(acento)
+                        .padding(2)
+                        .background(Color.appSurface, in: Capsule())
+                        .offset(x: 4, y: -2)
                 }
-            }
-            .shadow(color: .black.opacity(0.22), radius: 4, y: 2)
-            if seleccionado {
-                Text(negocio.nombre)
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color.onSurface).lineLimit(1)
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(Color.surfaceContainerLowest))
-                    .frame(maxWidth: 160)
-                    .padding(.top, 3)
-            }
             Image(systemName: "arrowtriangle.down.fill")
-                .font(.system(size: 10)).foregroundStyle(negocio.categoria.color)
-                .offset(y: -2)
+                .font(.system(size: 7))
+                .foregroundStyle(seleccionado ? Color.onSurface : Color.appSurface)
         }
+        .shadow(color: .black.opacity(0.22), radius: 2, y: 1)
+        .frame(width: 44, height: 44, alignment: .bottom)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(negocio.nombre)
+        .accessibilityValue(negocio.cupon?.detalle.texto ?? negocio.categoria.etiqueta)
+        .accessibilityHint(L.t("Toca para ver la promoción de demostración", "Tap to view the demo offer"))
     }
 }
 
-/// Fases del saltito de una burbuja con cupón.
-enum SaltoBurbuja: CaseIterable {
-    case reposo, arriba, rebote, pausa
-
-    static let ciclo: [SaltoBurbuja] = [.reposo, .arriba, .rebote, .pausa]
-
-    var desplazamiento: CGFloat {
+private extension CategoriaNegocio {
+    var simbolo: String {
         switch self {
-        case .arriba: return -8
-        case .rebote: return -2
-        case .reposo, .pausa: return 0
-        }
-    }
-
-    var escala: CGFloat { self == .arriba ? 1.06 : 1 }
-
-    func animacion(pausa: Double) -> Animation {
-        switch self {
-        case .arriba: return .easeOut(duration: 0.22)
-        case .rebote: return .spring(response: 0.3, dampingFraction: 0.45)
-        case .reposo: return .spring(response: 0.3, dampingFraction: 0.6)
-        // Sin cambio visible: solo marca el tiempo entre saltos.
-        case .pausa:  return .linear(duration: pausa)
+        case .cafeteria: return "cup.and.saucer.fill"
+        case .jugueria: return "leaf.fill"
+        case .cevicheria: return "fish.fill"
+        default: return "fork.knife"
         }
     }
 }
@@ -139,17 +74,18 @@ struct LugarBubbleMarker: View {
             Circle()
                 .fill(Color.appSurface)
                 .frame(width: 30, height: 30)
-                .overlay(Circle().strokeBorder(lugar.categoria.color, lineWidth: 2))
-                .overlay(Text(lugar.categoria.emoji).font(.system(size: 15)))
+                .overlay(Circle().strokeBorder(Color.outlineVariant, lineWidth: 1))
+                .overlay(Image(systemName: lugar.categoria.simbolo).font(.system(size: 13))
+                    .foregroundStyle(Color.onSurfaceVariant))
                 .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
             Image(systemName: "arrowtriangle.down.fill")
                 .font(.system(size: 7)).foregroundStyle(lugar.categoria.color)
                 .offset(y: -2)
         }
         // El toque admite 44 pt aunque el pin sea pequeño.
-        .contentShape(Rectangle().inset(by: -8))
+        .frame(width: 44, height: 44, alignment: .bottom)
+        .contentShape(Rectangle())
         .scaleEffect(seleccionado ? 1.2 : 1, anchor: .bottom)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: seleccionado)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(lugar.nombre + ", " + lugar.tipo)
         .accessibilityHint(L.t("Muestra el lugar de Apple Maps", "Shows the Apple Maps place"))
@@ -158,71 +94,102 @@ struct LugarBubbleMarker: View {
 
 // MARK: - Card de detalle
 
-/// Detalle del negocio tocado: nombre, rating, distancia desde la posición
-/// actual, promo completa y cupón con forma de ticket (copiar código + guardar).
-/// Toda la ficha usa la paleta de la categoría, en claro y en oscuro.
+/// El catálogo local contiene ofertas de demostración. El patrocinio se lee de cada ficha.
+struct EtiquetasOferta: View {
+    let negocio: Negocio
+
+    var body: some View {
+        let demo = L.t("Demo", "Demo")
+        Text(negocio.patrocinado ? L.t("Patrocinado", "Sponsored") + " · " + demo : demo)
+            .font(.caption.weight(.semibold))
+    }
+}
+
+struct CabeceraNegocio: View {
+    let negocio: Negocio
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(negocio.categoria.etiqueta, systemImage: negocio.categoria.simbolo)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text(negocio.nombre)
+                .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
+            EtiquetasOferta(negocio: negocio).foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Estimación peatonal de MapKit. La identidad de la vista incluye la instalación,
+/// el comercio y el paradero. Salir de la ficha cancela su consumidor de Directions.
+struct CaminataAlLocal<Contenido: View>: View {
+    let parada: ParaderoGTFS?
+    let local: CLLocationCoordinate2D
+    let servicio: RouteCalculationService
+    @ViewBuilder let contenido: (Int?) -> Contenido
+    @State private var minutos: Int?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { contenido(minutos) }
+            .task {
+                guard let parada,
+                      let ruta = try? await servicio.calculateRoute(from: parada.coordinate, to: local,
+                                                                     transportType: .walking),
+                      !Task.isCancelled, ruta.distance > 0, ruta.expectedTravelTime.isFinite,
+                      ruta.expectedTravelTime > 0 else { return }
+                minutos = Int(ceil(ruta.expectedTravelTime / 60))
+            }
+    }
+}
+
+/// Ticket compartido con Perfil y el simulador. Conserva sus acciones de guardado y copia.
 struct NegocioDetailCard: View {
     let negocio: Negocio
-    /// Posición del usuario en el momento del render; la distancia se
-    /// recalcula en vivo mientras el micro avanza.
-    let ubicacion: CLLocationCoordinate2D?
-    let onClose: () -> Void
-    /// Copias y guardados, para las métricas del viaje del demo.
+    let onClose: (() -> Void)?
     var alInteractuar: ((EventoPromocion) -> Void)?
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.colorSchemeContrast) private var contraste
+    @State private var animarApertura: Bool
     @State private var cuponGuardado: Bool
     @State private var datosCuponesInvalidos = false
     @State private var errorGuardado = false
 
-    init(negocio: Negocio,
-         ubicacion: CLLocationCoordinate2D?,
-         onClose: @escaping () -> Void,
+    init(negocio: Negocio, animarApertura: Bool = false, onClose: (() -> Void)? = nil,
          alInteractuar: ((EventoPromocion) -> Void)? = nil) {
         self.negocio = negocio
-        self.ubicacion = ubicacion
         self.onClose = onClose
         self.alInteractuar = alInteractuar
-        _cuponGuardado = State(initialValue: NegociosService.shared.cuponGuardado(negocio))
+        let guardado = NegociosService.shared.cuponGuardado(negocio)
+        _cuponGuardado = State(initialValue: guardado)
+        _animarApertura = State(initialValue: animarApertura && !guardado)
     }
 
     private var paleta: PaletaCupon { negocio.categoria.paletaCupon }
 
-    private var forma: RoundedRectangle { RoundedRectangle(cornerRadius: 24, style: .continuous) }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            portada
-            VStack(alignment: .leading, spacing: 14) {
-                // El logo monta sobre la portada, como en la página de un local.
-                LogoNegocio(emoji: negocio.categoria.emoji, color: negocio.categoria.color)
-                    .padding(.top, -48)
-                nombreYDatos
-                if let cupon = negocio.cupon {
-                    CuponTicket(negocio: negocio, cupon: cupon,
-                                alCopiar: { alInteractuar?(.copia) }) {
-                        if cupon.vigente { accionGuardar }
-                    }
+        VStack(alignment: .leading, spacing: 14) {
+            if let cupon = negocio.cupon {
+                CuponTicket(negocio: negocio, cupon: cupon, mostrarNegocio: true,
+                            alCopiar: { alInteractuar?(.copia) }, alCerrar: onClose,
+                            animarApertura: animarApertura) {
+                    if cupon.vigente { accionGuardar }
                 }
-                if datosCuponesInvalidos {
-                    Text(L.t("No se pudieron leer tus cupones guardados. Se conservaron los datos originales.",
-                             "Your saved coupons could not be read. The original data was preserved."))
-                        .font(.footnote)
-                        .foregroundStyle(Color.onSurfaceVariant)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button(L.t("Reintentar lectura", "Retry reading"), action: actualizarCupon)
-                        .tint(paleta.acento)
-                        .frame(minHeight: 44)
-                }
+            } else {
+                CabeceraNegocio(negocio: negocio)
+                if let onClose { Button(L.t("Cerrar", "Close"), action: onClose).frame(minHeight: 44) }
             }
-            .padding(16)
+            if datosCuponesInvalidos {
+                Text(L.t("No se pudieron leer tus cupones guardados. Se conservaron los datos originales.",
+                         "Your saved coupons could not be read. The original data was preserved."))
+                    .font(.footnote)
+                    .foregroundStyle(Color.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(L.t("Reintentar lectura", "Retry reading"), action: actualizarCupon)
+                    .tint(paleta.acento)
+                    .frame(minHeight: 44)
+            }
         }
-        .background(Color.surfaceContainerLowest)
-        .clipShape(forma)
-        .overlay(forma.stroke(contraste == .increased ? paleta.acento : Color.outlineVariant.opacity(0.4),
-                              lineWidth: 1))
-        .shadow(color: .black.opacity(0.18), radius: 14, x: 0, y: 6)
         .onAppear(perform: actualizarCupon)
         .onReceive(NotificationCenter.default.publisher(for: NegociosService.cuponesActualizados)
             .receive(on: RunLoop.main)) { _ in
@@ -243,56 +210,6 @@ struct NegocioDetailCard: View {
         }
     }
 
-    // MARK: Portada (foto o comida de la categoría, etiquetas y cerrar)
-
-    @ScaledMetric(relativeTo: .title) private var alturaPortada: CGFloat = 150
-
-    /// Foto de la categoría si la app la trae (`foto-<categoría>` en Assets);
-    /// si no, su comida sobre el color del local, con un patrón de fondo.
-    private var portada: some View {
-        PortadaComida(categoria: negocio.categoria, degradado: paleta.degradado,
-                      altura: min(alturaPortada, 220))
-            .overlay(alignment: .topLeading) {
-                HStack(spacing: 6) {
-                    if negocio.patrocinado { EtiquetaPortada(texto: L.t("Promocionado", "Sponsored")) }
-                    EtiquetaPortada(texto: L.t("Demo", "Demo"))
-                        .accessibilityLabel(L.t("Negocio de demostración con una promoción de ejemplo",
-                                                "Demo business with a sample offer"))
-                }
-                .padding(12)
-            }
-            .overlay(alignment: .topTrailing) { BotonCerrarPortada(accion: onClose).padding(4) }
-    }
-
-    // MARK: Nombre y datos en chips
-
-    private var nombreYDatos: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(negocio.nombre)
-                .font(.system(.title2, design: .rounded).weight(.bold))
-                .foregroundStyle(Color.onSurface)
-                .fixedSize(horizontal: false, vertical: true)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { chips }
-                VStack(alignment: .leading, spacing: 8) { chips }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private var chips: some View {
-        if let rating = negocio.calificacion {
-            ChipDato(icono: "star.fill", texto: FormatoNumero.decimal(rating), colorIcono: .orange)
-                .accessibilityLabel(L.f("Calificación {0} de 5", "Rated {0} out of 5", [FormatoNumero.decimal(rating)]))
-        }
-        ChipDato(icono: nil, texto: negocio.categoria.etiqueta)
-        if let ubicacion {
-            ChipDato(icono: "figure.walk",
-                     texto: FormatoDistancia.aPie(NegociosService.distanciaMetros(ubicacion, negocio.coordinate)))
-        }
-    }
-
     // MARK: Guardar cupón (va en el talón del ticket)
 
     private var accionGuardar: some View {
@@ -310,18 +227,12 @@ struct NegocioDetailCard: View {
                 Label(cuponGuardado ? L.t("Guardado", "Saved") : L.t("Guardar cupón", "Save coupon"),
                       systemImage: cuponGuardado ? "checkmark.circle.fill" : "bookmark.fill")
                     .font(.headline)
-                    .foregroundStyle(cuponGuardado ? paleta.acento : Color.white)
+                    .foregroundStyle(cuponGuardado ? Color.primary : Color.onPrimaryFill)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background {
-                        if !cuponGuardado { formaBoton.fill(paleta.degradado) }
-                    }
-                    .overlay {
-                        if cuponGuardado { formaBoton.stroke(paleta.acento.opacity(0.6), lineWidth: 1.5) }
-                    }
-                    .contentShape(formaBoton)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .padding(.vertical, 2)
+                    .background(cuponGuardado ? Color(uiColor: .tertiarySystemFill) : Color.primaryFill,
+                                in: RoundedRectangle(cornerRadius: 12))
             }
             .buttonStyle(.plain)
             .accessibilityHint(cuponGuardado
@@ -336,27 +247,18 @@ struct NegocioDetailCard: View {
         }
     }
 
-    /// Cápsula; con tamaños de accesibilidad, rectángulo para el texto en dos líneas.
-    private var formaBoton: AnyShape {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            : AnyShape(Capsule())
-    }
 }
 
 // MARK: - Hoja de la ficha
 
-/// La ficha del local en una hoja de media altura, ampliable: la misma al
-/// tocar una burbuja del Mapa y al abrir un cupón de Mis cupones.
+/// Acceso directo al ticket desde Mis cupones.
 struct FichaNegocioSheet: View {
     let negocio: Negocio
-    /// Posición del usuario, para la distancia; nil la oculta.
-    var ubicacion: CLLocationCoordinate2D?
     let onClose: () -> Void
 
     var body: some View {
         ScrollView {
-            NegocioDetailCard(negocio: negocio, ubicacion: ubicacion, onClose: onClose)
+            NegocioDetailCard(negocio: negocio, onClose: onClose)
                 .padding(20)
         }
         .background(Color.appBackground)
@@ -368,235 +270,193 @@ struct FichaNegocioSheet: View {
 
 // MARK: - Ficha de un local de Apple Maps
 
-/// Local real de Apple Maps: portada con su comida, nombre grande y cuatro
-/// accesos grandes. Nunca muestra un cupón: el local no lo ofreció.
+/// Información y direcciones del local que devuelve Apple Maps.
 struct FichaLugarSheet: View {
     let lugar: LugarEnRuta
-    var ubicacion: CLLocationCoordinate2D?
-    let onClose: () -> Void
-    @Environment(\.openURL) private var openURL
-    @ScaledMetric(relativeTo: .title) private var alturaPortada: CGFloat = 130
+    let vm: MapaViewModel
+    @Environment(\.dynamicTypeSize) private var textSize
+    @State private var errorGuardado = false
 
-    private var telefono: URL? {
-        guard let numero = lugar.mapItem.phoneNumber?.filter({ "0123456789+".contains($0) }),
-              !numero.isEmpty else { return nil }
-        return URL(string: "tel:" + numero)
+    private var direccion: String? {
+        if let postal = lugar.mapItem.placemark.postalAddress {
+            let texto = CNPostalAddressFormatter.string(from: postal, style: .mailingAddress)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if !texto.isEmpty { return texto }
+        }
+        return lugar.mapItem.placemark.title
+    }
+
+    private var enlace: URL? {
+        var url = URLComponents()
+        url.scheme = "https"
+        url.host = "maps.apple.com"
+        url.path = "/"
+        url.queryItems = [URLQueryItem(name: "q", value: lugar.nombre),
+                          URLQueryItem(name: "ll", value: "\(lugar.coordinate.latitude),\(lugar.coordinate.longitude)")]
+        return url.url
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                PortadaComida(categoria: lugar.categoria, degradado: lugar.categoria.paletaCupon.degradado,
-                              altura: min(alturaPortada, 200))
-                    .overlay(alignment: .topLeading) {
-                        EtiquetaPortada(texto: "Apple Maps").padding(12)
+        let parada = vm.origenCaminata(al: lugar.coordinate)
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: 18) {
+                    cabecera
+                    CaminataAlLocal(parada: parada, local: lugar.coordinate, servicio: vm.routeService) { minutos in
+                        acciones(parada: parada, minutos: minutos)
                     }
-                    .overlay(alignment: .topTrailing) { BotonCerrarPortada(accion: onClose).padding(4) }
-                VStack(alignment: .leading, spacing: 16) {
-                    LogoNegocio(emoji: lugar.categoria.emoji, color: lugar.categoria.color)
-                        .padding(.top, -48)
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(lugar.nombre)
-                            .font(.system(.title2, design: .rounded).weight(.bold))
-                            .foregroundStyle(Color.onSurface)
-                            .fixedSize(horizontal: false, vertical: true)
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 8) { chips }
-                            VStack(alignment: .leading, spacing: 8) { chips }
+                    .id([String(vm.itinerarioFocusTick), lugar.id, parada?.id ?? ""])
+                }
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0))
+                .listRowBackground(Color.clear)
+            }
+            Section {
+                Button {
+                    lugar.mapItem.openInMaps()
+                } label: {
+                    dato(L.t("Horario", "Hours"), L.t("Consultar en Mapas", "Check in Maps"))
+                }
+            } header: {
+                Text(L.t("Detalles", "Details"))
+                    .font(.title3.bold())
+                    .foregroundStyle(.primary)
+                    .textCase(nil)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Section {
+                if let numero = lugar.mapItem.phoneNumber, !numero.isEmpty {
+                    let digitos = numero.filter { "0123456789+".contains($0) }
+                    if !digitos.isEmpty, let tel = URL(string: "tel:" + digitos) {
+                        Link(destination: tel) { dato(L.t("Teléfono", "Phone"), numero) }
+                    }
+                }
+                if let web = lugar.mapItem.url, let host = web.host() {
+                    Link(destination: web) { dato(L.t("Sitio web", "Website"), host) }
+                }
+                if let direccion, !direccion.isEmpty {
+                    dato(L.t("Dirección", "Address"), direccion)
+                        .textSelection(.enabled)
+                } else {
+                    Button { lugar.mapItem.openInMaps() } label: {
+                        Label(L.t("Ver en Mapas", "View in Maps"), systemImage: "map")
+                            .frame(minHeight: 44)
+                    }
+                }
+            } footer: {
+                Text(L.t("Aún sin cupones en RutaUTP · Información de Apple Maps",
+                         "No coupons on RutaUTP yet · Information from Apple Maps"))
+            }
+        }
+        .listStyle(.insetGrouped)
+        .toolbar(.hidden, for: .navigationBar)
+        .alert(L.t("No se pudo guardar el lugar", "Couldn't save place"), isPresented: $errorGuardado) {
+            Button(L.t("Aceptar", "OK"), role: .cancel) {}
+        }
+    }
+
+    private var cabecera: some View {
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 4))
+        let guardado = vm.lugarGuardado(titulo: lugar.nombre, coordenada: lugar.coordinate) != nil
+        return layout {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(lugar.nombre).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                Text(lugar.tipo).font(.subheadline).foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 2) {
+                Button {
+                    if vm.guardarLugar(titulo: lugar.nombre, direccion: direccion ?? "", coordenada: lugar.coordinate) {
+                        AppHaptics.success()
+                        AccessibilityNotification.Announcement(L.t("Guardado en tus lugares", "Saved to your places")).post()
+                    } else { errorGuardado = true }
+                } label: { control(guardado ? "checkmark" : "plus") }
+                .disabled(guardado)
+                .accessibilityLabel(guardado ? L.t("Lugar guardado", "Saved place") : L.t("Guardar lugar", "Save place"))
+                if let enlace {
+                    ShareLink(item: enlace) { control("square.and.arrow.up") }
+                        .accessibilityLabel(L.t("Compartir lugar", "Share place"))
+                }
+                Button { vm.hojaNegocios = nil } label: { control("xmark") }
+                    .accessibilityLabel(L.t("Cerrar", "Close"))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func control(_ icono: String) -> some View {
+        Image(systemName: icono)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .frame(width: 32, height: 32)
+            .background(Color(uiColor: .tertiarySystemFill), in: Circle())
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+
+    private func acciones(parada: ParaderoGTFS?, minutos: Int?) -> some View {
+        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return VStack(alignment: .leading, spacing: 6) {
+            layout {
+                Button {
+                    let opciones = [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking]
+                    if let parada {
+                        let origen = MKMapItem(placemark: MKPlacemark(coordinate: parada.coordinate))
+                        origen.name = parada.nombreVisible
+                        MKMapItem.openMaps(with: [origen, lugar.mapItem], launchOptions: opciones)
+                    } else {
+                        lugar.mapItem.openInMaps(launchOptions: opciones)
+                    }
+                } label: {
+                    let titulo = minutos.map { L.f("{0} min", "{0} min", [String($0)]) } ?? L.t("Cómo llegar", "Directions")
+                    accion(titulo, icono: "figure.walk", principal: true)
+                }
+                .accessibilityLabel(L.t("Cómo llegar", "Directions"))
+                .accessibilityValue(minutos.map { L.f("{0} min a pie", "{0} min walk", [String($0)]) } ?? "")
+                Menu {
+                    Button { lugar.mapItem.openInMaps() } label: {
+                        Label(L.t("Ver en Mapas", "View in Maps"), systemImage: "map")
+                    }
+                    if let direccion, !direccion.isEmpty {
+                        Button {
+                            UIPasteboard.general.string = direccion
+                        } label: {
+                            Label(L.t("Copiar dirección", "Copy address"), systemImage: "doc.on.doc")
                         }
                     }
-                    accesos
-                    if let direccion = lugar.mapItem.placemark.title, !direccion.isEmpty {
-                        Label(direccion, systemImage: "mappin.and.ellipse")
-                            .font(.subheadline)
-                            .foregroundStyle(Color.onSurfaceVariant)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Label(L.t("Aún sin cupones en RutaUTP · Información de Apple Maps",
-                              "No coupons on RutaUTP yet · Information from Apple Maps"),
-                          systemImage: "info.circle")
-                        .font(.caption)
-                        .foregroundStyle(Color.onSurfaceVariant)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(16)
+                } label: { accion(L.t("Más", "More"), icono: "ellipsis", principal: false) }
             }
-        }
-        .background(Color.appBackground)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .seguirTemaForzado()
-    }
-
-    @ViewBuilder
-    private var chips: some View {
-        ChipDato(icono: nil, texto: lugar.tipo)
-        if let ubicacion {
-            ChipDato(icono: "figure.walk",
-                     texto: FormatoDistancia.aPie(NegociosService.distanciaMetros(ubicacion, lugar.coordinate)))
-        }
-    }
-
-    /// Accesos grandes: llegar, llamar, web y la ficha completa en Mapas.
-    private var accesos: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-            AccesoGrande(icono: "figure.walk", titulo: L.t("Cómo llegar", "Directions"),
-                         color: lugar.categoria.color) {
-                _ = lugar.mapItem.openInMaps(launchOptions: [
-                    MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
-            }
-            if let telefono {
-                AccesoGrande(icono: "phone.fill", titulo: L.t("Llamar", "Call"), color: lugar.categoria.color) {
-                    openURL(telefono)
-                }
-            }
-            if let web = lugar.mapItem.url {
-                AccesoGrande(icono: "safari.fill", titulo: L.t("Sitio web", "Website"), color: lugar.categoria.color) {
-                    openURL(web)
-                }
-            }
-            AccesoGrande(icono: "map.fill", titulo: L.t("Ver en Mapas", "View in Maps"), color: lugar.categoria.color) {
-                _ = lugar.mapItem.openInMaps()
+            .buttonStyle(.plain)
+            if let parada {
+                Text(L.f("Desde {0}", "From {0}", [parada.nombreVisible]))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
     }
-}
 
-// MARK: - Piezas de las fichas
-
-/// Portada de una ficha: la foto de la categoría si la app la trae
-/// (`foto-<categoría>` en Assets); si no, su comida en grande sobre el
-/// degradado, con el patrón de fondo.
-struct PortadaComida: View {
-    let categoria: CategoriaNegocio
-    let degradado: LinearGradient
-    let altura: CGFloat
-
-    var body: some View {
-        ZStack {
-            if let foto = UIImage(named: "foto-" + categoria.rawValue) {
-                Image(uiImage: foto)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                degradado
-                PatronComida(emoji: categoria.emoji)
-                Text(categoria.emoji)
-                    .font(.system(size: 76))
-                    .rotationEffect(.degrees(-8))
-                    .shadow(color: .black.opacity(0.3), radius: 10, y: 6)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.trailing, 28)
-            }
+    private func accion(_ titulo: String, icono: String, principal: Bool) -> some View {
+        VStack(spacing: 5) {
+            Image(systemName: icono).font(.title3.weight(.semibold))
+            Text(titulo).font(.subheadline.weight(.semibold))
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: altura)
-        .clipped()
-        .accessibilityHidden(true)
-    }
-}
-
-/// Etiqueta sobre la portada, en vidrio oscuro para leerse sobre cualquier color.
-struct EtiquetaPortada: View {
-    let texto: String
-
-    var body: some View {
-        Text(texto)
-            .font(.caption.weight(.bold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .vidrio(en: Capsule(), tinte: .black.opacity(0.35))
-    }
-}
-
-struct BotonCerrarPortada: View {
-    let accion: () -> Void
-
-    var body: some View {
-        Button(action: accion) {
-            Image(systemName: "xmark")
-                .font(.body.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 34, height: 34)
-                .vidrio(en: Circle(), tinte: .black.opacity(0.35), interactivo: true)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(L.t("Cerrar", "Close"))
-    }
-}
-
-/// Logo de un local: su comida en un círculo con el aro de su color, montado
-/// sobre la portada.
-struct LogoNegocio: View {
-    let emoji: String
-    let color: Color
-
-    var body: some View {
-        Text(emoji)
-            .font(.system(size: 36))
-            .frame(width: 76, height: 76)
-            .background(Circle().fill(Color.appSurface))
-            .overlay(Circle().strokeBorder(color, lineWidth: 3))
-            .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
-            .accessibilityHidden(true)
-    }
-}
-
-/// Dato breve en una cápsula: calificación, categoría o minutos a pie.
-struct ChipDato: View {
-    let icono: String?
-    let texto: String
-    var colorIcono: Color = .onSurfaceVariant
-
-    var body: some View {
-        HStack(spacing: 5) {
-            if let icono {
-                Image(systemName: icono)
-                    .foregroundStyle(colorIcono)
-                    .accessibilityHidden(true)
-            }
-            Text(texto)
-                .foregroundStyle(Color.onSurface)
-        }
-        .font(.subheadline.weight(.semibold))
-        .padding(.horizontal, 12)
+        .foregroundStyle(principal ? Color.onPrimaryFill : Color.primary)
+        .frame(maxWidth: .infinity, minHeight: 44)
         .padding(.vertical, 7)
-        .background(Capsule().fill(Color.onSurface.opacity(0.07)))
-        .fixedSize()
-        .accessibilityElement(children: .combine)
+        .background(principal ? Color.primaryFill : Color(uiColor: .tertiarySystemFill),
+                    in: RoundedRectangle(cornerRadius: 14))
     }
-}
 
-/// Acceso grande de una ficha: icono y título, en vidrio desde iOS 26.
-struct AccesoGrande: View {
-    let icono: String
-    let titulo: String
-    let color: Color
-    let accion: () -> Void
-
-    var body: some View {
-        Button(action: accion) {
-            VStack(spacing: 6) {
-                Image(systemName: icono)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(color)
-                    .accessibilityHidden(true)
-                Text(titulo)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.onSurface)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 8)
-            .frame(maxWidth: .infinity, minHeight: 76)
-            .vidrio(en: RoundedRectangle(cornerRadius: 18, style: .continuous), interactivo: true)
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    private func dato(_ titulo: String, _ valor: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(titulo).font(.subheadline).foregroundStyle(.secondary)
+            Text(valor).font(.body)
         }
-        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -624,7 +484,6 @@ struct AccesoGrande: View {
         Color(hex: "#3a4a55").ignoresSafeArea()
         NegocioDetailCard(
             negocio: Negocio.negocioEjemplo,
-            ubicacion: CLLocationCoordinate2D(latitude: -8.0982, longitude: -79.0381),
             onClose: {}
         )
         .padding(16)
@@ -637,7 +496,6 @@ struct AccesoGrande: View {
         Color(hex: "#0a0a0a").ignoresSafeArea()
         NegocioDetailCard(
             negocio: Negocio.negocioEjemplo,
-            ubicacion: CLLocationCoordinate2D(latitude: -8.0982, longitude: -79.0381),
             onClose: {}
         )
         .padding(16)

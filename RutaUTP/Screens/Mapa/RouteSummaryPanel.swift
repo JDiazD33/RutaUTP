@@ -86,6 +86,22 @@ struct RouteSummaryPanel: View {
                 header
                 if !pages.isEmpty {
                     carousel
+                    if puedeConfirmarSubida, !vm.corredorNegocios.isEmpty {
+                        Button { vm.hojaNegocios = .lista } label: {
+                            HStack {
+                                Label(L.t("Ofertas en ruta", "Offers along the route"), systemImage: "ticket")
+                                Spacer()
+                                Text(vm.corredorNegocios.count.formatted()).monospacedDigit()
+                                Image(systemName: "chevron.right").font(.caption)
+                                    .accessibilityHidden(true)
+                            }
+                            .font(.subheadline)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Color.appAccent)
+                    }
                     avisoCambios
                     avisoCaminataLarga
                 } else if let mensaje = vm.mensajeRuta {

@@ -15986,5 +15986,754 @@
     "pt-BR": "Ainda sem cupons no RutaUTP · Informações do Apple Maps",
     "de": "Noch keine Gutscheine in RutaUTP · Informationen aus Apple Karten",
     "zh-Hans": "RutaUTP 上暂无优惠券 · 信息来自 Apple 地图"
+  },
+  "Ofertas en ruta": {
+    "en": "Offers along the route",
+    "fr": "Offres sur le trajet",
+    "pt-BR": "Ofertas no trajeto",
+    "de": "Angebote entlang der Route",
+    "zh-Hans": "沿途优惠"
+  },
+  "Ver cupón": {
+    "en": "View coupon",
+    "fr": "Voir le coupon",
+    "pt-BR": "Ver cupom",
+    "de": "Gutschein ansehen",
+    "zh-Hans": "查看优惠券"
+  },
+  "Patrocinado": {
+    "en": "Sponsored",
+    "fr": "Sponsorisé",
+    "pt-BR": "Patrocinado",
+    "de": "Gesponsert",
+    "zh-Hans": "赞助"
+  },
+  "Aprox. {0} min a pie desde {1}": {
+    "en": "About {0} min walk from {1}",
+    "fr": "À environ {0} min à pied de {1}",
+    "pt-BR": "Cerca de {0} min a pé a partir de {1}",
+    "de": "Ca. {0} Min. zu Fuß ab {1}",
+    "zh-Hans": "从{1}步行约 {0} 分钟"
+  },
+  "Sin vencimiento": {
+    "en": "No expiration date",
+    "fr": "Sans date d’expiration",
+    "pt-BR": "Sem vencimento",
+    "de": "Ohne Ablaufdatum",
+    "zh-Hans": "无到期日"
+  },
+  "1/4 de pollo + chicha a S/ 14": {
+    "en": "1/4 chicken + chicha for S/ 14",
+    "fr": "Quart de poulet et chicha à S/ 14",
+    "pt-BR": "1/4 de frango com chicha por S/ 14",
+    "de": "Viertelhähnchen mit Chicha für S/ 14",
+    "zh-Hans": "四分之一只鸡配奇恰饮料，S/ 14"
+  },
+  "15 % dscto. en el trío marino": {
+    "en": "15% off the seafood trio",
+    "fr": "15 % de réduction sur le trio de la mer",
+    "pt-BR": "15% de desconto no trio de frutos do mar",
+    "de": "15 % Rabatt auf das Meeresfrüchte-Trio",
+    "zh-Hans": "海鲜三拼享 8.5 折"
+  },
+  "2.º café a mitad de precio": {
+    "en": "2nd coffee at half price",
+    "fr": "Le deuxième café à moitié prix",
+    "pt-BR": "Segundo café pela metade do preço",
+    "de": "Zweiter Kaffee zum halben Preis",
+    "zh-Hans": "第二杯咖啡半价"
+  },
+  "2.º menú a mitad de precio": {
+    "en": "2nd set menu at half price",
+    "fr": "Le deuxième menu à moitié prix",
+    "pt-BR": "Segundo prato feito pela metade do preço",
+    "de": "Zweites Tagesmenü zum halben Preis",
+    "zh-Hans": "第二份套餐半价"
+  },
+  "20 % dscto. en copas heladas": {
+    "en": "20% off sundaes",
+    "fr": "20 % de réduction sur les coupes glacées",
+    "pt-BR": "20% de desconto nas taças de sorvete",
+    "de": "20 % Rabatt auf Eisbecher",
+    "zh-Hans": "冰淇淋圣代享 8 折"
+  },
+  "20 % dscto. en el combo familiar": {
+    "en": "20% off the family combo",
+    "fr": "20 % de réduction sur la formule familiale",
+    "pt-BR": "20% de desconto no combo família",
+    "de": "20 % Rabatt auf das Familienmenü",
+    "zh-Hans": "家庭套餐享 8 折"
+  },
+  "2x1 en batidos de fruta": {
+    "en": "2-for-1 fruit smoothies",
+    "fr": "Deux smoothies aux fruits pour le prix d’un",
+    "pt-BR": "Dois smoothies de frutas pelo preço de um",
+    "de": "Zwei Fruchtsmoothies zum Preis von einem",
+    "zh-Hans": "水果冰沙买一送一"
+  },
+  "2x1 en conos los martes": {
+    "en": "2-for-1 cones on Tuesdays",
+    "fr": "Deux cornets pour le prix d’un le mardi",
+    "pt-BR": "Duas casquinhas pelo preço de uma às terças",
+    "de": "Dienstags zwei Eistüten zum Preis von einer",
+    "zh-Hans": "周二甜筒买一送一"
+  },
+  "2x1 en hamburguesas clásicas": {
+    "en": "2-for-1 classic burgers",
+    "fr": "Deux burgers classiques pour le prix d’un",
+    "pt-BR": "Dois hambúrgueres clássicos pelo preço de um",
+    "de": "Zwei klassische Burger zum Preis von einem",
+    "zh-Hans": "经典汉堡买一送一"
+  },
+  "3 empanadas a S/ 9": {
+    "en": "3 empanadas for S/ 9",
+    "fr": "3 empanadas à S/ 9",
+    "pt-BR": "3 empanadas por S/ 9",
+    "de": "3 Empanadas für S/ 9",
+    "zh-Hans": "3 个馅饼，S/ 9"
+  },
+  "6 panes + 1 gratis": {
+    "en": "6 rolls + 1 free",
+    "fr": "6 petits pains achetés, 1 offert",
+    "pt-BR": "Compre 6 pães e ganhe 1",
+    "de": "6 Brötchen kaufen, 1 gratis dazu",
+    "zh-Hans": "面包买六送一"
+  },
+  "Aeropuerto para 2 a S/ 25": {
+    "en": "Aeropuerto for 2 at S/ 25",
+    "fr": "Aeropuerto pour deux à S/ 25",
+    "pt-BR": "Aeropuerto para duas pessoas por S/ 25",
+    "de": "Aeropuerto für zwei Personen für S/ 25",
+    "zh-Hans": "双人份 Aeropuerto 炒饭面，S/ 25"
+  },
+  "Café + postre a S/ 10": {
+    "en": "Coffee + dessert for S/ 10",
+    "fr": "Café et dessert à S/ 10",
+    "pt-BR": "Café com sobremesa por S/ 10",
+    "de": "Kaffee und Dessert für S/ 10",
+    "zh-Hans": "咖啡配甜点，S/ 10"
+  },
+  "Café gratis con tu desayuno": {
+    "en": "Free coffee with your breakfast",
+    "fr": "Café offert avec le petit-déjeuner",
+    "pt-BR": "Café grátis com seu café da manhã",
+    "de": "Gratis Kaffee zum Frühstück",
+    "zh-Hans": "早餐赠送咖啡"
+  },
+  "Capuchino gratis con tu sándwich": {
+    "en": "Free cappuccino with your sandwich",
+    "fr": "Cappuccino offert avec votre sandwich",
+    "pt-BR": "Cappuccino grátis com seu sanduíche",
+    "de": "Gratis Cappuccino zum Sandwich",
+    "zh-Hans": "三明治赠送卡布奇诺"
+  },
+  "Ceviche + chicha a S/ 18": {
+    "en": "Ceviche + chicha for S/ 18",
+    "fr": "Ceviche et chicha à S/ 18",
+    "pt-BR": "Ceviche com chicha por S/ 18",
+    "de": "Ceviche und Chicha für S/ 18",
+    "zh-Hans": "酸橘汁腌鱼配奇恰饮料，S/ 18"
+  },
+  "Chaufa + wantán frito a S/ 15": {
+    "en": "Fried rice + fried wonton for S/ 15",
+    "fr": "Riz chaufa et wontons frits à S/ 15",
+    "pt-BR": "Arroz chaufa com wonton frito por S/ 15",
+    "de": "Chaufa-Reis mit frittierten Wan-Tan für S/ 15",
+    "zh-Hans": "秘鲁炒饭配炸馄饨，S/ 15"
+  },
+  "Doble bola al precio de una": {
+    "en": "Double scoop for the price of one",
+    "fr": "Deux boules au prix d’une",
+    "pt-BR": "Duas bolas pelo preço de uma",
+    "de": "Zwei Kugeln Eis zum Preis von einer",
+    "zh-Hans": "双球冰淇淋享单球价"
+  },
+  "Empanada + café a S/ 6": {
+    "en": "Empanada + coffee for S/ 6",
+    "fr": "Empanada et café à S/ 6",
+    "pt-BR": "Empanada com café por S/ 6",
+    "de": "Empanada und Kaffee für S/ 6",
+    "zh-Hans": "馅饼配咖啡，S/ 6"
+  },
+  "Hamburguesa + papas a S/ 12": {
+    "en": "Burger + fries for S/ 12",
+    "fr": "Burger et frites à S/ 12",
+    "pt-BR": "Hambúrguer com fritas por S/ 12",
+    "de": "Burger mit Pommes für S/ 12",
+    "zh-Hans": "汉堡配薯条，S/ 12"
+  },
+  "Jugo surtido a S/ 6": {
+    "en": "Mixed juice for S/ 6",
+    "fr": "Jus multifruits à S/ 6",
+    "pt-BR": "Suco de frutas mistas por S/ 6",
+    "de": "Mehrfruchtsaft für S/ 6",
+    "zh-Hans": "混合果汁，S/ 6"
+  },
+  "Leche de tigre gratis con tu ceviche": {
+    "en": "Free leche de tigre with your ceviche",
+    "fr": "Leche de tigre offerte avec votre ceviche",
+    "pt-BR": "Leche de tigre grátis com seu ceviche",
+    "de": "Gratis Leche de Tigre zum Ceviche",
+    "zh-Hans": "点酸橘汁腌鱼赠送一杯虎奶汁"
+  },
+  "Papas y ensalada gratis con tu 1/2 pollo": {
+    "en": "Free fries and salad with your 1/2 chicken",
+    "fr": "Frites et salade offertes avec votre demi-poulet",
+    "pt-BR": "Fritas e salada grátis com seu meio frango",
+    "de": "Pommes und Salat gratis zum halben Hähnchen",
+    "zh-Hans": "半只鸡赠送薯条和沙拉"
+  },
+  "Pizza personal + gaseosa a S/ 15": {
+    "en": "Personal pizza + soda for S/ 15",
+    "fr": "Pizza individuelle et soda à S/ 15",
+    "pt-BR": "Pizza individual com refrigerante por S/ 15",
+    "de": "Einzelpizza und Limonade für S/ 15",
+    "zh-Hans": "单人披萨配汽水，S/ 15"
+  },
+  "Refresco gratis con tu menú": {
+    "en": "Free drink with your set menu",
+    "fr": "Boisson offerte avec votre menu",
+    "pt-BR": "Bebida grátis com seu prato feito",
+    "de": "Gratis Getränk zum Tagesmenü",
+    "zh-Hans": "套餐赠送饮料"
+  },
+  "Salchipapa XL + gaseosa a S/ 12": {
+    "en": "XL salchipapa + soda for S/ 12",
+    "fr": "Salchipapa XL et soda à S/ 12",
+    "pt-BR": "Salchipapa XL com refrigerante por S/ 12",
+    "de": "XL-Salchipapa und Limonade für S/ 12",
+    "zh-Hans": "超大份香肠薯条配汽水，S/ 12"
+  },
+  "Salchipapa clásica a S/ 7": {
+    "en": "Classic salchipapa for S/ 7",
+    "fr": "Salchipapa classique à S/ 7",
+    "pt-BR": "Salchipapa clássica por S/ 7",
+    "de": "Klassische Salchipapa für S/ 7",
+    "zh-Hans": "经典香肠薯条，S/ 7"
+  },
+  "Sopa wantán gratis con tu combinado": {
+    "en": "Free wonton soup with your combo",
+    "fr": "Soupe de wontons offerte avec votre formule",
+    "pt-BR": "Sopa de wonton grátis com seu combinado",
+    "de": "Gratis Wan-Tan-Suppe zum Kombigericht",
+    "zh-Hans": "组合餐赠送馄饨汤"
+  },
+  "Sándwich + jugo a S/ 10": {
+    "en": "Sandwich + juice for S/ 10",
+    "fr": "Sandwich et jus à S/ 10",
+    "pt-BR": "Sanduíche com suco por S/ 10",
+    "de": "Sandwich und Saft für S/ 10",
+    "zh-Hans": "三明治配果汁，S/ 10"
+  },
+  "Torta en tajada a S/ 4": {
+    "en": "Cake slice for S/ 4",
+    "fr": "Part de gâteau à S/ 4",
+    "pt-BR": "Fatia de bolo por S/ 4",
+    "de": "Stück Kuchen für S/ 4",
+    "zh-Hans": "切片蛋糕，S/ 4"
+  },
+  "De lunes a sábado.": {
+    "en": "Monday to Saturday.",
+    "fr": "Du lundi au samedi.",
+    "pt-BR": "De segunda a sábado.",
+    "de": "Montag bis Samstag.",
+    "zh-Hans": "周一至周六。"
+  },
+  "De lunes a viernes.": {
+    "en": "Monday to Friday.",
+    "fr": "Du lundi au vendredi.",
+    "pt-BR": "De segunda a sexta.",
+    "de": "Montag bis Freitag.",
+    "zh-Hans": "周一至周五。"
+  },
+  "Fines de semana.": {
+    "en": "Weekends.",
+    "fr": "Le week-end.",
+    "pt-BR": "Nos fins de semana.",
+    "de": "Am Wochenende.",
+    "zh-Hans": "仅限周末。"
+  },
+  "Lun a jue desde las 3 p. m.": {
+    "en": "Mon–Thu from 3 pm.",
+    "fr": "Du lundi au jeudi à partir de 15 h.",
+    "pt-BR": "De segunda a quinta a partir das 15h.",
+    "de": "Montag bis Donnerstag ab 15 Uhr.",
+    "zh-Hans": "周一至周四 15:00 起。"
+  },
+  "Lun a jue desde las 3 p. m. Solo en salón.": {
+    "en": "Mon–Thu from 3 pm. Dine-in only.",
+    "fr": "Du lundi au jeudi à partir de 15 h. Sur place uniquement.",
+    "pt-BR": "De segunda a quinta a partir das 15h. Somente para consumo no local.",
+    "de": "Montag bis Donnerstag ab 15 Uhr. Nur vor Ort.",
+    "zh-Hans": "周一至周四 15:00 起。仅限堂食。"
+  },
+  "Lun a jue.": {
+    "en": "Mon–Thu.",
+    "fr": "Du lundi au jeudi.",
+    "pt-BR": "De segunda a quinta.",
+    "de": "Montag bis Donnerstag.",
+    "zh-Hans": "周一至周四。"
+  },
+  "Lun a jue. Solo en salón.": {
+    "en": "Mon–Thu. Dine-in only.",
+    "fr": "Du lundi au jeudi. Sur place uniquement.",
+    "pt-BR": "De segunda a quinta. Somente para consumo no local.",
+    "de": "Montag bis Donnerstag. Nur vor Ort.",
+    "zh-Hans": "周一至周四。仅限堂食。"
+  },
+  "Lun a jue. Solo para recoger.": {
+    "en": "Mon–Thu. Pick-up only.",
+    "fr": "Du lundi au jeudi. À emporter uniquement.",
+    "pt-BR": "De segunda a quinta. Somente para retirada.",
+    "de": "Montag bis Donnerstag. Nur zur Abholung.",
+    "zh-Hans": "周一至周四。仅限自取。"
+  },
+  "Lun a mié.": {
+    "en": "Mon–Wed.",
+    "fr": "Du lundi au mercredi.",
+    "pt-BR": "De segunda a quarta.",
+    "de": "Montag bis Mittwoch.",
+    "zh-Hans": "周一至周三。"
+  },
+  "Lun a sáb de 12 m. a 3 p. m.": {
+    "en": "Mon–Sat, noon to 3 pm.",
+    "fr": "Du lundi au samedi de midi à 15 h.",
+    "pt-BR": "De segunda a sábado, do meio-dia às 15h.",
+    "de": "Montag bis Samstag von 12 bis 15 Uhr.",
+    "zh-Hans": "周一至周六 12:00 至 15:00。"
+  },
+  "Lun a sáb de 7 a. m. a 10 a. m.": {
+    "en": "Mon–Sat, 7 to 10 am.",
+    "fr": "Du lundi au samedi de 7 h à 10 h.",
+    "pt-BR": "De segunda a sábado, das 7h às 10h.",
+    "de": "Montag bis Samstag von 7 bis 10 Uhr.",
+    "zh-Hans": "周一至周六 7:00 至 10:00。"
+  },
+  "Lun a sáb hasta las 11 a. m.": {
+    "en": "Mon–Sat until 11 am.",
+    "fr": "Du lundi au samedi jusqu’à 11 h.",
+    "pt-BR": "De segunda a sábado até as 11h.",
+    "de": "Montag bis Samstag bis 11 Uhr.",
+    "zh-Hans": "周一至周六 11:00 前。"
+  },
+  "Lun a sáb hasta las 12 m.": {
+    "en": "Mon–Sat until noon.",
+    "fr": "Du lundi au samedi jusqu’à midi.",
+    "pt-BR": "De segunda a sábado até o meio-dia.",
+    "de": "Montag bis Samstag bis 12 Uhr.",
+    "zh-Hans": "周一至周六 12:00 前。"
+  },
+  "Lun a vie de 8 a. m. a 11 a. m.": {
+    "en": "Mon–Fri, 8 to 11 am.",
+    "fr": "Du lundi au vendredi de 8 h à 11 h.",
+    "pt-BR": "De segunda a sexta, das 8h às 11h.",
+    "de": "Montag bis Freitag von 8 bis 11 Uhr.",
+    "zh-Hans": "周一至周五 8:00 至 11:00。"
+  },
+  "Lun a vie, en salón.": {
+    "en": "Mon–Fri, dine-in.",
+    "fr": "Du lundi au vendredi, sur place.",
+    "pt-BR": "De segunda a sexta, para consumo no local.",
+    "de": "Montag bis Freitag, vor Ort.",
+    "zh-Hans": "周一至周五，限堂食。"
+  },
+  "Lun a vie, pidiendo dos menús juntos.": {
+    "en": "Mon–Fri, ordering two menus together.",
+    "fr": "Du lundi au vendredi, pour deux menus commandés ensemble.",
+    "pt-BR": "De segunda a sexta, ao pedir dois pratos feitos juntos.",
+    "de": "Montag bis Freitag bei gemeinsamer Bestellung von zwei Tagesmenüs.",
+    "zh-Hans": "周一至周五，须同时点两份套餐。"
+  },
+  "Para 4 personas. Sábados y domingos.": {
+    "en": "For 4 people. Saturdays and Sundays.",
+    "fr": "Pour 4 personnes. Le samedi et le dimanche.",
+    "pt-BR": "Para 4 pessoas. Aos sábados e domingos.",
+    "de": "Für 4 Personen. Samstags und sonntags.",
+    "zh-Hans": "供 4 人享用。限周六和周日。"
+  },
+  "Solo los martes.": {
+    "en": "Tuesdays only.",
+    "fr": "Le mardi uniquement.",
+    "pt-BR": "Somente às terças.",
+    "de": "Nur dienstags.",
+    "zh-Hans": "仅限周二。"
+  },
+  "Sábados y domingos.": {
+    "en": "Saturdays and Sundays.",
+    "fr": "Le samedi et le dimanche.",
+    "pt-BR": "Aos sábados e domingos.",
+    "de": "Samstags und sonntags.",
+    "zh-Hans": "周六和周日。"
+  },
+  "Todos los días de 12 m. a 5 p. m.": {
+    "en": "Every day, noon to 5 pm.",
+    "fr": "Tous les jours de midi à 17 h.",
+    "pt-BR": "Todos os dias, do meio-dia às 17h.",
+    "de": "Täglich von 12 bis 17 Uhr.",
+    "zh-Hans": "每天 12:00 至 17:00。"
+  },
+  "Todos los días desde las 4 p. m.": {
+    "en": "Every day from 4 pm.",
+    "fr": "Tous les jours à partir de 16 h.",
+    "pt-BR": "Todos os dias a partir das 16h.",
+    "de": "Täglich ab 16 Uhr.",
+    "zh-Hans": "每天 16:00 起。"
+  },
+  "Todos los días hasta agotar stock.": {
+    "en": "Every day while stock lasts.",
+    "fr": "Tous les jours, dans la limite des stocks disponibles.",
+    "pt-BR": "Todos os dias, enquanto durarem os estoques.",
+    "de": "Täglich, solange der Vorrat reicht.",
+    "zh-Hans": "每天供应，售完即止。"
+  },
+  "Todos los días hasta las 4 p. m.": {
+    "en": "Every day until 4 pm.",
+    "fr": "Tous les jours jusqu’à 16 h.",
+    "pt-BR": "Todos os dias até as 16h.",
+    "de": "Täglich bis 16 Uhr.",
+    "zh-Hans": "每天 16:00 前。"
+  },
+  "Todos los días hasta las 6 p. m.": {
+    "en": "Every day until 6 pm.",
+    "fr": "Tous les jours jusqu’à 18 h.",
+    "pt-BR": "Todos os dias até as 18h.",
+    "de": "Täglich bis 18 Uhr.",
+    "zh-Hans": "每天 18:00 前。"
+  },
+  "Todos los días hasta las 7 p. m.": {
+    "en": "Every day until 7 pm.",
+    "fr": "Tous les jours jusqu’à 19 h.",
+    "pt-BR": "Todos os dias até as 19h.",
+    "de": "Täglich bis 19 Uhr.",
+    "zh-Hans": "每天 19:00 前。"
+  },
+  "Todos los días, mientras dure la jarra.": {
+    "en": "Every day, while the jug lasts.",
+    "fr": "Tous les jours, tant qu’il reste de la boisson dans le pichet.",
+    "pt-BR": "Todos os dias, enquanto houver bebida na jarra.",
+    "de": "Täglich, solange der Krug reicht.",
+    "zh-Hans": "每天供应，壶中饮料送完即止。"
+  },
+  "Todos los días.": {
+    "en": "Every day.",
+    "fr": "Tous les jours.",
+    "pt-BR": "Todos os dias.",
+    "de": "Täglich.",
+    "zh-Hans": "每天。"
+  },
+  "Acompaña tu menú con una jarrita de chicha o maracuyá sin costo.": {
+    "en": "Get a small jug of chicha or passion fruit juice with your menu, free.",
+    "fr": "Un petit pichet de chicha ou de jus de fruit de la passion est offert avec votre menu.",
+    "pt-BR": "Ganhe uma jarrinha de chicha ou de suco de maracujá com seu prato feito.",
+    "de": "Zum Tagesmenü gibt es ein kleines Kännchen Chicha oder Maracujasaft gratis.",
+    "zh-Hans": "套餐赠送一小壶奇恰饮料或百香果汁。"
+  },
+  "Americano o capuchino con una porción de torta del día.": {
+    "en": "Americano or cappuccino with a slice of the day's cake.",
+    "fr": "Americano ou cappuccino avec une part du gâteau du jour.",
+    "pt-BR": "Americano ou cappuccino com uma fatia do bolo do dia.",
+    "de": "Americano oder Cappuccino mit einem Stück Kuchen des Tages.",
+    "zh-Hans": "美式咖啡或卡布奇诺，配一块当日蛋糕。"
+  },
+  "Arroz chaufa especial con una porción de wantán frito crocante.": {
+    "en": "Special fried rice with a portion of crispy fried wonton.",
+    "fr": "Riz chaufa spécial et portion de wontons frits croustillants.",
+    "pt-BR": "Arroz chaufa especial com uma porção de wontons fritos crocantes.",
+    "de": "Chaufa-Spezialreis mit einer Portion knusprig frittierter Wan-Tan.",
+    "zh-Hans": "特色秘鲁炒饭配一份酥炸馄饨。"
+  },
+  "Batidos de fresa, mango o maracuyá: el segundo va por la casa.": {
+    "en": "Strawberry, mango or passion fruit smoothies: the second is on the house.",
+    "fr": "Pour deux smoothies à la fraise, à la mangue ou au fruit de la passion, le deuxième est offert.",
+    "pt-BR": "Peça dois smoothies de morango, manga ou maracujá e ganhe o segundo.",
+    "de": "Bei Smoothies mit Erdbeere, Mango oder Maracuja geht der zweite aufs Haus.",
+    "zh-Hans": "草莓、芒果或百香果冰沙，第二杯免费。"
+  },
+  "Ceviche de pescado del día con camote, choclo y un vaso de chicha.": {
+    "en": "Catch-of-the-day ceviche with sweet potato, corn and a glass of chicha.",
+    "fr": "Ceviche de poisson du jour, patate douce, maïs et verre de chicha.",
+    "pt-BR": "Ceviche de peixe do dia com batata-doce, milho e um copo de chicha.",
+    "de": "Ceviche vom Tagesfisch mit Süßkartoffel, Mais und einem Glas Chicha.",
+    "zh-Hans": "当日鲜鱼制成的酸橘汁腌鱼，配红薯、玉米和一杯奇恰饮料。"
+  },
+  "Ceviche, chicharrón de pescado y arroz con mariscos para compartir.": {
+    "en": "Ceviche, fried fish and seafood rice to share.",
+    "fr": "Ceviche, poisson frit et riz aux fruits de mer à partager.",
+    "pt-BR": "Ceviche, peixe frito e arroz com frutos do mar para compartilhar.",
+    "de": "Ceviche, knusprig frittierter Fisch und Reis mit Meeresfrüchten zum Teilen.",
+    "zh-Hans": "可分享的酸橘汁腌鱼、酥炸鱼块和海鲜饭。"
+  },
+  "Con cada ceviche, un vasito de leche de tigre bien fría.": {
+    "en": "With every ceviche, a small glass of chilled leche de tigre.",
+    "fr": "Un petit verre de leche de tigre bien fraîche avec chaque ceviche.",
+    "pt-BR": "Um copinho de leche de tigre bem gelada com cada ceviche.",
+    "de": "Zu jedem Ceviche gibt es ein kleines Glas gut gekühlte Leche de Tigre.",
+    "zh-Hans": "每份酸橘汁腌鱼配一小杯冰镇虎奶汁。"
+  },
+  "Copas con tres sabores, fruta y salsa casera con 20 % de descuento.": {
+    "en": "Sundaes with three flavors, fruit and homemade sauce, 20% off.",
+    "fr": "20 % de réduction sur les coupes glacées à trois parfums, avec fruits et coulis maison.",
+    "pt-BR": "Taças com três sabores de sorvete, frutas e calda da casa com 20% de desconto.",
+    "de": "20 % Rabatt auf Eisbecher mit drei Sorten, Obst und hausgemachter Soße.",
+    "zh-Hans": "三种口味的冰淇淋圣代配水果和自制酱汁，享 8 折。"
+  },
+  "Cuarto de pollo a la leña con papas, ensalada y un vaso de chicha morada.": {
+    "en": "Wood-fired quarter chicken with fries, salad and a glass of chicha morada.",
+    "fr": "Quart de poulet au feu de bois avec pommes de terre, salade et verre de chicha morada.",
+    "pt-BR": "Um quarto de frango assado à lenha com batatas, salada e um copo de chicha morada.",
+    "de": "Ein Viertel Hähnchen vom Holzfeuer mit Kartoffeln, Salat und einem Glas Chicha Morada.",
+    "zh-Hans": "四分之一只柴火烤鸡，配土豆、沙拉和一杯紫玉米饮料。"
+  },
+  "Desayuno con pan, mantequilla y mermelada, y el café de pasada va por la casa.": {
+    "en": "Breakfast with bread, butter and jam, with brewed coffee on the house.",
+    "fr": "Petit-déjeuner avec pain, beurre et confiture. Le café filtre est offert.",
+    "pt-BR": "Café da manhã com pão, manteiga e geleia. O café coado é por conta da casa.",
+    "de": "Frühstück mit Brot, Butter und Marmelade. Der Filterkaffee geht aufs Haus.",
+    "zh-Hans": "早餐含面包、黄油和果酱，赠送滤泡咖啡。"
+  },
+  "Elige dos sabores artesanales y paga solo uno.": {
+    "en": "Choose two artisan flavors and pay for one.",
+    "fr": "Choisissez deux parfums de glace artisanale et n’en payez qu’un.",
+    "pt-BR": "Escolha dois sabores artesanais e pague apenas um.",
+    "de": "Zwei Sorten handgemachtes Eis wählen und nur eine bezahlen.",
+    "zh-Hans": "任选两种手工冰淇淋口味，只付一份的价格。"
+  },
+  "Empanada de tu elección con un café de pasada.": {
+    "en": "An empanada of your choice with brewed coffee.",
+    "fr": "Empanada au choix avec un café filtre.",
+    "pt-BR": "Empanada à sua escolha com café coado.",
+    "de": "Empanada nach Wahl mit Filterkaffee.",
+    "zh-Hans": "任选一款馅饼，配一杯滤泡咖啡。"
+  },
+  "Empanadas de carne, pollo o queso recién horneadas.": {
+    "en": "Freshly baked beef, chicken or cheese empanadas.",
+    "fr": "Empanadas tout juste sorties du four, au bœuf, au poulet ou au fromage.",
+    "pt-BR": "Empanadas recém-assadas de carne, frango ou queijo.",
+    "de": "Ofenfrische Empanadas mit Rindfleisch, Hähnchen oder Käse.",
+    "zh-Hans": "新鲜出炉的牛肉、鸡肉或奶酪馅饼。"
+  },
+  "Entrada, segundo criollo del día y refresco de la casa.": {
+    "en": "Starter, the day's criollo main and a house drink.",
+    "fr": "Entrée, plat créole du jour et boisson maison.",
+    "pt-BR": "Entrada, prato principal crioulo do dia e refresco da casa.",
+    "de": "Vorspeise, kreolisches Tagesgericht und ein Hausgetränk.",
+    "zh-Hans": "含前菜、当日秘鲁克里奥尔风味主菜和特调饮料。"
+  },
+  "Fuente de aeropuerto para compartir con dos gaseosas personales.": {
+    "en": "A sharing plate of aeropuerto with two personal sodas.",
+    "fr": "Plat d’aeropuerto à partager avec deux sodas individuels.",
+    "pt-BR": "Travessa de aeropuerto para compartilhar com dois refrigerantes individuais.",
+    "de": "Eine Platte Aeropuerto zum Teilen mit zwei kleinen Limonaden.",
+    "zh-Hans": "一盘可分享的 Aeropuerto 炒饭面，配两份单人汽水。"
+  },
+  "Hamburguesa clásica a la parrilla con papas nativas.": {
+    "en": "Classic grilled burger with native potato fries.",
+    "fr": "Burger classique grillé avec des pommes de terre de variétés locales.",
+    "pt-BR": "Hambúrguer clássico grelhado com batatas de variedades nativas.",
+    "de": "Klassischer Burger vom Grill mit einheimischen Kartoffelsorten.",
+    "zh-Hans": "经典烤汉堡，配当地品种的土豆。"
+  },
+  "Jugo surtido grande de papaya, plátano y naranja.": {
+    "en": "A large mixed juice of papaya, banana and orange.",
+    "fr": "Grand jus de papaye, banane et orange.",
+    "pt-BR": "Suco grande de mamão, banana e laranja.",
+    "de": "Großer Saft aus Papaya, Banane und Orange.",
+    "zh-Hans": "大杯木瓜、香蕉和橙子混合果汁。"
+  },
+  "La segunda hamburguesa clásica va por la casa.": {
+    "en": "The second classic burger is on the house.",
+    "fr": "Le deuxième burger classique est offert.",
+    "pt-BR": "O segundo hambúrguer clássico é por conta da casa.",
+    "de": "Der zweite klassische Burger geht aufs Haus.",
+    "zh-Hans": "第二个经典汉堡免费。"
+  },
+  "Los martes, cada cono simple viene con otro de regalo.": {
+    "en": "On Tuesdays, every single cone comes with a free one.",
+    "fr": "Le mardi, un deuxième cornet simple est offert pour chaque cornet simple acheté.",
+    "pt-BR": "Às terças, compre uma casquinha simples e ganhe outra.",
+    "de": "Dienstags gibt es zu jeder einfachen Eistüte eine zweite gratis.",
+    "zh-Hans": "每周二，单球甜筒买一送一。"
+  },
+  "Pan francés o de yema recién horneado: por cada seis, uno más de regalo.": {
+    "en": "Freshly baked French or egg rolls: one free for every six.",
+    "fr": "Petits pains français ou au jaune d’œuf tout juste sortis du four. Pour six achetés, un offert.",
+    "pt-BR": "Pães franceses ou de gema recém-assados. A cada seis, ganhe mais um.",
+    "de": "Ofenfrische französische Brötchen oder Eigelbbrötchen. Zu je sechs gibt es eines gratis.",
+    "zh-Hans": "新鲜出炉的法式小面包或蛋黄面包，每买六个再送一个。"
+  },
+  "Papas fritas con hot dog y tus cremas favoritas.": {
+    "en": "Fries with hot dog and your favorite sauces.",
+    "fr": "Frites et saucisse de hot-dog avec vos sauces préférées.",
+    "pt-BR": "Batata frita com salsicha e seus molhos favoritos.",
+    "de": "Pommes mit Hotdog-Würstchen und Soßen nach Wahl.",
+    "zh-Hans": "薯条配热狗肠和自选酱料。"
+  },
+  "Pide cualquier combinado y la sopa wantán va por la casa.": {
+    "en": "Order any combo and the wonton soup is on the house.",
+    "fr": "Commandez la formule de votre choix et la soupe de wontons est offerte.",
+    "pt-BR": "Peça qualquer combinado e ganhe a sopa de wonton.",
+    "de": "Zu jedem Kombigericht gibt es eine Wan-Tan-Suppe gratis.",
+    "zh-Hans": "点任意组合餐，赠送馄饨汤。"
+  },
+  "Pide un 1/4 de pollo a la brasa con papas doradas y el segundo va por la casa.": {
+    "en": "Order a 1/4 rotisserie chicken with golden fries and the second one is on the house.",
+    "fr": "Commandez un quart de poulet à la braise avec des pommes de terre dorées et le deuxième est offert.",
+    "pt-BR": "Peça um quarto de frango na brasa com batatas douradas e ganhe o segundo.",
+    "de": "Ein Viertel Grillhähnchen mit goldbraunen Kartoffeln bestellen und das zweite gratis bekommen.",
+    "zh-Hans": "点四分之一只炭烤鸡配金黄土豆，第二份免费。"
+  },
+  "Pide un sándwich de la carta y el capuchino va por la casa.": {
+    "en": "Order any sandwich and the cappuccino is on the house.",
+    "fr": "Commandez un sandwich à la carte et le cappuccino est offert.",
+    "pt-BR": "Peça um sanduíche do cardápio e ganhe o cappuccino.",
+    "de": "Zu einem Sandwich von der Karte gibt es den Cappuccino gratis.",
+    "zh-Hans": "点菜单上的任意三明治，赠送卡布奇诺。"
+  },
+  "Pide una pizza mediana de la carta y llévate otra igual.": {
+    "en": "Order any medium pizza and take another one free.",
+    "fr": "Commandez une pizza moyenne à la carte et recevez une deuxième pizza identique.",
+    "pt-BR": "Peça uma pizza média do cardápio e ganhe outra igual.",
+    "de": "Eine mittlere Pizza von der Karte bestellen und eine zweite gleiche dazu bekommen.",
+    "zh-Hans": "点菜单上的一份中号披萨，再得一份同款。"
+  },
+  "Pizza personal americana o hawaiana con gaseosa personal.": {
+    "en": "American or Hawaiian personal pizza with a soda.",
+    "fr": "Pizza individuelle américaine ou hawaïenne avec un soda individuel.",
+    "pt-BR": "Pizza individual americana ou havaiana com refrigerante individual.",
+    "de": "Eine amerikanische oder hawaiianische Einzelpizza mit einer kleinen Limonade.",
+    "zh-Hans": "单人份美式或夏威夷披萨，配一份单人汽水。"
+  },
+  "Pollo entero, papas familiares, ensalada y gaseosa de 1,5 L con 20 % de descuento.": {
+    "en": "Whole chicken, family fries, salad and a 1.5 L soda, 20% off.",
+    "fr": "Poulet entier, portion familiale de frites, salade et soda de 1,5 L avec 20 % de réduction.",
+    "pt-BR": "Frango inteiro, fritas em porção família, salada e refrigerante de 1,5 L com 20% de desconto.",
+    "de": "20 % Rabatt auf ein ganzes Hähnchen mit Familienportion Pommes, Salat und 1,5 l Limonade.",
+    "zh-Hans": "整只鸡、家庭份薯条、沙拉和 1.5 升汽水，享 8 折。"
+  },
+  "Por cada medio pollo, las papas y la ensalada van por la casa.": {
+    "en": "With every half chicken, fries and salad are on the house.",
+    "fr": "Les frites et la salade sont offertes avec chaque demi-poulet.",
+    "pt-BR": "Na compra de cada meio frango, as fritas e a salada são por conta da casa.",
+    "de": "Zu jedem halben Hähnchen gibt es Pommes und Salat gratis.",
+    "zh-Hans": "每份半只鸡均赠送薯条和沙拉。"
+  },
+  "Porción grande para compartir con una gaseosa personal.": {
+    "en": "A large sharing portion with a personal soda.",
+    "fr": "Grande portion à partager avec un soda individuel.",
+    "pt-BR": "Porção grande para compartilhar com um refrigerante individual.",
+    "de": "Große Portion zum Teilen mit einer kleinen Limonade.",
+    "zh-Hans": "可分享的大份餐点，配一份单人汽水。"
+  },
+  "Sándwich de pollo o de queso con un jugo de la casa.": {
+    "en": "Chicken or cheese sandwich with a house juice.",
+    "fr": "Sandwich au poulet ou au fromage avec un jus maison.",
+    "pt-BR": "Sanduíche de frango ou de queijo com um suco da casa.",
+    "de": "Sandwich mit Hähnchen oder Käse und ein Saft des Hauses.",
+    "zh-Hans": "鸡肉或奶酪三明治，配一杯特调果汁。"
+  },
+  "Tajada de torta de chocolate, tres leches o selva negra.": {
+    "en": "A slice of chocolate, tres leches or black forest cake.",
+    "fr": "Une part de gâteau au chocolat, de gâteau tres leches ou de forêt-noire.",
+    "pt-BR": "Uma fatia de bolo de chocolate, três leites ou floresta negra.",
+    "de": "Ein Stück Schokoladenkuchen, Tres-Leches-Kuchen oder Schwarzwälder Kirschtorte.",
+    "zh-Hans": "一块巧克力、三奶或黑森林蛋糕。"
+  },
+  "Tu segundo café de especialidad cuesta la mitad en las mañanas.": {
+    "en": "Your second specialty coffee is half price in the mornings.",
+    "fr": "Le matin, votre deuxième café de spécialité est à moitié prix.",
+    "pt-BR": "De manhã, o segundo café especial sai pela metade do preço.",
+    "de": "Vormittags kostet der zweite Spezialitätenkaffee die Hälfte.",
+    "zh-Hans": "上午第二杯精品咖啡半价。"
+  },
+  "Ven con un amigo: el segundo menú del día cuesta la mitad.": {
+    "en": "Bring a friend: the second set menu costs half.",
+    "fr": "Venez à deux et le deuxième menu du jour est à moitié prix.",
+    "pt-BR": "Venha com um amigo e pague metade do preço no segundo prato do dia.",
+    "de": "Zu zweit kommen und für das zweite Tagesmenü nur die Hälfte zahlen.",
+    "zh-Hans": "与朋友一同到店，第二份当日套餐半价。"
+  },
+  "Más": {
+    "en": "More",
+    "fr": "Plus",
+    "pt-BR": "Mais",
+    "de": "Mehr",
+    "zh-Hans": "更多"
+  },
+  "Compartir lugar": {
+    "en": "Share place",
+    "fr": "Partager ce lieu",
+    "pt-BR": "Compartilhar local",
+    "de": "Ort teilen",
+    "zh-Hans": "分享地点"
+  },
+  "Copiar dirección": {
+    "en": "Copy address",
+    "fr": "Copier l’adresse",
+    "pt-BR": "Copiar endereço",
+    "de": "Adresse kopieren",
+    "zh-Hans": "复制地址"
+  },
+  "Desde {0}": {
+    "en": "From {0}",
+    "fr": "Depuis {0}",
+    "pt-BR": "A partir de {0}",
+    "de": "Ab {0}",
+    "zh-Hans": "从{0}出发"
+  },
+  "Condiciones": {
+    "en": "Terms",
+    "fr": "Conditions",
+    "pt-BR": "Condições",
+    "de": "Bedingungen",
+    "zh-Hans": "使用条件"
+  },
+  "Horario": {
+    "en": "Hours",
+    "fr": "Horaires",
+    "pt-BR": "Horário",
+    "de": "Öffnungszeiten",
+    "zh-Hans": "营业时间"
+  },
+  "Consultar en Mapas": {
+    "en": "Check in Maps",
+    "fr": "Consulter dans Plans",
+    "pt-BR": "Consultar no Mapas",
+    "de": "In Karten nachsehen",
+    "zh-Hans": "在地图中查看"
+  },
+  "Raspa para descubrir tu cupón": {
+    "en": "Scratch to reveal your coupon",
+    "fr": "Grattez pour découvrir votre coupon",
+    "pt-BR": "Raspe para revelar seu cupom",
+    "de": "Rubbeln und Gutschein aufdecken",
+    "zh-Hans": "刮开查看你的优惠券"
+  },
+  "Revelar sin raspar": {
+    "en": "Reveal without scratching",
+    "fr": "Révéler sans gratter",
+    "pt-BR": "Revelar sem raspar",
+    "de": "Ohne Rubbeln aufdecken",
+    "zh-Hans": "直接揭晓"
+  },
+  "¡Felicidades!": {
+    "en": "Congratulations!",
+    "fr": "Félicitations !",
+    "pt-BR": "Parabéns!",
+    "de": "Glückwunsch!",
+    "zh-Hans": "恭喜！"
+  },
+  "Ganaste un cupón demo para estudiantes de la UTP.": {
+    "en": "You won a demo coupon for UTP students.",
+    "fr": "Vous avez gagné un coupon de démonstration pour les étudiants de l’UTP.",
+    "pt-BR": "Você ganhou um cupom de demonstração para estudantes da UTP.",
+    "de": "Du hast einen Demo-Gutschein für Studierende der UTP gewonnen.",
+    "zh-Hans": "你获得了一张面向 UTP 学生的演示优惠券。"
+  },
+  "Ganaste un cupón demo para el equipo de {0}.": {
+    "en": "You won a demo coupon for the {0} team.",
+    "fr": "Vous avez gagné un coupon de démonstration pour l’équipe de {0}.",
+    "pt-BR": "Você ganhou um cupom de demonstração para a equipe de {0}.",
+    "de": "Du hast einen Demo-Gutschein für das Team von {0} gewonnen.",
+    "zh-Hans": "你获得了一张面向 {0} 团队的演示优惠券。"
   }
 }

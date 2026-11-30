@@ -6,10 +6,8 @@
 //  perforación con muescas laterales y talón con el código. Lo comparten la
 //  ficha del local (demo de seguimiento) y «Mis cupones» en Perfil.
 //
-//  Cada categoría tiene su paleta. El cuerpo del ticket va en un degradado
-//  intenso de su color con texto blanco, como un cupón impreso; el talón es
-//  neutro y lleva el código en el acento de la categoría. Todas las
-//  combinaciones de texto superan 4.5:1 en claro y en oscuro.
+//  El beneficio y la vigencia se imprimen sobre papel neutro. El talón conserva
+//  un fondo blanco para la lectura del código de barras.
 //
 
 import SwiftUI
@@ -36,24 +34,14 @@ struct PaletaCupon {
     let relleno: Color
     /// Texto sobre `relleno`.
     let sobreRelleno: Color
-    /// Degradado intenso del cuerpo del ticket y del botón Guardar. El blanco
-    /// supera 4.5:1 sobre los dos extremos, en claro y en oscuro.
-    let vivoInicio: Color
-    let vivoFin: Color
-    /// Código e iconos sobre el talón neutro.
     let acento: Color
 
-    /// Talón del ticket: neutro, para que el código destaque.
-    static let talonNeutro = Color(light: "#FFFFFF", dark: "#1C1C1E")
-
-    var degradado: LinearGradient {
-        LinearGradient(colors: [vivoInicio, vivoFin], startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
+    static let papel = Color(light: "#FCFAF5", dark: "#242421")
 
     private init(superficie: (String, String), fondo: (String, String), talon: (String, String),
                  borde: (String, String), tinta: (String, String), texto: (String, String),
                  relleno: (String, String), sobreRelleno: (String, String),
-                 vivo: (String, String), acento: (String, String)) {
+                 acento: (String, String)) {
         self.superficie = Color(light: superficie.0, dark: superficie.1)
         self.fondo = Color(light: fondo.0, dark: fondo.1)
         self.talon = Color(light: talon.0, dark: talon.1)
@@ -62,8 +50,6 @@ struct PaletaCupon {
         self.texto = Color(light: texto.0, dark: texto.1)
         self.relleno = Color(light: relleno.0, dark: relleno.1)
         self.sobreRelleno = Color(light: sobreRelleno.0, dark: sobreRelleno.1)
-        self.vivoInicio = Color(hex: vivo.0)
-        self.vivoFin = Color(hex: vivo.1)
         self.acento = Color(light: acento.0, dark: acento.1)
     }
 
@@ -71,63 +57,43 @@ struct PaletaCupon {
         superficie: ("#FDF8F4", "#1C150F"), fondo: ("#FCEEE3", "#2D1F13"), talon: ("#F8DFCC", "#3E2B1B"),
         borde: ("#D5AF90", "#71543D"), tinta: ("#84410B", "#F9BC8B"), texto: ("#533E2D", "#E2D8CF"),
         relleno: ("#9C4D0D", "#F4B27B"), sobreRelleno: ("#FFFFFF", "#2D1A0B"),
-        vivo: ("#C2410C", "#9A3412"), acento: ("#C2410C", "#FDBA74"))
+        acento: ("#C2410C", "#FDBA74"))
     static let rojo = PaletaCupon(
         superficie: ("#FDF5F5", "#1C1110"), fondo: ("#FBE7E5", "#2B1614"), talon: ("#F5D1CE", "#3D1F1D"),
         borde: ("#D19994", "#6E433F"), tinta: ("#831B11", "#F39890"), texto: ("#51312F", "#E1D2D0"),
         relleno: ("#9E2015", "#EE8A81"), sobreRelleno: ("#FFFFFF", "#2B0F0D"),
-        vivo: ("#B91C1C", "#991B1B"), acento: ("#B91C1C", "#FCA5A5"))
+        acento: ("#B91C1C", "#FCA5A5"))
     static let cafe = PaletaCupon(
         superficie: ("#FBF8F7", "#191513"), fondo: ("#F5EFEA", "#261F1A"), talon: ("#ECE0D8", "#352B25"),
         borde: ("#C2AFA3", "#62544B"), tinta: ("#66442E", "#DBBDA9"), texto: ("#483E37", "#DDD8D4"),
         relleno: ("#7B5237", "#D3B29C"), sobreRelleno: ("#FFFFFF", "#241B14"),
-        vivo: ("#92400E", "#78350F"), acento: ("#92400E", "#FCD34D"))
+        acento: ("#92400E", "#FCD34D"))
     static let ambar = PaletaCupon(
         superficie: ("#FDFBF4", "#1C180F"), fondo: ("#FCF5E3", "#2D2513"), talon: ("#F8EBCC", "#3E341B"),
         borde: ("#D5C190", "#71623D"), tinta: ("#715409", "#F9DA8B"), texto: ("#53482D", "#E2DDCF"),
         relleno: ("#84620B", "#F4D27B"), sobreRelleno: ("#FFFFFF", "#2D230B"),
-        vivo: ("#A16207", "#854D0E"), acento: ("#A16207", "#FDE047"))
+        acento: ("#A16207", "#FDE047"))
     static let indigo = PaletaCupon(
         superficie: ("#F5F6FC", "#11111B"), fondo: ("#E7E8F9", "#161829"), talon: ("#D1D3F2", "#1F213A"),
         borde: ("#999CCC", "#43466A"), tinta: ("#1B2179", "#989EEB"), texto: ("#31334E", "#D2D3E0"),
         relleno: ("#202892", "#8A90E5"), sobreRelleno: ("#FFFFFF", "#0F1129"),
-        vivo: ("#4338CA", "#3730A3"), acento: ("#4338CA", "#A5B4FC"))
+        acento: ("#4338CA", "#A5B4FC"))
     static let turquesa = PaletaCupon(
         superficie: ("#F5FCFD", "#101A1C"), fondo: ("#E5F8FB", "#14282B"), talon: ("#CEF0F5", "#1D383D"),
         borde: ("#94C9D1", "#3F686E"), tinta: ("#0F6471", "#90E6F3"), texto: ("#2F4C51", "#D0DFE1"),
         relleno: ("#106B7A", "#81E0EE"), sobreRelleno: ("#FFFFFF", "#0D272B"),
-        vivo: ("#0F766E", "#115E59"), acento: ("#0F766E", "#5EEAD4"))
+        acento: ("#0F766E", "#5EEAD4"))
     static let verde = PaletaCupon(
         superficie: ("#F7FBF6", "#131A12"), fondo: ("#EBF7E8", "#1B2818"), talon: ("#D9EFD4", "#253722"),
         borde: ("#A5C79E", "#4C6647"), tinta: ("#2C6420", "#ACE3A1"), texto: ("#384B34", "#D5DED3"),
         relleno: ("#317024", "#9FDC93"), sobreRelleno: ("#FFFFFF", "#152612"),
-        vivo: ("#15803D", "#166534"), acento: ("#15803D", "#86EFAC"))
+        acento: ("#15803D", "#86EFAC"))
     /// Cupón vencido: sin color de categoría, para no invitar a usarlo.
     static let vencido = PaletaCupon(
         superficie: ("#F8F9F9", "#151616"), fondo: ("#EFF0F1", "#1F2021"), talon: ("#E0E2E3", "#2B2D2E"),
         borde: ("#B0B2B5", "#555759"), tinta: ("#454A4F", "#BDC2C6"), texto: ("#3E4041", "#D8D9DA"),
         relleno: ("#53595F", "#B3B8BC"), sobreRelleno: ("#FFFFFF", "#1B1C1D"),
-        vivo: ("#52525B", "#3F3F46"), acento: ("#52525B", "#D4D4D8"))
-}
-
-extension CategoriaNegocio {
-    /// Comida de la categoría: el dibujo de las burbujas y de la ficha.
-    var emoji: String {
-        switch self {
-        case .polleria:    return "🍗"
-        case .menu:        return "🍲"
-        case .cafeteria:   return "☕️"
-        case .chifa:       return "🥡"
-        case .salchipapas: return "🍟"
-        case .panaderia:   return "🥐"
-        case .heladeria:   return "🍦"
-        case .jugueria:    return "🥤"
-        case .pizza:       return "🍕"
-        case .burger:      return "🍔"
-        case .cevicheria:  return "🐟"
-        case .empanadas:   return "🥟"
-        }
-    }
+        acento: ("#52525B", "#D4D4D8"))
 }
 
 extension CategoriaNegocio {
@@ -261,17 +227,27 @@ struct CuponTicket<Acciones: View>: View {
     /// Con valor, la cabecera del local abre la promoción.
     var alAbrir: (() -> Void)? = nil
     var alCopiar: (() -> Void)? = nil
+    var alCerrar: (() -> Void)? = nil
+    var animarApertura = false
     @ViewBuilder var acciones: () -> Acciones
 
     @Environment(\.colorSchemeContrast) private var contraste
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
     @State private var copiado = false
+    @State private var descubierto = false
+    @State private var avanceFiesta: CGFloat = 0
+
+    private var esRaspable: Bool { animarApertura && cupon.vigente }
+    private var accesoDirecto: Bool { reduceMotion || voiceOverOn }
+    private var cubierto: Bool { esRaspable && !descubierto && !accesoDirecto }
 
     private var paleta: PaletaCupon { negocio.paletaCupon }
     private var borde: Color { contraste == .increased ? paleta.acento : Color.outlineVariant.opacity(0.6) }
 
     var body: some View {
-        EstructuraCupon(fondoSuperior: paleta.degradado, fondoInferior: PaletaCupon.talonNeutro, borde: borde) {
+        EstructuraCupon(fondoSuperior: PaletaCupon.papel, fondoInferior: PaletaCupon.papel, borde: borde) {
             superior
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
@@ -282,7 +258,11 @@ struct CuponTicket<Acciones: View>: View {
                 .padding(.top, 14)
                 .padding(.bottom, 16)
         }
+        .modifier(ReboteDelBoleto(avance: accesoDirecto ? 0 : avanceFiesta))
         .accessibilityElement(children: .contain)
+        .onChange(of: accesoDirecto, initial: true) { _, directo in
+            if directo, esRaspable { descubierto = true }
+        }
         .task(id: copiado) {
             guard copiado else { return }
             try? await Task.sleep(for: .seconds(1.6))
@@ -293,81 +273,43 @@ struct CuponTicket<Acciones: View>: View {
     // MARK: Cuerpo
 
     private var superior: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if mostrarNegocio { cabeceraNegocio }
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .top, spacing: 8) {
-                    Label(L.t("Cupón", "Coupon"), systemImage: "ticket.fill")
-                        .font(.caption.weight(.bold))
-                        .textCase(.uppercase)
-                        .appTracking(AppTracking.wideLabel)
-                    Spacer(minLength: 4)
-                    if !cupon.vigente {
-                        Text(L.t("Vencido", "Expired"))
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Capsule().fill(.white.opacity(0.22)))
-                    } else if let fecha = fechaCorta {
-                        // Como un pase de Wallet: la vigencia, en la cabecera.
-                        VStack(alignment: .trailing, spacing: 0) {
-                            Text(L.t("Válido hasta", "Valid until"))
-                                .font(.caption2.weight(.bold))
-                                .textCase(.uppercase)
-                            Text(fecha)
-                                .font(.subheadline.weight(.bold))
+        VStack(alignment: .leading, spacing: 12) {
+            if mostrarNegocio {
+                HStack(alignment: .top, spacing: 6) {
+                    if let alAbrir {
+                        Button(action: alAbrir) { cabeceraNegocio }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(L.t("Abre la promoción", "Opens the offer"))
+                    } else { cabeceraNegocio }
+                    if let alCerrar {
+                        Button(action: alCerrar) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(.secondary)
+                                .frame(width: 44, height: 44)
                         }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(L.f("Válido hasta {0}", "Valid until {0}", [fecha]))
+                        .accessibilityLabel(L.t("Cerrar", "Close"))
                     }
                 }
-                // Lo primero es el ahorro, en grande.
-                Text(cupon.detalle.texto)
-                    .font(.system(.title2, design: .rounded).weight(.heavy))
-                    .fixedSize(horizontal: false, vertical: true)
-                // Una sola línea de condiciones: la ficha no debe leerse como un contrato.
-                Text(cupon.condiciones.texto)
-                    .font(.footnote.weight(.medium))
-                    .lineLimit(2)
             }
-            .foregroundStyle(.white)
-            .accessibilityElement(children: .combine)
+            Text(cupon.detalle.texto)
+                .font(.system(.title, design: .serif, weight: .semibold))
+                .foregroundStyle(.primary)
+                .accessibilityAddTraits(.isHeader)
+            Label(textoVigencia ?? L.t("Sin vencimiento", "No expiration date"),
+                  systemImage: cupon.vigente ? "calendar" : "calendar.badge.exclamationmark")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    @ViewBuilder
     private var cabeceraNegocio: some View {
-        if let alAbrir {
-            Button(action: alAbrir) { contenidoCabecera(conFlecha: true) }
-                .buttonStyle(.plain)
-                .accessibilityHint(L.t("Abre la promoción", "Opens the offer"))
-        } else {
-            contenidoCabecera(conFlecha: false)
+        VStack(alignment: .leading, spacing: 3) {
+            Text(negocio.nombre).font(.headline)
+            EtiquetasOferta(negocio: negocio).foregroundStyle(.secondary)
         }
-    }
-
-    private func contenidoCabecera(conFlecha: Bool) -> some View {
-        HStack(spacing: 10) {
-            Text(negocio.categoria.emoji)
-                .font(.title3)
-                .frame(width: 44, height: 44)
-                .background(.white.opacity(0.2), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(negocio.nombre)
-                    .font(.headline)
-                    .lineLimit(2)
-                Text(negocio.categoria.etiqueta)
-                    .font(.caption.weight(.medium))
-            }
-            Spacer(minLength: 0)
-            if conFlecha {
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .accessibilityHidden(true)
-            }
-        }
-        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())
     }
 
@@ -375,18 +317,84 @@ struct CuponTicket<Acciones: View>: View {
 
     private var talon: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if esRaspable { mensajeDeApertura }
             codigoDeBarras
-            HStack(spacing: 12) {
-                // Cómo se canjea, dicho en el propio cupón.
-                Text(cupon.vigente ? L.t("Muestra este código al pagar", "Show this code when you pay")
-                                   : (textoVigencia ?? L.t("Vencido", "Expired")))
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(Color.onSurfaceVariant)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if cupon.vigente { botonCopiar }
+                .accessibilityHidden(cubierto)
+                .overlay {
+                    if cubierto {
+                        LaminaRaspableCupon(alDescubrir: descubrir)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                }
+                .overlay {
+                    if esRaspable, !accesoDirecto {
+                        ConfetiCupon(avance: avanceFiesta, acento: paleta.acento)
+                            .frame(height: 190)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
+            if cubierto {
+                Button(L.t("Revelar sin raspar", "Reveal without scratching"), action: descubrir)
+                    .frame(minHeight: 44)
+            } else {
+                let instrucciones = textSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout(spacing: 12))
+                instrucciones {
+                    Text(cupon.vigente ? L.t("Muestra este código al pagar", "Show this code when you pay")
+                                       : L.t("Vencido", "Expired"))
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(Color.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if cupon.vigente { botonCopiar }
+                }
+                acciones()
             }
-            acciones()
+            if !cupon.condiciones.texto.isEmpty {
+                Divider()
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L.t("Condiciones", "Terms")).font(.subheadline.weight(.semibold))
+                    Text(cupon.condiciones.texto).font(.footnote).foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var mensajeDeApertura: some View {
+        HStack(alignment: .top, spacing: 10) {
+            NegocioIcono(categoria: negocio.categoria, size: 22)
+                .foregroundStyle(paleta.acento)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(cubierto ? L.t("Raspa para descubrir tu cupón", "Scratch to reveal your coupon")
+                              : L.t("¡Felicidades!", "Congratulations!"))
+                    .font(.headline)
+                if !cubierto {
+                    Text(felicitacion)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var felicitacion: String {
+        let empresa = TematicaEmpresaStore.shared.seleccion
+        return empresa == .utp
+            ? L.t("Ganaste un cupón demo para estudiantes de la UTP.", "You won a demo coupon for UTP students.")
+            : L.f("Ganaste un cupón demo para el equipo de {0}.", "You won a demo coupon for the {0} team.", [empresa.nombre])
+    }
+
+    private func descubrir() {
+        guard cubierto else { return }
+        descubierto = true
+        AppHaptics.success()
+        if !accesoDirecto {
+            withAnimation(.linear(duration: 0.95)) { avanceFiesta = 1 }
         }
     }
 
@@ -410,8 +418,7 @@ struct CuponTicket<Acciones: View>: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.black.opacity(0.08), lineWidth: 1))
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
         .opacity(cupon.vigente ? 1 : 0.45)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L.t("Código", "Code"))
@@ -430,7 +437,7 @@ struct CuponTicket<Acciones: View>: View {
                   systemImage: copiado ? "checkmark" : "doc.on.doc")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(paleta.acento)
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
                 .background(Capsule().fill(paleta.acento.opacity(0.12)))
@@ -440,14 +447,6 @@ struct CuponTicket<Acciones: View>: View {
         .accessibilityLabel(L.t("Copiar código del cupón", "Copy coupon code"))
         .accessibilityValue(copiado ? L.t("Copiado", "Copied") : cupon.codigo)
         .accessibilityHint(L.t("Copia el código al portapapeles", "Copies the code to the clipboard"))
-    }
-
-    /// «31 dic» este año; «31 ene 2027» si vence el próximo.
-    private var fechaCorta: String? {
-        guard let fecha = cupon.fechaVencimiento else { return nil }
-        let esteAnio = Calendar.current.isDate(fecha, equalTo: Date(), toGranularity: .year)
-        return FormatoFecha.formateador(patron: esteAnio ? "d MMM" : "d MMM yyyy", locale: FormatoFecha.localeActivo)
-            .string(from: fecha)
     }
 
     /// «Válido hasta 31 dic 2026» o «Venció el 31 dic 2026» en el idioma activo.
@@ -491,55 +490,9 @@ enum CodigoBarrasCupon {
     }
 }
 
-// MARK: - Vidrio y patrón de las portadas
-
-extension View {
-    /// Liquid Glass desde iOS 26; antes, el tinte sólido o un material.
-    /// Para chips y controles sobre las portadas de las fichas.
-    @ViewBuilder
-    func vidrio<Forma: Shape>(en forma: Forma, tinte: Color? = nil, interactivo: Bool = false) -> some View {
-        if #available(iOS 26.0, *) {
-            glassEffect(interactivo ? Glass.regular.tint(tinte).interactive() : Glass.regular.tint(tinte), in: forma)
-        } else if let tinte {
-            background(tinte, in: forma)
-        } else {
-            background(.ultraThinMaterial, in: forma)
-        }
-    }
-}
-
-/// La comida de la categoría repartida por la portada, como un papel de
-/// envolver. Decorativa: VoiceOver no la lee.
-struct PatronComida: View {
-    let emoji: String
-    private static let posiciones: [(x: CGFloat, y: CGFloat, tamano: CGFloat, giro: Double)] = [
-        (0.06, 0.22, 22, -18), (0.20, 0.74, 18, 12), (0.34, 0.30, 16, 24), (0.48, 0.86, 20, -10),
-        (0.60, 0.16, 15, 8), (0.74, 0.60, 18, -22), (0.90, 0.24, 16, 16), (0.12, 1.0, 14, 30)]
-
-    var body: some View {
-        GeometryReader { geometria in
-            ForEach(Array(Self.posiciones.enumerated()), id: \.offset) { _, punto in
-                Text(emoji)
-                    .font(.system(size: punto.tamano))
-                    .rotationEffect(.degrees(punto.giro))
-                    .position(x: geometria.size.width * punto.x, y: geometria.size.height * punto.y)
-            }
-        }
-        .opacity(0.22)
-        .accessibilityHidden(true)
-    }
-}
-
 // MARK: - Distancia a un local
 
 enum FormatoDistancia {
-    /// «6 min a pie»: la distancia en línea recta más un 25 % por las calles,
-    /// a 80 m por minuto.
-    static func aPie(_ metros: Double) -> String {
-        let minutos = max(1, Int((metros * 1.25 / 80).rounded(.up)))
-        return L.f("{0} min a pie", "{0} min walk", ["\(minutos)"])
-    }
-
     /// «a 240 m» / «a 2,3 km» en el idioma activo.
     static func cercania(_ metros: Double) -> String {
         if metros < 1000 {

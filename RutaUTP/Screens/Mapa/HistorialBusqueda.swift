@@ -111,9 +111,13 @@ extension MapaViewModel {
     /// lugares guardados no se pueden escribir.
     @discardableResult
     func guardarLugarBuscado(_ lugar: LugarBuscado) -> Bool {
-        guard lugarGuardado(titulo: lugar.titulo, coordenada: lugar.coordenada) == nil else { return true }
-        let nuevo = LugarGuardado(nombre: lugar.titulo, direccion: lugar.detalle, categoria: .otro,
-                                  lat: lugar.lat, lon: lugar.lon)
+        guardarLugar(titulo: lugar.titulo, direccion: lugar.detalle, coordenada: lugar.coordenada)
+    }
+
+    func guardarLugar(titulo: String, direccion: String, coordenada: CLLocationCoordinate2D) -> Bool {
+        guard lugarGuardado(titulo: titulo, coordenada: coordenada) == nil else { return true }
+        let nuevo = LugarGuardado(nombre: titulo, direccion: direccion, categoria: .otro,
+                                  lat: coordenada.latitude, lon: coordenada.longitude)
         guard LugaresStore.guardar(LugaresStore.cargar() + [nuevo]) else { return false }
         refrescarDestinos()
         return true

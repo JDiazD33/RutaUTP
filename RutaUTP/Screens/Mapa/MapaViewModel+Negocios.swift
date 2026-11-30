@@ -2,22 +2,29 @@
 //  MapaViewModel+Negocios.swift
 //  RutaUTP
 //
-//  Negocios a los costados del recorrido. En cuanto el Mapa muestra la ruta
-//  hacia un destino, y durante el viaje, aparecen como burbujas:
-//   - los locales con cupón del catálogo de promociones (PromocionesEnRuta),
-//     que dan un saltito para llamar la atención;
-//   - los locales reales de comida y café de Apple Maps (LugaresEnRuta), desde
-//     donde empieza la caminata hasta el paradero final, con su información.
-//  Con la simulación, el recorrido ya trae sus obras, cierres y desvíos.
+//  Ofertas vigentes y comercios de Apple Maps que acompañan al recorrido visible.
 //
 
 import Foundation
 import MapKit
 
+enum PaginaNegocios: Hashable, Identifiable {
+    case lista, ficha(String), cupon(String), lugar(String)
+
+    var id: Self { self }
+
+    var ofertaID: String? {
+        switch self {
+        case .ficha(let id), .cupon(let id): return id
+        default: return nil
+        }
+    }
+}
+
 extension MapaViewModel {
 
     /// Burbujas con cupón como máximo a la vez.
-    static let limiteNegociosEnMapa = 12
+    static let limiteNegociosEnMapa = 2
     /// Locales de Apple Maps como máximo a la vez, además de los de cupón.
     static let limiteLugaresEnMapa = 18
 
@@ -25,6 +32,7 @@ extension MapaViewModel {
     /// en viaje, el tramo del pasajero, también si cambian sus desvíos.
     /// Repetir el mismo recorrido no hace nada.
     func prepararNegociosEnRuta(rutaViaje: DetectionRouteGeometry?) {
+        rutaViajeNegocios = rutaViaje
         let avisosViaje = rutaViaje.map { ruta in
             CatalogoVigente.queCambianRecorrido(cambiosRuta).filter { $0.routeId == ruta.id }
         } ?? []
@@ -32,6 +40,8 @@ extension MapaViewModel {
             + avisosViaje.map { "\($0.id)|\($0.path ?? "")" }.sorted()
         guard clave != claveCorredorNegocios else { return }
         claveCorredorNegocios = clave
+
+        hojaNegocios = nil
 
         // Sin guía que coincida, la línea del viaje como va hoy.
         var viajeVigente: [CLLocationCoordinate2D]?
@@ -45,11 +55,10 @@ extension MapaViewModel {
         corredorNegocios = recorrido.count >= 2
             ? PromocionesEnRuta.corredor(ruta: recorrido,
                                          acumuladas: PromocionesEnRuta.acumuladas(recorrido),
-                                         negocios: NegociosService.shared.todos())
+                                         negocios: NegociosService.shared.todos()).sorted {
+                ($0.desvioM, $0.metrosEnRuta, $0.id) < ($1.desvioM, $1.metrosEnRuta, $1.id)
+            }
             : []
-        // Con otro recorrido, el local cercano se mide de nuevo sin esperar 15 m.
-        ultimaPosicionNegocios = nil
-        _ = recalcularNegocioCercano()
         buscarLugares(en: recorrido)
         refrescarNegociosEnMapa()
     }
@@ -94,7 +103,9 @@ extension MapaViewModel {
             let movido = NegociosService.distanciaMetros(actual.center, region.center) >= altoM / 6
             let zoom = abs(region.span.latitudeDelta - actual.span.latitudeDelta)
                 >= actual.span.latitudeDelta * 0.15
-            guard movido || zoom else { return }
+            let umbral = TransitMapCanvas.zoomDetalleAvisos
+            let cambiaDetalle = (actual.span.latitudeDelta < umbral) != (region.span.latitudeDelta < umbral)
+            guard movido || zoom || cambiaDetalle else { return }
         }
         areaNegocios = region
         if !corredorNegocios.isEmpty || !lugaresEnRuta.isEmpty { revisionAreaNegocios += 1 }
@@ -116,22 +127,18 @@ extension MapaViewModel {
                 && abs(coordenada.longitude - area.center.longitude) <= area.span.longitudeDelta * 0.65
         }
 
-        var nuevos: [Negocio] = []
-        if !corredorNegocios.isEmpty {
-            nuevos = PromocionesEnRuta.espaciadas(corredorNegocios, separacionM: separacion,
+        let seleccion = paginaNegocioActual?.ofertaID
+        let candidatas = corredorNegocios.filter { $0.id == seleccion || enArea($0.negocio.coordinate) }
+        let nuevos = PromocionesEnRuta.espaciadas(candidatas, separacionM: separacion,
                                                   limite: Self.limiteNegociosEnMapa,
-                                                  prioritario: negocioDestacadoID,
-                                                  incluir: enArea).map(\.negocio)
-        }
-        if let abierto = negocioSeleccionado, !nuevos.contains(where: { $0.id == abierto.id }) {
-            nuevos.append(abierto)
-        }
+                                                  prioritario: seleccion).map(\.negocio)
         if nuevos.map(\.id) != negociosEnMapa.map(\.id) { negociosEnMapa = nuevos }
 
         // Los locales de Apple Maps son más pequeños: algo más juntos.
         var lugares: [LugarEnRuta] = []
         var ocupados = nuevos.map(\.coordinate)
-        let candidatos = lugaresEnRuta.filter { enArea($0.coordinate) }
+        let mostrarDetalle = (area?.span.latitudeDelta ?? .infinity) < TransitMapCanvas.zoomDetalleAvisos
+        let candidatos = (mostrarDetalle ? lugaresEnRuta : []).filter { enArea($0.coordinate) }
             .sorted { ($0.desvioM, $0.id) < ($1.desvioM, $1.id) }
         for lugar in candidatos where lugares.count < Self.limiteLugaresEnMapa {
             guard ocupados.allSatisfy({ NegociosService.distanciaMetros($0, lugar.coordinate) >= separacion * 0.8 })
@@ -139,58 +146,48 @@ extension MapaViewModel {
             lugares.append(lugar)
             ocupados.append(lugar.coordinate)
         }
-        if let abierto = lugarSeleccionado, !lugares.contains(where: { $0.id == abierto.id }) {
+        if case .lugar(let id) = hojaNegocios, let abierto = lugaresEnRuta.first(where: { $0.id == id }),
+           !lugares.contains(where: { $0.id == id }) {
             lugares.append(abierto)
         }
         if lugares.map(\.id) != lugaresEnMapa.map(\.id) { lugaresEnMapa = lugares }
     }
 
-    /// Con cada fix GPS: destaca el local del corredor más cercano.
-    func actualizarNegocioCercano() {
-        if recalcularNegocioCercano() { refrescarNegociosEnMapa() }
-    }
-
-    /// Local con cupón a 160 m o menos de la posición, mientras hay ruta o
-    /// viaje. Solo vuelve a medir tras moverse 15 m. Devuelve si cambió.
-    private func recalcularNegocioCercano() -> Bool {
-        var cercano: String?
-        if !corredorNegocios.isEmpty, let posicion = userRealCoordinate {
-            if let ultima = ultimaPosicionNegocios,
-               NegociosService.distanciaMetros(ultima, posicion) < 15 { return false }
-            ultimaPosicionNegocios = posicion
-            cercano = PromocionesEnRuta.cercanas(a: posicion, negocios: corredorNegocios.map(\.negocio),
-                                                 radioM: PromocionesEnRuta.radioAvisoM, limite: 1).first?.id
+    /// El cambio de día puede vencer ofertas sin que se instale otra ruta.
+    func retirarOfertasVencidas() {
+        let vigentes = corredorNegocios.filter { $0.negocio.cupon?.vigente == true }
+        guard vigentes.count != corredorNegocios.count else { return }
+        corredorNegocios = vigentes
+        if let id = paginaNegocioActual?.ofertaID, !vigentes.contains(where: { $0.id == id }) {
+            hojaNegocios = nil
+        } else if hojaNegocios == .lista, vigentes.isEmpty {
+            hojaNegocios = nil
         }
-        guard cercano != negocioDestacadoID else { return false }
-        negocioDestacadoID = cercano
-        return true
+        refrescarNegociosEnMapa()
     }
 
-    /// Abre la ficha de un local con cupón y lo encuadra sobre la hoja.
     func abrirNegocio(_ negocio: Negocio) {
+        guard negocio.cupon?.vigente == true, corredorNegocios.contains(where: { $0.id == negocio.id }) else { return }
         busSeleccionado = nil
-        lugarSeleccionado = nil
-        negocioSeleccionado = negocio
-        enfocarSobreLaHoja(negocio.coordinate)
+        hojaNegocios = .ficha(negocio.id)
     }
 
-    /// Abre la ficha de un local de Apple Maps y lo encuadra sobre la hoja.
     func abrirLugar(_ lugar: LugarEnRuta) {
+        guard lugaresEnRuta.contains(where: { $0.id == lugar.id }) else { return }
         busSeleccionado = nil
-        negocioSeleccionado = nil
-        lugarSeleccionado = lugar
-        enfocarSobreLaHoja(lugar.coordinate)
+        hojaNegocios = .lugar(lugar.id)
     }
 
-    /// Lleva el punto justo por encima de la hoja, con el mismo zoom, por el
-    /// canal del botón de ubicación, como un micro.
-    private func enfocarSobreLaHoja(_ coordenada: CLLocationCoordinate2D) {
-        guard let area = areaNegocios else { return }
-        // La hoja cubre la mitad inferior y la guía la parte alta: el local
-        // queda un poco por encima del centro, en la franja libre.
-        let centro = CLLocationCoordinate2D(latitude: coordenada.latitude - area.span.latitudeDelta * 0.05,
-                                            longitude: coordenada.longitude)
-        recentrarToken += 1
-        region = MKCoordinateRegion(center: centro, span: area.span)
+    /// Solo puntos en los que el pasajero sube, cambia de micro o baja.
+    func origenCaminata(al local: CLLocationCoordinate2D) -> ParaderoGTFS? {
+        guard let plan = itinerario else { return nil }
+        if let viaje = rutaViajeNegocios {
+            return TramoViaje(plan: plan, rutaViaje: viaje)?.bajada
+        }
+        var paradas = [plan.board, plan.firstAlight]
+        if let transfer = plan.transfer { paradas += [transfer.board, transfer.alight] }
+        return paradas.min {
+            NegociosService.distanciaMetros($0.coordinate, local) < NegociosService.distanciaMetros($1.coordinate, local)
+        }
     }
 }

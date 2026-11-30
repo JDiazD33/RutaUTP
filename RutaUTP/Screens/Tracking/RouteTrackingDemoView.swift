@@ -95,10 +95,9 @@ private struct TrackingScreenContent: View {
                     // espacio disponible con el panel y permite leerla completa.
                     ScrollView {
                         NegocioDetailCard(
-                            negocio: negocio,
-                            ubicacion: vm.posicion,
+                            negocio: negocio, animarApertura: true,
                             onClose: {
-                                withAnimation(.easeInOut(duration: 0.2)) {
+                                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
                                     vm.negocioSeleccionado = nil
                                 }
                             },

@@ -115,16 +115,8 @@ private struct MapaScreenContent: View {
         trackingCoordinator.isEnabled && trackingCoordinator.selectedTripRoute != nil
     }
 
-    /// Cambia con el recorrido que acompañan los negocios con cupón: la guía
-    /// instalada o el tramo del viaje.
-    private var claveNegociosEnRuta: [String] {
-        [viajeActivo ? trackingCoordinator.selectedTripRoute?.id ?? "" : "",
-         vm.itinerario == nil ? "" : String(vm.itinerarioFocusTick)]
-    }
-
-    /// Los negocios aparecen en cuanto hay ruta y siguen durante el viaje.
-    private func prepararNegociosEnRuta() {
-        vm.prepararNegociosEnRuta(rutaViaje: viajeActivo ? trackingCoordinator.selectedTripRoute : nil)
+    private var rutaViajeVisible: DetectionRouteGeometry? {
+        viajeActivo ? trackingCoordinator.selectedTripRoute : nil
     }
 
     var body: some View {
@@ -139,7 +131,7 @@ private struct MapaScreenContent: View {
             // ── MAPA DE FONDO (iOS 17+ MapKit con MapPolyline) ──
             TransitMapCanvas(
                 vm: vm,
-                rutaViaje: viajeActivo ? trackingCoordinator.selectedTripRoute : nil,
+                rutaViaje: rutaViajeVisible,
                 cameraPosition: $cameraPosition,
                 marcadorUsuario: marcadorUsuario,
                 marcadorEsDestinoActual: marcadorEsDestinoActual,
@@ -292,7 +284,7 @@ private struct MapaScreenContent: View {
         .animation(animacionPaneles, value: vm.buscandoItinerarioInicial)
         .modifier(CambiosRutaEnMapaModifier(
             vm: vm,
-            rutaViaje: viajeActivo ? trackingCoordinator.selectedTripRoute : nil,
+            rutaViaje: rutaViajeVisible,
             activo: pantallaVisible && scenePhase == .active,
             locationService: vm.sharedLocationService,
             alEnviarDesvio: { trackingCoordinator.descartarDesvio() }))
@@ -303,7 +295,7 @@ private struct MapaScreenContent: View {
             vm.iniciarGPS()
             vm.refrescarDestinos() // chips: refleja lo guardado en Guardado
             consumirDestinoPendiente()
-            prepararNegociosEnRuta()
+            vm.prepararNegociosEnRuta(rutaViaje: rutaViajeVisible)
         }
         .onDisappear {
             pantallaVisible = false
@@ -322,10 +314,15 @@ private struct MapaScreenContent: View {
                 confirmacionMarcador?.cancel()
                 modoColocarMarcador = false
                 boardingReminderTask?.cancel()
-            } else if boardingReminderDate != nil {
+            } else {
+                vm.retirarOfertasVencidas()
+                guard boardingReminderDate != nil else { return }
                 // Si venció mientras la app no estaba activa, dar un momento al volver.
                 iniciarEsperaDeViaje(minimumDelay: 3)
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            vm.retirarOfertasVencidas()
         }
         .onChange(of: router.destinoPendiente) { _, _ in
             consumirDestinoPendiente()
@@ -333,8 +330,8 @@ private struct MapaScreenContent: View {
         .onChange(of: trackingCoordinator.tripStartedAt, initial: true) { _, _ in
             prepararVistaDeViaje()
         }
-        .onChange(of: claveNegociosEnRuta) { _, _ in
-            prepararNegociosEnRuta()
+        .onChange(of: rutaViajeVisible?.id) { _, _ in
+            vm.prepararNegociosEnRuta(rutaViaje: rutaViajeVisible)
         }
         .onChange(of: viajeActivo) { _, active in
             vm.actualizarActividadVisual(pantallaVisible && scenePhase == .active && !active)
@@ -414,14 +411,9 @@ private struct MapaScreenContent: View {
         .sheet(isPresented: $showRouteAlternatives) {
             RouteAlternativesSheet(vm: vm)
         }
-        // Ficha del local tocado en el mapa: promoción, cupón y guardar.
-        .sheet(item: $vm.negocioSeleccionado) { negocio in
-            FichaNegocioSheet(negocio: negocio, ubicacion: vm.userRealCoordinate) {
-                vm.negocioSeleccionado = nil
-            }
+        .sheet(item: $vm.hojaNegocios) { entrada in
+            NegociosEnRutaSheet(vm: vm, entrada: entrada)
         }
-        // Local de Apple Maps: su ficha real, sin cupones inventados.
-        .modifier(FichaLugarModifier(vm: vm))
         .sheet(isPresented: $showReportarSheet) {
             // La ruta del itinerario calculado entra ya seleccionada: si el
             // usuario acaba de buscar cómo llegar y luego reporta un cambio,
@@ -536,8 +528,7 @@ private struct MapaScreenContent: View {
                     // Mantener el recordatorio pendiente sin interrumpir otras pantallas.
                     guard scenePhase == .active else { return }
                     if !showReportarSheet && !showElegirEnMapa && !showDestinosGuardados && !showRouteAlternatives && !routeDetailsPresented && !mostrarDrawer && !modoColocarMarcador
-                        && vm.busSeleccionado == nil && vm.negocioSeleccionado == nil
-                        && vm.lugarSeleccionado == nil && !mostrarBuscador {
+                        && vm.busSeleccionado == nil && vm.hojaNegocios == nil && !mostrarBuscador {
                         boardingReminderDate = nil
                         showBoardingConfirmation = true
                         return
@@ -818,16 +809,120 @@ private struct MapaScreenContent: View {
 
 }
 
-/// Ficha de un local de Apple Maps: la de la app, con accesos grandes, en todas
-/// las versiones. «Ver en Mapas» abre la de Apple, con fotos y reseñas.
-private struct FichaLugarModifier: ViewModifier {
+/// Lista, ficha y cupón navegan dentro de la misma hoja. La raíz recuerda si
+/// se abrió desde un pin o desde el resumen, también con el gesto de volver.
+private struct NegociosEnRutaSheet: View {
     @Bindable var vm: MapaViewModel
+    let entrada: PaginaNegocios
+    @State private var altura: PresentationDetent
 
-    func body(content: Content) -> some View {
-        content.sheet(item: $vm.lugarSeleccionado) { lugar in
-            FichaLugarSheet(lugar: lugar, ubicacion: vm.userRealCoordinate) {
-                vm.lugarSeleccionado = nil
+    init(vm: MapaViewModel, entrada: PaginaNegocios) {
+        self.vm = vm
+        self.entrada = entrada
+        switch entrada {
+        case .lugar, .lista: _altura = State(initialValue: .large)
+        default: _altura = State(initialValue: .medium)
+        }
+    }
+
+    var body: some View {
+        NavigationStack(path: $vm.navegacionNegocios) {
+            pagina(entrada)
+                .navigationDestination(for: PaginaNegocios.self) { pagina($0) }
+        }
+        .tint(Color.appAccent)
+        .presentationDetents(entrada == .lista ? [.large] : [.medium, .large], selection: $altura)
+        .presentationDragIndicator(.visible)
+        .seguirTemaForzado()
+    }
+
+    private func pagina(_ pagina: PaginaNegocios) -> some View {
+        Group {
+            switch pagina {
+            case .lista:
+                List(vm.corredorNegocios) { oferta in
+                    NavigationLink(value: PaginaNegocios.ficha(oferta.id)) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(oferta.negocio.nombre).font(.headline)
+                            if let cupon = oferta.negocio.cupon { Text(cupon.detalle.texto) }
+                            EtiquetasOferta(negocio: oferta.negocio).foregroundStyle(.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: 44)
+                        .padding(.vertical, 4)
+                    }
+                }
+                .navigationTitle(L.t("Ofertas en ruta", "Offers along the route"))
+            case .ficha(let id):
+                if let negocio = oferta(id), let cupon = negocio.cupon {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            CabeceraNegocio(negocio: negocio)
+                            NavigationLink(value: PaginaNegocios.cupon(id)) {
+                                EstructuraCupon(fondoSuperior: PaletaCupon.papel, fondoInferior: PaletaCupon.papel,
+                                                borde: Color(uiColor: .separator)) {
+                                    Text(cupon.detalle.texto)
+                                        .font(.system(.title, design: .serif, weight: .semibold))
+                                        .foregroundStyle(.primary)
+                                        .padding(20)
+                                } inferior: {
+                                    HStack {
+                                        Label(L.t("Ver cupón", "View coupon"), systemImage: "ticket")
+                                        Spacer()
+                                        Image(systemName: "arrow.right").accessibilityHidden(true)
+                                    }
+                                    .font(.headline)
+                                    .foregroundStyle(Color.appAccent)
+                                    .padding(.horizontal, 20)
+                                    .frame(minHeight: 52)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            caminata(id: id, hasta: negocio.coordinate)
+                            Text(negocio.promoDetalle.texto)
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(20)
+                    }
+                }
+            case .cupon(let id):
+                if let negocio = oferta(id) {
+                    ScrollView { NegocioDetailCard(negocio: negocio, animarApertura: true).padding(16) }
+                        .navigationTitle(L.t("Cupón", "Coupon"))
+                }
+            case .lugar(let id):
+                if let lugar = vm.lugaresEnRuta.first(where: { $0.id == id }) {
+                    FichaLugarSheet(lugar: lugar, vm: vm)
+                }
             }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L.t("Cerrar", "Close")) { vm.hojaNegocios = nil }
+            }
+        }
+    }
+
+    private func oferta(_ id: String) -> Negocio? {
+        vm.corredorNegocios.first { $0.id == id }?.negocio
+    }
+
+    @ViewBuilder
+    private func caminata(id: String, hasta local: CLLocationCoordinate2D) -> some View {
+        if let parada = vm.origenCaminata(al: local) {
+            CaminataAlLocal(parada: parada, local: local, servicio: vm.routeService) { minutos in
+                if let minutos {
+                    Label(L.f("Aprox. {0} min a pie desde {1}", "About {0} min walk from {1}",
+                              [String(minutos), parada.nombreVisible]), systemImage: "figure.walk")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .id([String(vm.itinerarioFocusTick), id, parada.id])
         }
     }
 }

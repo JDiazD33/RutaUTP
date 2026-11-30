@@ -48,8 +48,7 @@ struct FilaPromocionEnRuta: View {
                             .foregroundStyle(paleta.texto)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(L.t("Promocionado", "Sponsored"))
-                        .font(.caption2.weight(.semibold))
+                    EtiquetasOferta(negocio: negocio)
                         .foregroundStyle(paleta.texto)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -111,16 +110,10 @@ struct CarruselPromocionesCercanas: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(L.t("Promociones cerca de ti", "Deals near you"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.onSurface)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 4)
-                Text(L.t("Promocionado", "Sponsored"))
-                    .font(.caption)
-                    .foregroundStyle(Color.onSurfaceVariant)
-            }
+            Text(L.t("Promociones cerca de ti", "Deals near you"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.onSurface)
+                .accessibilityAddTraits(.isHeader)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 10) {
                     ForEach(negocios) { negocio in
@@ -157,7 +150,6 @@ private struct TarjetaPromocionCercana: View {
                         Text(negocio.nombre)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Color.onSurface)
-                            .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(negocio.categoria.etiqueta)
                             .font(.caption)
@@ -168,9 +160,9 @@ private struct TarjetaPromocionCercana: View {
                     Label(cupon.detalle.texto, systemImage: "ticket.fill")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(paleta.tinta)
-                        .lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                EtiquetasOferta(negocio: negocio).foregroundStyle(paleta.texto)
                 if let distanciaM {
                     Text(FormatoDistancia.cercania(distanciaM))
                         .font(.caption)
@@ -214,6 +206,7 @@ struct FilaPromocionCompacta: View {
                             .foregroundStyle(paleta.tinta)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    EtiquetasOferta(negocio: negocio).foregroundStyle(paleta.texto)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
