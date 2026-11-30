@@ -146,13 +146,24 @@ La presentación publica cambios de ruta reales o comprobados en la calle; ya no
 usa motivos inventados:
 
 - Obra en la Av. Nicolás de Piérola, desde la entrada por la Av. América Norte
-  hasta el Hospital Primavera (C-01 «B»). Sol TV la confirmó el 10/11/2026.
+  hasta el Hospital Primavera (C-01 «B»). Sol TV la confirmó el 10/11/2026. El
+  aviso empieza donde la C-01 sale a su desvío: si empezara antes, la app lo
+  tomaría como el cierre de ese tramo y no dibujaría el desvío.
 - La MPT cerró el cruce de las avenidas Manuel Vera Enríquez, Teodoro Valcárcel y
   Nicolás de Piérola y publicó sus planos de desvío el 03/11/2026 (Facebook de la
-  MPT, post 122322985742141403). La presentación sigue ese aviso en los dos
+  MPT, post 122322985742141403). La presentación desvía las líneas en los dos
   sentidos:
-  - Rumbo al norte, de la Av. España a Piérola: Vera Enríquez, Federico Chopin,
-    Franz Liszt, Sibelius y Dunker Lavalle, para 9 líneas.
+  - Rumbo al norte, hacia Piérola: el aviso manda ir por Vera Enríquez, Federico
+    Chopin y Franz Liszt, pero los micros ya no usan Vera Enríquez (comprobado en
+    la calle el 30/11/2026). Desde la Av. España doblan en la Calle Agricultura,
+    suben por la Av. Salvador Lara junto al Colegio San Juan y toman la Av. Carlos
+    Valderrama hasta el óvalo de la Av. Teodoro Valcárcel («óvalo Primavera»).
+    Las que llegan por la Av. Mansiche van por la Av. América Norte hasta Carlos
+    Valderrama. Desde el óvalo siguen el final del aviso, por Sibelius, Mercedes
+    Ayarza y Dunker La Valle, y retoman Piérola pasado el cierre. Son 21 líneas:
+    las 12 que también tienen desvío de bajada y las 9 que entran por la Av.
+    Mansiche: C-01, C-05, C-42, CT-23 (2), CT-24, CT-25 y CT-26 (2), en sus
+    variantes «B».
   - Bajando por Piérola: ingreso a la vía auxiliar hasta la Av. Mansiche. El aviso
     no dice cómo seguir hacia el centro; el regreso a la ruta por Gerónimo de la
     Torre y Vera Enríquez sigue la red de OpenStreetMap, con un giro en U en la
@@ -202,14 +213,18 @@ cd /Users/joaquindiaz05/Documents/RU-IOQT/RutaUTP/backend
 .venv/bin/python tools/generar_incidencias_presentacion.py
 ```
 
-Si cambia el aviso de la MPT para las líneas que bajan por Piérola, volver a
-trazar su desvío antes de generar el archivo:
+Si cambia el desvío de Piérola o el feed, volver a trazarlo antes de generar el
+archivo: `trazar_desvio_pierola.py` para las líneas que suben y
+`trazar_desvio_pierola_sur.py` para las que bajan.
 
 ```sh
 cd /Users/joaquindiaz05/Documents/RU-IOQT/RutaUTP/backend
+.venv/bin/python tools/trazar_desvio_pierola.py
 .venv/bin/python tools/trazar_desvio_pierola_sur.py
 .venv/bin/python tools/generar_incidencias_presentacion.py
 ```
+
+El generador se detiene si un aviso de obra tapara el desvío de su misma línea.
 
 ## Apagar
 

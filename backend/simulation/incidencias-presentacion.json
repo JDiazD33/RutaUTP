@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "descripcion": "Incidencias simuladas de la presentación: obras reales de Trujillo y el desvío de prueba de la M-34 «A». Las genera tools/generar_incidencias_presentacion.py desde el GTFS.",
+  "descripcion": "Incidencias simuladas de la presentación: obras reales de Trujillo y los desvíos por el cierre de la Av. Nicolás de Piérola. Las genera tools/generar_incidencias_presentacion.py desde el GTFS.",
   "alerts": [
     {
       "id": "obras-pierola-c01b",
       "routeId": "17350695",
       "reason": "works",
-      "lat": -8.105247,
-      "lon": -79.0344,
-      "place": "Avenida América Norte",
+      "lat": -8.104816,
+      "lon": -79.03451,
+      "place": "Avenida Nicolás de Piérola",
       "endLat": -8.101692,
       "endLon": -79.035953
     },
@@ -163,10 +163,46 @@
       "lat": -8.105173,
       "lon": -79.034409,
       "place": "Avenida Nicolás de Piérola",
-      "via": "Vera Enríquez, Chopin, Liszt, Sibelius y Dunker Lavalle",
+      "via": "América Norte, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
       "endLat": -8.096516,
       "endLon": -79.038312,
-      "path": "h`np@`lkaNcDqCyGwCaDnHyBvBmA{@tBgBzCsHeJaEkFhMkBo@a@nAg@JGb@XZeBpEkHnC\\pACZ{CjA|AtE"
+      "path": "h`np@`lkaNcDqCaLaFaLaFmGbPm@V@b@TNaA|Cc@r@kHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17434307",
+      "routeId": "17434307",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17434457",
+      "routeId": "17434457",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17491518",
+      "routeId": "17491518",
+      "reason": "detour",
+      "lat": -8.104162,
+      "lon": -79.029294,
+      "place": "Calle Agricultura y Avenida Salvador Lara",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "~ymp@`ljaNaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
     },
     {
       "id": "desvio-pierola-17492018",
@@ -175,10 +211,10 @@
       "lat": -8.105173,
       "lon": -79.034409,
       "place": "Avenida Nicolás de Piérola",
-      "via": "Vera Enríquez, Chopin, Liszt, Sibelius y Dunker Lavalle",
+      "via": "América Norte, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
       "endLat": -8.096516,
       "endLon": -79.038312,
-      "path": "h`np@`lkaNcDqCyGwCaDnHyBvBmA{@tBgBzCsHeJaEkFhMkBo@a@nAg@JGb@XZeBpEkHnC\\pACZ{CjA|AtE"
+      "path": "h`np@`lkaNcDqCaLaFaLaFmGbPm@V@b@TNaA|Cc@r@kHnC\\pACZ{CjA|AtE"
     },
     {
       "id": "desvio-pierola-17522621",
@@ -187,10 +223,22 @@
       "lat": -8.105173,
       "lon": -79.034409,
       "place": "Avenida Nicolás de Piérola",
-      "via": "Vera Enríquez, Chopin, Liszt, Sibelius y Dunker Lavalle",
+      "via": "América Norte, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
       "endLat": -8.096516,
       "endLon": -79.038312,
-      "path": "h`np@`lkaNcDqCyGwCaDnHyBvBmA{@tBgBzCsHeJaEkFhMkBo@a@nAg@JGb@XZeBpEkHnC\\pACZ{CjA|AtE"
+      "path": "h`np@`lkaNcDqCaLaFaLaFmGbPm@V@b@TNaA|Cc@r@kHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17527168",
+      "routeId": "17527168",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
     },
     {
       "id": "desvio-pierola-17527200",
@@ -199,10 +247,22 @@
       "lat": -8.105173,
       "lon": -79.034409,
       "place": "Avenida Nicolás de Piérola",
-      "via": "Vera Enríquez, Chopin, Liszt, Sibelius y Dunker Lavalle",
+      "via": "América Norte, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
       "endLat": -8.096516,
       "endLon": -79.038312,
-      "path": "h`np@`lkaNcDqCyGwCaDnHyBvBmA{@tBgBzCsHeJaEkFhMkBo@a@nAg@JGb@XZeBpEkHnC\\pACZ{CjA|AtE"
+      "path": "h`np@`lkaNcDqCaLaFaLaFmGbPm@V@b@TNaA|Cc@r@kHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17527270",
+      "routeId": "17527270",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
     },
     {
       "id": "desvio-pierola-17527397",
@@ -211,10 +271,22 @@
       "lat": -8.105173,
       "lon": -79.034409,
       "place": "Avenida Nicolás de Piérola",
-      "via": "Vera Enríquez, Chopin, Liszt, Sibelius y Dunker Lavalle",
+      "via": "América Norte, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
       "endLat": -8.096516,
       "endLon": -79.038312,
-      "path": "h`np@`lkaNcDqCyGwCaDnHyBvBmA{@tBgBzCsHeJaEkFhMkBo@a@nAg@JGb@XZeBpEkHnC\\pACZ{CjA|AtE"
+      "path": "h`np@`lkaNcDqCaLaFaLaFmGbPm@V@b@TNaA|Cc@r@kHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17549691",
+      "routeId": "17549691",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
     },
     {
       "id": "desvio-pierola-17549744",
@@ -223,10 +295,22 @@
       "lat": -8.105173,
       "lon": -79.034409,
       "place": "Avenida Nicolás de Piérola",
-      "via": "Vera Enríquez, Chopin, Liszt, Sibelius y Dunker Lavalle",
+      "via": "América Norte, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
       "endLat": -8.096516,
       "endLon": -79.038312,
-      "path": "h`np@`lkaNcDqCyGwCaDnHyBvBmA{@tBgBzCsHeJaEkFhMkBo@a@nAg@JGb@XZeBpEkHnC\\pACZ{CjA|AtE"
+      "path": "h`np@`lkaNcDqCaLaFaLaFmGbPm@V@b@TNaA|Cc@r@kHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17554691",
+      "routeId": "17554691",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
     },
     {
       "id": "desvio-pierola-17581473",
@@ -235,10 +319,58 @@
       "lat": -8.105173,
       "lon": -79.034409,
       "place": "Avenida Nicolás de Piérola",
-      "via": "Vera Enríquez, Chopin, Liszt, Sibelius y Dunker Lavalle",
+      "via": "América Norte, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
       "endLat": -8.096516,
       "endLon": -79.038312,
-      "path": "h`np@`lkaNcDqCyGwCaDnHyBvBmA{@tBgBzCsHeJaEkFhMkBo@a@nAg@JGb@XZeBpEkHnC\\pACZ{CjA|AtE"
+      "path": "h`np@`lkaNcDqCaLaFaLaFmGbPm@V@b@TNaA|Cc@r@kHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17581730",
+      "routeId": "17581730",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17612352",
+      "routeId": "17612352",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17670001",
+      "routeId": "17670001",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17670006",
+      "routeId": "17670006",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
     },
     {
       "id": "desvio-pierola-17670087",
@@ -247,10 +379,10 @@
       "lat": -8.105173,
       "lon": -79.034409,
       "place": "Avenida Nicolás de Piérola",
-      "via": "Vera Enríquez, Chopin, Liszt, Sibelius y Dunker Lavalle",
+      "via": "América Norte, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
       "endLat": -8.096516,
       "endLon": -79.038312,
-      "path": "h`np@`lkaNcDqCyGwCaDnHyBvBmA{@tBgBzCsHeJaEkFhMkBo@a@nAg@JGb@XZeBpEkHnC\\pACZ{CjA|AtE"
+      "path": "h`np@`lkaNcDqCaLaFaLaFmGbPm@V@b@TNaA|Cc@r@kHnC\\pACZ{CjA|AtE"
     },
     {
       "id": "desvio-pierola-17670089",
@@ -259,10 +391,22 @@
       "lat": -8.105173,
       "lon": -79.034409,
       "place": "Avenida Nicolás de Piérola",
-      "via": "Vera Enríquez, Chopin, Liszt, Sibelius y Dunker Lavalle",
+      "via": "América Norte, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
       "endLat": -8.096516,
       "endLon": -79.038312,
-      "path": "h`np@`lkaNcDqCyGwCaDnHyBvBmA{@tBgBzCsHeJaEkFhMkBo@a@nAg@JGb@XZeBpEkHnC\\pACZ{CjA|AtE"
+      "path": "h`np@`lkaNcDqCaLaFaLaFmGbPm@V@b@TNaA|Cc@r@kHnC\\pACZ{CjA|AtE"
+    },
+    {
+      "id": "desvio-pierola-17670129",
+      "routeId": "17670129",
+      "reason": "detour",
+      "lat": -8.105732,
+      "lon": -79.027711,
+      "place": "Avenida España y Calle Agricultura",
+      "via": "Salvador Lara, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle",
+      "endLat": -8.096516,
+      "endLon": -79.038312,
+      "path": "xcnp@dbjaNyHzHaHqFoLrOyIjTm@V@b@TNeBpEkHnC\\pACZ{CjA|AtE"
     },
     {
       "id": "vivo-america-sur-17350695",

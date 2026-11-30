@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="RutaUTP trazar_desvio_pierola.py">
-  <metadata><desc>CT-23 BC: desvío oficial MPT por obra en Av. Nicolás de Piérola. Av. España, Vera Enríquez, Federico Chopin, Franz Liszt, Sibelius y Dunker Lavalle.</desc></metadata>
+  <metadata><desc>CT-23 BC: desvío de subida por el cierre de la Av. Nicolás de Piérola, como lo hacen los micros (30/11/2026): sin Vera Enríquez, por Carlos Valderrama y el óvalo de la Av. Teodoro Valcárcel.</desc><keywords>América Norte, Carlos Valderrama, óvalo Primavera, Sibelius y Dunker La Valle</keywords></metadata>
   <wpt lat="-8.108587" lon="-79.035634"></wpt>
   <wpt lat="-8.107526" lon="-79.035195"></wpt>
   <wpt lat="-8.106643" lon="-79.034803"></wpt>
@@ -16,33 +16,16 @@
   <wpt lat="-8.103714" lon="-79.033341"></wpt>
   <wpt lat="-8.103021" lon="-79.032963"></wpt>
   <wpt lat="-8.102942" lon="-79.032921"></wpt>
-  <wpt lat="-8.102901" lon="-79.033003"></wpt>
-  <wpt lat="-8.102388" lon="-79.033959"></wpt>
-  <wpt lat="-8.102353" lon="-79.034024"></wpt>
-  <wpt lat="-8.102132" lon="-79.034436"></wpt>
-  <wpt lat="-8.102132" lon="-79.034437"></wpt>
-  <wpt lat="-8.102002" lon="-79.034624"></wpt>
-  <wpt lat="-8.101518" lon="-79.035040"></wpt>
-  <wpt lat="-8.101130" lon="-79.034736"></wpt>
-  <wpt lat="-8.101615" lon="-79.034344"></wpt>
-  <wpt lat="-8.101673" lon="-79.034286"></wpt>
-  <wpt lat="-8.101720" lon="-79.034217"></wpt>
-  <wpt lat="-8.101911" lon="-79.033858"></wpt>
-  <wpt lat="-8.101972" lon="-79.033741"></wpt>
-  <wpt lat="-8.102211" lon="-79.033277"></wpt>
-  <wpt lat="-8.102480" lon="-79.032767"></wpt>
-  <wpt lat="-8.102480" lon="-79.032767"></wpt>
   <wpt lat="-8.102501" lon="-79.032675"></wpt>
   <wpt lat="-8.102037" lon="-79.032428"></wpt>
   <wpt lat="-8.101597" lon="-79.032193"></wpt>
+  <wpt lat="-8.101595" lon="-79.032192"></wpt>
   <wpt lat="-8.100706" lon="-79.031709"></wpt>
-  <wpt lat="-8.100660" lon="-79.031797"></wpt>
-  <wpt lat="-8.100390" lon="-79.032316"></wpt>
-  <wpt lat="-8.100090" lon="-79.032886"></wpt>
-  <wpt lat="-8.100090" lon="-79.032886"></wpt>
-  <wpt lat="-8.099809" lon="-79.033446"></wpt>
-  <wpt lat="-8.099531" lon="-79.034000"></wpt>
-  <wpt lat="-8.099090" lon="-79.033806"></wpt>
+  <wpt lat="-8.100267" lon="-79.031478"></wpt>
+  <wpt lat="-8.100166" lon="-79.031425"></wpt>
+  <wpt lat="-8.100122" lon="-79.031508"></wpt>
+  <wpt lat="-8.099874" lon="-79.031986"></wpt>
+  <wpt lat="-8.099476" lon="-79.032785"></wpt>
   <wpt lat="-8.098989" lon="-79.033761"></wpt>
   <wpt lat="-8.098819" lon="-79.034160"></wpt>
   <wpt lat="-8.098767" lon="-79.034154"></wpt>
@@ -56,9 +39,9 @@
   <wpt lat="-8.098648" lon="-79.034507"></wpt>
   <wpt lat="-8.098705" lon="-79.034537"></wpt>
   <wpt lat="-8.098552" lon="-79.034911"></wpt>
+  <wpt lat="-8.098396" lon="-79.035293"></wpt>
   <wpt lat="-8.098382" lon="-79.035327"></wpt>
   <wpt lat="-8.098195" lon="-79.035590"></wpt>
-  <wpt lat="-8.097935" lon="-79.035734"></wpt>
   <wpt lat="-8.097935" lon="-79.035734"></wpt>
   <wpt lat="-8.096698" lon="-79.036310"></wpt>
   <wpt lat="-8.096729" lon="-79.036394"></wpt>
@@ -68,7 +51,7 @@
   <wpt lat="-8.096743" lon="-79.036930"></wpt>
   <wpt lat="-8.096046" lon="-79.037237"></wpt>
   <wpt lat="-8.096274" lon="-79.037759"></wpt>
-  <wpt lat="-8.096274" lon="-79.037759"></wpt>
+  <wpt lat="-8.096281" lon="-79.037775"></wpt>
   <wpt lat="-8.096488" lon="-79.038250"></wpt>
   <wpt lat="-8.096515" lon="-79.038313"></wpt>
   <wpt lat="-8.095478" lon="-79.038785"></wpt>

@@ -54,9 +54,10 @@ PATH_SAMPLE_M = 40
 # Cada trazo se compara con los anteriores del grupo: el tope acota el coste.
 MAX_PATHS_PER_GROUP = 6
 # Incidencias simuladas de la presentación: se publican marcadas y con una
-# vigencia que se renueva en cada snapshot mientras el backend las sirve.
+# vigencia que se renueva en cada snapshot mientras el backend las sirve. El
+# tope acota el archivo; la app acepta hasta 500 avisos por snapshot.
 SIMULATED_TTL_S = 30 * 60
-MAX_SIMULATED = 60
+MAX_SIMULATED = 80
 # Una incidencia simulada puede aparecer `afterS` segundos después del primer
 # snapshot, como si la comunidad la reportara durante la presentación.
 MAX_SIMULATED_DELAY_S = 3600
