@@ -121,7 +121,8 @@
 		49EADB7EA6F0189AD0228901 /* MonederoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F92B1C8AFDD6C07D3EAC03 /* MonederoCard.swift */; };
 		C9E10B000000000000000016 /* BotonMonedero.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E10B000000000000000015 /* BotonMonedero.swift */; };
 		95AC579424A2378971D4EFE4 /* RecargarSaldoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD097D0F78F1D9AF5B37AAC0 /* RecargarSaldoSheet.swift */; };
-		8C041BDCCE43E6E777572074 /* QRPasajeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B961A9048B5EA8CC7A142693 /* QRPasajeSheet.swift */; };
+		3F283132974855B0C0E6FEED /* FlujoRecargaBilletera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08771503A7613C23E70FE0C3 /* FlujoRecargaBilletera.swift */; };
+		D890ED04449ADA677E863336 /* SimulacionBilleteraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8AB8857C48E5B8753666886 /* SimulacionBilleteraView.swift */; };
 		A2AEFC86F801F548324915CB /* MarcaBilletera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F055CA6EC17559193C0C248 /* MarcaBilletera.swift */; };
 		0A8004F7300AD9FE004E1676 /* BottomNavBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A8004B5300AD9FE004E1676 /* BottomNavBar.swift */; };
 		0A8004FA300AD9FE004E1676 /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A8004B9300AD9FE004E1676 /* Colors.swift */; };
@@ -244,6 +245,7 @@
 		F7C0A7481B1D6B72F50D665D /* AddLineaSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 098732D04B5763C32F4B9C09 /* AddLineaSheet.swift */; };
 		AA9900000000000000000A02 /* PagoQR.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9900000000000000000A01 /* PagoQR.swift */; };
 		AA9900000000000000000A04 /* EscanerQRView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9900000000000000000A03 /* EscanerQRView.swift */; };
+		14BB57F2A4D810DE835F05DC /* ConstanciaPagoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C135D81C1C9DAAEDE853F2D1 /* ConstanciaPagoView.swift */; };
 		BA9900000000000000000062 /* VentanaEscanerQR.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9900000000000000000061 /* VentanaEscanerQR.swift */; };
 		BA9900000000000000000072 /* MapaViewModel+Busqueda.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9900000000000000000071 /* MapaViewModel+Busqueda.swift */; };
 		BA9900000000000000000074 /* MapaViewModel+SimulacionBuses.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9900000000000000000073 /* MapaViewModel+SimulacionBuses.swift */; };
@@ -434,7 +436,8 @@
 		24F92B1C8AFDD6C07D3EAC03 /* MonederoCard.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MonederoCard.swift; sourceTree = "<group>"; };
 		C9E10B000000000000000015 /* BotonMonedero.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BotonMonedero.swift; sourceTree = "<group>"; };
 		AD097D0F78F1D9AF5B37AAC0 /* RecargarSaldoSheet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RecargarSaldoSheet.swift; sourceTree = "<group>"; };
-		B961A9048B5EA8CC7A142693 /* QRPasajeSheet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QRPasajeSheet.swift; sourceTree = "<group>"; };
+		08771503A7613C23E70FE0C3 /* FlujoRecargaBilletera.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FlujoRecargaBilletera.swift; sourceTree = "<group>"; };
+		C8AB8857C48E5B8753666886 /* SimulacionBilleteraView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SimulacionBilleteraView.swift; sourceTree = "<group>"; };
 		7F055CA6EC17559193C0C248 /* MarcaBilletera.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MarcaBilletera.swift; sourceTree = "<group>"; };
 		0A8004B5300AD9FE004E1676 /* BottomNavBar.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BottomNavBar.swift; sourceTree = "<group>"; };
 		0A8004B9300AD9FE004E1676 /* Colors.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
@@ -549,6 +552,7 @@
 		098732D04B5763C32F4B9C09 /* AddLineaSheet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddLineaSheet.swift; sourceTree = "<group>"; };
 		AA9900000000000000000A01 /* PagoQR.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PagoQR.swift; sourceTree = "<group>"; };
 		AA9900000000000000000A03 /* EscanerQRView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EscanerQRView.swift; sourceTree = "<group>"; };
+		C135D81C1C9DAAEDE853F2D1 /* ConstanciaPagoView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ConstanciaPagoView.swift; sourceTree = "<group>"; };
 		BA9900000000000000000061 /* VentanaEscanerQR.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VentanaEscanerQR.swift; sourceTree = "<group>"; };
 		BA9900000000000000000071 /* MapaViewModel+Busqueda.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MapaViewModel+Busqueda.swift"; sourceTree = "<group>"; };
 		BA9900000000000000000073 /* MapaViewModel+SimulacionBuses.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "MapaViewModel+SimulacionBuses.swift"; sourceTree = "<group>"; };
@@ -942,9 +946,11 @@
 				24F92B1C8AFDD6C07D3EAC03 /* MonederoCard.swift */,
 				C9E10B000000000000000015 /* BotonMonedero.swift */,
 				AD097D0F78F1D9AF5B37AAC0 /* RecargarSaldoSheet.swift */,
-				B961A9048B5EA8CC7A142693 /* QRPasajeSheet.swift */,
+				08771503A7613C23E70FE0C3 /* FlujoRecargaBilletera.swift */,
+				C8AB8857C48E5B8753666886 /* SimulacionBilleteraView.swift */,
 				7F055CA6EC17559193C0C248 /* MarcaBilletera.swift */,
 				AA9900000000000000000A03 /* EscanerQRView.swift */,
+				C135D81C1C9DAAEDE853F2D1 /* ConstanciaPagoView.swift */,
 				BA9900000000000000000061 /* VentanaEscanerQR.swift */,
 				0A8004D7300AD9FE004E1676 /* TarjetaFormSheet.swift */,
 			);
@@ -1577,10 +1583,12 @@
 				49EADB7EA6F0189AD0228901 /* MonederoCard.swift in Sources */,
 				C9E10B000000000000000016 /* BotonMonedero.swift in Sources */,
 				95AC579424A2378971D4EFE4 /* RecargarSaldoSheet.swift in Sources */,
-				8C041BDCCE43E6E777572074 /* QRPasajeSheet.swift in Sources */,
+				3F283132974855B0C0E6FEED /* FlujoRecargaBilletera.swift in Sources */,
+				D890ED04449ADA677E863336 /* SimulacionBilleteraView.swift in Sources */,
 				A2AEFC86F801F548324915CB /* MarcaBilletera.swift in Sources */,
 				AA9900000000000000000A02 /* PagoQR.swift in Sources */,
 				AA9900000000000000000A04 /* EscanerQRView.swift in Sources */,
+				14BB57F2A4D810DE835F05DC /* ConstanciaPagoView.swift in Sources */,
 				BA9900000000000000000062 /* VentanaEscanerQR.swift in Sources */,
 				BA9900000000000000000072 /* MapaViewModel+Busqueda.swift in Sources */,
 				BA9900000000000000000074 /* MapaViewModel+SimulacionBuses.swift in Sources */,

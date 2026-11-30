@@ -9,12 +9,21 @@ struct MovimientoMonedero: Codable, Identifiable, Equatable {
     let fecha: Date
     /// El signo identifica la operación también en el historial anterior.
     let importe: Double
+    /// Billetera con la que se hizo la recarga (`BilleteraPago.rawValue`).
+    ///
+    /// Es opcional porque el historial anterior no la guardaba, y se guarda
+    /// como texto para que un valor desconocido no invalide todo el historial:
+    /// solo se pierde el nombre de la billetera en esa fila.
+    var origen: String? = nil
 
     var esRecarga: Bool { importe > 0 }
+    var billetera: BilleteraPago? { origen.flatMap(BilleteraPago.init(rawValue:)) }
     var descripcion: String {
-        esRecarga
-            ? L.t("Recarga de demostración", "Demo top-up")
-            : L.t("Pasaje (simulado)", "Fare (simulated)")
+        guard esRecarga else { return L.t("Pasaje (simulado)", "Fare (simulated)") }
+        if let billetera {
+            return L.f("Recarga con {0}", "Top-up with {0}", [billetera.nombre])
+        }
+        return L.t("Recarga de demostración", "Demo top-up")
     }
     // Codable omite la antigua descripción traducida: las claves adicionales
     // del historial v1 se ignoran al leer y el texto sigue el idioma actual.
@@ -75,12 +84,15 @@ final class MonederoStore: ObservableObject {
 
     /// Rechaza importes no finitos, no positivos, con fracciones de céntimo
     /// o que excedan el límite. Un rechazo no modifica saldo ni historial.
+    ///
+    /// - Parameter billetera: con qué billetera se pagó, para el historial.
     @discardableResult
-    func recargar(_ importe: Double) -> Bool {
+    func recargar(_ importe: Double, con billetera: BilleteraPago? = nil) -> Bool {
         guard cargar(),
               let centimos = Self.centimos(importe), centimos > 0,
               centimos <= Self.maximoCentimos - saldoCentimos else { return false }
-        return registrar(importe: Double(centimos) / 100, saldoNuevo: saldoCentimos + centimos)
+        return registrar(importe: Double(centimos) / 100, saldoNuevo: saldoCentimos + centimos,
+                         origen: billetera?.rawValue)
     }
 
     @discardableResult
@@ -117,8 +129,8 @@ final class MonederoStore: ObservableObject {
         return Int(redondeado)
     }
 
-    private func registrar(importe: Double, saldoNuevo: Int) -> Bool {
-        let movimiento = MovimientoMonedero(id: UUID(), fecha: Date(), importe: importe)
+    private func registrar(importe: Double, saldoNuevo: Int, origen: String? = nil) -> Bool {
+        let movimiento = MovimientoMonedero(id: UUID(), fecha: Date(), importe: importe, origen: origen)
         let nuevos = Array(([movimiento] + movimientos).prefix(20))
         guard let data = try? JSONEncoder().encode(nuevos) else { return false }
         defaults.set(data, forKey: Self.llaveMovimientos)

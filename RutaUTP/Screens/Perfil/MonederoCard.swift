@@ -15,7 +15,7 @@ struct MonederoCard: View {
 
     @ObservedObject var store: MonederoStore
     let onRecargar: () -> Void
-    let onMostrarQR: () -> Void
+    let onPagarConQR: () -> Void
     var empresa: TematicaEmpresa = .utp
 
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
@@ -82,8 +82,8 @@ struct MonederoCard: View {
                                     : AnyLayout(HStackLayout(spacing: 10))) {
                 boton(L.t("Recargar", "Top up"), icono: "plus", accion: onRecargar)
                 boton(L.t("Pagar con QR", "Pay with QR"),
-                      icono: "qrcode", destacado: true,
-                      accion: onMostrarQR)
+                      icono: "qrcode.viewfinder", destacado: true,
+                      accion: onPagarConQR)
             }
             .padding(.top, 6)
         }

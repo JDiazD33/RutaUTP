@@ -4563,13 +4563,6 @@
     "pt-BR": "Escolha câmera ou biblioteca de fotos",
     "zh-Hans": "选择相机或照片库"
   },
-  "Elige la billetera que quieres mostrar.": {
-    "de": "Wählen Sie die Brieftasche aus, die Sie anzeigen möchten.",
-    "en": "Choose the wallet you want to show.",
-    "fr": "Choisissez le portefeuille que vous souhaitez afficher.",
-    "pt-BR": "Escolha a carteira que deseja mostrar.",
-    "zh-Hans": "选择您要显示的钱包。"
-  },
   "Elige la empresa a la que perteneces. Después podrás confirmar tu sede.": {
     "de": "Wählen Sie das Unternehmen aus, zu dem Sie gehören. Anschließend können Sie Ihren Arbeitsplatz bestätigen.",
     "en": "Choose the company you belong to. Then you can confirm your workplace.",
@@ -4913,20 +4906,6 @@
     "pt-BR": "É hora de sair para {0}. Abra o RutaUTP para conferir seu destino.",
     "zh-Hans": "该出发前往{0}了。打开RutaUTP查看目的地。"
   },
-  "Es una demostración: el código lleva los datos de una cuenta inventada y ninguna app de pagos lo leerá como un cobro. No se mueve dinero real.": {
-    "de": "Dies ist eine Demo: Der Code enthält die Details eines erstellten Kontos und wird von keiner Zahlungs-App als Belastung gelesen. Es bewegt sich kein echtes Geld.",
-    "en": "This is a demo: the code carries the details of a made-up account and no payment app will read it as a charge. No real money moves.",
-    "fr": "Il s'agit d'une démo : le code contient les détails d'un compte créé et aucune application de paiement ne le lira comme un frais. Aucun mouvement d'argent réel.",
-    "pt-BR": "Esta é uma demonstração: o código contém os detalhes de uma conta inventada e nenhum aplicativo de pagamento irá lê-lo como uma cobrança. Não há movimentação de dinheiro real.",
-    "zh-Hans": "这是一个演示：代码包含虚构帐户的详细信息，任何支付应用程序都不会将其读取为收费。没有真正的资金流动。"
-  },
-  "Escanea el QR del cobrador y se descuenta el pasaje ({0}) del saldo de demostración.": {
-    "de": "Scannen Sie den QR-Code des Fahrgeldkassierers. Der Fahrpreis ({0}) wird vom Demo-Guthaben abgezogen.",
-    "en": "Scan the collector's QR and the fare ({0}) is deducted from the demo balance.",
-    "fr": "Scannez le QR du receveur : le tarif ({0}) sera déduit du solde de démonstration.",
-    "pt-BR": "Escaneie o QR do cobrador e a passagem ({0}) será descontada do saldo de demonstração.",
-    "zh-Hans": "扫描收款员的二维码，将从演示余额中扣除车费（{0}）。"
-  },
   "Escanear QR": {
     "de": "QR scannen",
     "en": "Scan QR",
@@ -4940,13 +4919,6 @@
     "fr": "Scanner un autre",
     "pt-BR": "Digitalize outro",
     "zh-Hans": "扫描另一个"
-  },
-  "Escanear un QR": {
-    "de": "Scannen Sie einen QR",
-    "en": "Scan a QR",
-    "fr": "Scanner un QR",
-    "pt-BR": "Digitalize um QR",
-    "zh-Hans": "扫描二维码"
   },
   "Escribe una dirección o elige un punto con las acciones del mapa": {
     "de": "Geben Sie eine Adresse ein oder wählen Sie mithilfe der Kartenaktionen einen Punkt aus",
@@ -7188,13 +7160,6 @@
     "pt-BR": "Mercado",
     "zh-Hans": "市场"
   },
-  "Mi QR para recibir": {
-    "de": "Mein QR-Code zum Empfangen",
-    "en": "My QR to receive",
-    "fr": "Mon QR pour recevoir",
-    "pt-BR": "Meu QR para receber",
-    "zh-Hans": "我的收款二维码"
-  },
   "Mi Ubicación": {
     "de": "Mein Standort",
     "en": "My Location",
@@ -7509,13 +7474,6 @@
     "fr": "Affiche l'itinéraire, les arrêts et les options de navigation",
     "pt-BR": "Mostra a rota, paradas e opções de navegação",
     "zh-Hans": "显示路线、停靠站和导航选项"
-  },
-  "Muestra este código para recibir una transferencia.": {
-    "de": "Zeigen Sie diesen Code vor, um eine Überweisung zu erhalten.",
-    "en": "Show this code to receive a transfer.",
-    "fr": "Montrez ce code pour recevoir un virement.",
-    "pt-BR": "Mostre este código para receber uma transferência.",
-    "zh-Hans": "显示此代码即可接收转账。"
   },
   "Muestra este recorrido en el mapa.": {
     "de": "Zeigt diese Route auf der Karte.",
@@ -8539,13 +8497,6 @@
     "pt-BR": "PAGUE COM",
     "zh-Hans": "支付方式"
   },
-  "PAGAR": {
-    "de": "ZAHLEN",
-    "en": "PAY",
-    "fr": "PAYER",
-    "pt-BR": "PAGAR",
-    "zh-Hans": "支付"
-  },
   "PARADERO": {
     "de": "HALTESTELLE",
     "en": "STOP",
@@ -9476,13 +9427,6 @@
     "fr": "Page {0} sur 3",
     "pt-BR": "Página {0} de 3",
     "zh-Hans": "第 {0} 页（共 3 页）"
-  },
-  "QR de cobro de demostración": {
-    "de": "Demo-QR-Code zum Empfangen",
-    "en": "Demo payment QR",
-    "fr": "QR de réception de démonstration",
-    "pt-BR": "QR de recebimento de demonstração",
-    "zh-Hans": "演示收款二维码"
   },
   "QR de pago": {
     "de": "Zahlungs-QR",
@@ -11114,13 +11058,6 @@
     "fr": "Type de véhicule",
     "pt-BR": "Tipo de veículo",
     "zh-Hans": "车辆类型"
-  },
-  "Titular": {
-    "de": "Kontoinhaber",
-    "en": "Holder",
-    "fr": "Titulaire",
-    "pt-BR": "Titular",
-    "zh-Hans": "账户持有人"
   },
   "Toca Añadir lugar para guardar tu primer lugar.": {
     "de": "Tippen Sie auf Ort hinzufügen, um Ihren ersten Ort zu speichern.",
@@ -16652,6 +16589,83 @@
     "de": "Zu zweit kommen und für das zweite Tagesmenü nur die Hälfte zahlen.",
     "zh-Hans": "与朋友一同到店，第二份当日套餐半价。"
   },
+  "Elegir de Fotos": {
+    "de": "Aus Fotos auswählen",
+    "en": "Choose from Photos",
+    "fr": "Choisir dans Photos",
+    "pt-BR": "Escolher em Fotos",
+    "zh-Hans": "从“照片”中选取"
+  },
+  "No se encontró un QR en esa imagen.": {
+    "de": "In diesem Bild wurde kein QR gefunden.",
+    "en": "No QR code was found in that image.",
+    "fr": "Aucun QR n'a été trouvé dans cette image.",
+    "pt-BR": "Nenhum QR foi encontrado nessa imagem.",
+    "zh-Hans": "未在该图片中找到二维码。"
+  },
+  "Busca un QR en una captura o una foto guardada.": {
+    "de": "Sucht einen QR in einem gespeicherten Bildschirmfoto oder Foto.",
+    "en": "Looks for a QR code in a saved screenshot or photo.",
+    "fr": "Cherche un QR dans une capture d'écran ou une photo enregistrée.",
+    "pt-BR": "Procura um QR em uma captura de tela ou foto salva.",
+    "zh-Hans": "在已保存的截图或照片中查找二维码。"
+  },
+  "Pago simulado": {
+    "de": "Simulierte Zahlung",
+    "en": "Simulated payment",
+    "fr": "Paiement simulé",
+    "pt-BR": "Pagamento simulado",
+    "zh-Hans": "模拟付款"
+  },
+  "Pasaje de micro": {
+    "de": "Busfahrpreis",
+    "en": "Bus fare",
+    "fr": "Tarif du bus",
+    "pt-BR": "Tarifa de ônibus",
+    "zh-Hans": "公交车票价"
+  },
+  "Sin dinero real": {
+    "de": "Kein echtes Geld",
+    "en": "No real money",
+    "fr": "Sans argent réel",
+    "pt-BR": "Sem dinheiro real",
+    "zh-Hans": "不涉及真实资金"
+  },
+  "Es una demostración: no se movió dinero real y esta pantalla no sirve como comprobante de pago.": {
+    "de": "Dies ist eine Demo: Es wurde kein echtes Geld bewegt, und dieser Bildschirm ist kein Zahlungsnachweis.",
+    "en": "This is a demo: no real money moved and this screen is not proof of payment.",
+    "fr": "Ceci est une démonstration : aucun argent réel n'a été transféré et cet écran ne constitue pas une preuve de paiement.",
+    "pt-BR": "Esta é uma demonstração: nenhum dinheiro real foi movimentado e esta tela não serve como comprovante de pagamento.",
+    "zh-Hans": "这是演示：没有真实资金转移，此页面不能作为付款凭证。"
+  },
+  "Cobrador": {
+    "de": "Fahrgeldkassierer",
+    "en": "Collector",
+    "fr": "Receveur",
+    "pt-BR": "Cobrador",
+    "zh-Hans": "收款员"
+  },
+  "Fecha y hora": {
+    "de": "Datum und Uhrzeit",
+    "en": "Date and time",
+    "fr": "Date et heure",
+    "pt-BR": "Data e hora",
+    "zh-Hans": "日期和时间"
+  },
+  "N.º de operación": {
+    "de": "Vorgangsnummer",
+    "en": "Transaction no.",
+    "fr": "N° d'opération",
+    "pt-BR": "Nº da operação",
+    "zh-Hans": "交易编号"
+  },
+  "Pagado con": {
+    "de": "Bezahlt mit",
+    "en": "Paid with",
+    "fr": "Payé avec",
+    "pt-BR": "Pago com",
+    "zh-Hans": "支付方式"
+  },
   "Más": {
     "en": "More",
     "fr": "Plus",
@@ -16735,5 +16749,684 @@
     "pt-BR": "Você ganhou um cupom de demonstração para a equipe de {0}.",
     "de": "Du hast einen Demo-Gutschein für das Team von {0} gewonnen.",
     "zh-Hans": "你获得了一张面向 {0} 团队的演示优惠券。"
+  },
+  "Recarga de demostración: las pantallas de Yapo y Plun son simuladas y no se mueve dinero real. El saldo se guarda solo en este dispositivo.": {
+    "de": "Demo-Aufladung: Die Bildschirme von Yapo und Plun sind simuliert und es wird kein echtes Geld bewegt. Das Guthaben wird nur auf diesem Gerät gespeichert.",
+    "en": "Demo top-up: the Yapo and Plun screens are simulated and no real money moves. The balance is stored only on this device.",
+    "fr": "Recharge de démonstration : les écrans de Yapo et Plun sont simulés et aucun argent réel n'est déplacé. Le solde est enregistré uniquement sur cet appareil.",
+    "pt-BR": "Recarga de demonstração: as telas do Yapo e do Plun são simuladas e nenhum dinheiro real é movimentado. O saldo fica salvo somente neste dispositivo.",
+    "zh-Hans": "演示充值：Yapo 和 Plun 的界面均为模拟，不会动用真实资金。余额仅保存在此设备上。"
+  },
+  "RECARGAR CON": {
+    "de": "AUFLADEN MIT",
+    "en": "TOP UP WITH",
+    "fr": "RECHARGER AVEC",
+    "pt-BR": "RECARREGAR COM",
+    "zh-Hans": "充值方式"
+  },
+  "Desconectar Yapo": {
+    "de": "Yapo trennen",
+    "en": "Disconnect Yapo",
+    "fr": "Déconnecter Yapo",
+    "pt-BR": "Desconectar o Yapo",
+    "zh-Hans": "断开 Yapo"
+  },
+  "BILLETERA CONECTADA": {
+    "de": "VERBUNDENE WALLET",
+    "en": "CONNECTED WALLET",
+    "fr": "PORTEFEUILLE CONNECTÉ",
+    "pt-BR": "CARTEIRA CONECTADA",
+    "zh-Hans": "已连接的钱包"
+  },
+  "RutaUTP solo cobra las recargas que pides. Si desconectas Yapo, tendrás que aprobar la conexión otra vez.": {
+    "de": "RutaUTP bucht nur die Aufladungen ab, die Sie anfordern. Wenn Sie Yapo trennen, müssen Sie die Verbindung erneut bestätigen.",
+    "en": "RutaUTP only charges the top-ups you request. If you disconnect Yapo, you'll have to approve the connection again.",
+    "fr": "RutaUTP ne débite que les recharges que vous demandez. Si vous déconnectez Yapo, vous devrez approuver à nouveau la connexion.",
+    "pt-BR": "O RutaUTP só cobra as recargas que você pede. Se desconectar o Yapo, terá que aprovar a conexão de novo.",
+    "zh-Hans": "RutaUTP 只会收取你发起的充值。如果断开 Yapo，需要重新批准连接。"
+  },
+  "¿Desconectar Yapo?": {
+    "de": "Yapo trennen?",
+    "en": "Disconnect Yapo?",
+    "fr": "Déconnecter Yapo ?",
+    "pt-BR": "Desconectar o Yapo?",
+    "zh-Hans": "断开 Yapo？"
+  },
+  "Desconectar": {
+    "de": "Trennen",
+    "en": "Disconnect",
+    "fr": "Déconnecter",
+    "pt-BR": "Desconectar",
+    "zh-Hans": "断开"
+  },
+  "RutaUTP ya no podrá cobrar recargas en tu Yapo. Tu saldo y tus movimientos no cambian.": {
+    "de": "RutaUTP kann dann keine Aufladungen mehr über Ihr Yapo abbuchen. Ihr Guthaben und Ihre Umsätze bleiben unverändert.",
+    "en": "RutaUTP will no longer be able to charge top-ups to your Yapo. Your balance and activity don't change.",
+    "fr": "RutaUTP ne pourra plus débiter de recharges sur votre Yapo. Votre solde et vos opérations ne changent pas.",
+    "pt-BR": "O RutaUTP não poderá mais cobrar recargas no seu Yapo. Seu saldo e suas movimentações não mudam.",
+    "zh-Hans": "RutaUTP 将无法再通过你的 Yapo 收取充值费用。你的余额和交易记录不会改变。"
+  },
+  "Recargar con {0}": {
+    "de": "Mit {0} aufladen",
+    "en": "Top up with {0}",
+    "fr": "Recharger avec {0}",
+    "pt-BR": "Recarregar com {0}",
+    "zh-Hans": "使用 {0} 充值"
+  },
+  "Conectado · {0}": {
+    "de": "Verbunden · {0}",
+    "en": "Connected · {0}",
+    "fr": "Connecté · {0}",
+    "pt-BR": "Conectado · {0}",
+    "zh-Hans": "已连接 · {0}"
+  },
+  "Se conecta una vez": {
+    "de": "Wird einmal verbunden",
+    "en": "Connect it once",
+    "fr": "Se connecte une seule fois",
+    "pt-BR": "Conecta uma única vez",
+    "zh-Hans": "只需连接一次"
+  },
+  "Apruebas cada recarga en tu app": {
+    "de": "Sie bestätigen jede Aufladung in Ihrer App",
+    "en": "You approve each top-up in your app",
+    "fr": "Vous approuvez chaque recharge dans votre app",
+    "pt-BR": "Você aprova cada recarga no seu app",
+    "zh-Hans": "每次充值都在你的应用中批准"
+  },
+  "Yapo ya está conectado: la recarga se cobra al instante, sin salir de RutaUTP.": {
+    "de": "Yapo ist bereits verbunden: Die Aufladung wird sofort abgebucht, ohne RutaUTP zu verlassen.",
+    "en": "Yapo is already connected: the top-up is charged instantly, without leaving RutaUTP.",
+    "fr": "Yapo est déjà connecté : la recharge est débitée instantanément, sans quitter RutaUTP.",
+    "pt-BR": "O Yapo já está conectado: a recarga é cobrada na hora, sem sair do RutaUTP.",
+    "zh-Hans": "Yapo 已连接：充值会立即扣款，无需离开 RutaUTP。"
+  },
+  "La primera vez apruebas la conexión en Yapo. Después recargas con un toque.": {
+    "de": "Beim ersten Mal bestätigen Sie die Verbindung in Yapo. Danach laden Sie mit einem Tippen auf.",
+    "en": "The first time, you approve the connection in Yapo. After that, you top up with one tap.",
+    "fr": "La première fois, vous approuvez la connexion dans Yapo. Ensuite, vous rechargez d'un seul geste.",
+    "pt-BR": "Na primeira vez, você aprova a conexão no Yapo. Depois, recarrega com um toque.",
+    "zh-Hans": "第一次需要在 Yapo 中批准连接。之后轻点一下即可充值。"
+  },
+  "Te llega una solicitud a la app de tu banco y la confirmas allí. Tienes 3 minutos.": {
+    "de": "In der App Ihrer Bank kommt eine Anfrage an, die Sie dort bestätigen. Sie haben 3 Minuten Zeit.",
+    "en": "A request arrives in your bank's app and you confirm it there. You have 3 minutes.",
+    "fr": "Une demande arrive dans l'app de votre banque et vous la confirmez là-bas. Vous avez 3 minutes.",
+    "pt-BR": "Chega uma solicitação no app do seu banco e você a confirma lá. Você tem 3 minutos.",
+    "zh-Hans": "你的银行应用会收到一条请求，在那里确认即可。你有 3 分钟时间。"
+  },
+  "Recargando con Yapo…": {
+    "de": "Aufladen mit Yapo …",
+    "en": "Topping up with Yapo…",
+    "fr": "Recharge avec Yapo…",
+    "pt-BR": "Recarregando com o Yapo…",
+    "zh-Hans": "正在使用 Yapo 充值…"
+  },
+  "Conectar Yapo y recargar {0}": {
+    "de": "Yapo verbinden und {0} aufladen",
+    "en": "Connect Yapo and top up {0}",
+    "fr": "Connecter Yapo et recharger {0}",
+    "pt-BR": "Conectar o Yapo e recarregar {0}",
+    "zh-Hans": "连接 Yapo 并充值 {0}"
+  },
+  "Yapo desconectado.": {
+    "de": "Yapo getrennt.",
+    "en": "Yapo disconnected.",
+    "fr": "Yapo déconnecté.",
+    "pt-BR": "Yapo desconectado.",
+    "zh-Hans": "已断开 Yapo。"
+  },
+  "terminado en {0}": {
+    "de": "endet auf {0}",
+    "en": "ending in {0}",
+    "fr": "se terminant par {0}",
+    "pt-BR": "com final {0}",
+    "zh-Hans": "尾号 {0}"
+  },
+  "9 dígitos, empieza con 9": {
+    "de": "9 Ziffern, beginnt mit 9",
+    "en": "9 digits, starts with 9",
+    "fr": "9 chiffres, commence par 9",
+    "pt-BR": "9 dígitos, começa com 9",
+    "zh-Hans": "9 位数字，以 9 开头"
+  },
+  "Escribe los 9 dígitos de tu celular. Empieza con 9.": {
+    "de": "Geben Sie die 9 Ziffern Ihrer Handynummer ein. Sie beginnt mit 9.",
+    "en": "Enter the 9 digits of your phone number. It starts with 9.",
+    "fr": "Saisissez les 9 chiffres de votre numéro de mobile. Il commence par 9.",
+    "pt-BR": "Digite os 9 dígitos do seu celular. Começa com 9.",
+    "zh-Hans": "请输入你的 9 位手机号码，以 9 开头。"
+  },
+  "Conecta tu Yapo": {
+    "de": "Verbinden Sie Ihr Yapo",
+    "en": "Connect your Yapo",
+    "fr": "Connectez votre Yapo",
+    "pt-BR": "Conecte seu Yapo",
+    "zh-Hans": "连接你的 Yapo"
+  },
+  "Lo haces una sola vez. Después, cada recarga se cobra con un toque y sin salir de RutaUTP.": {
+    "de": "Das machen Sie nur einmal. Danach wird jede Aufladung mit einem Tippen abgebucht, ohne RutaUTP zu verlassen.",
+    "en": "You only do this once. After that, each top-up is charged with one tap, without leaving RutaUTP.",
+    "fr": "Vous ne le faites qu'une fois. Ensuite, chaque recharge est débitée d'un seul geste, sans quitter RutaUTP.",
+    "pt-BR": "Você faz isso uma única vez. Depois, cada recarga é cobrada com um toque, sem sair do RutaUTP.",
+    "zh-Hans": "只需操作一次。之后每次充值轻点一下即可扣款，无需离开 RutaUTP。"
+  },
+  "Rechazaste la conexión en Yapo. No se cobró nada.": {
+    "de": "Sie haben die Verbindung in Yapo abgelehnt. Es wurde nichts abgebucht.",
+    "en": "You declined the connection in Yapo. Nothing was charged.",
+    "fr": "Vous avez refusé la connexion dans Yapo. Rien n'a été débité.",
+    "pt-BR": "Você recusou a conexão no Yapo. Nada foi cobrado.",
+    "zh-Hans": "你已在 Yapo 中拒绝连接。未产生任何扣款。"
+  },
+  "Celular de Yapo": {
+    "de": "Yapo-Handynummer",
+    "en": "Yapo phone number",
+    "fr": "Numéro de mobile Yapo",
+    "pt-BR": "Celular do Yapo",
+    "zh-Hans": "Yapo 手机号"
+  },
+  "CELULAR DE YAPO": {
+    "de": "YAPO-HANDYNUMMER",
+    "en": "YAPO PHONE NUMBER",
+    "fr": "NUMÉRO DE MOBILE YAPO",
+    "pt-BR": "CELULAR DO YAPO",
+    "zh-Hans": "Yapo 手机号"
+  },
+  "Es el número con el que entras a Yapo.": {
+    "de": "Das ist die Nummer, mit der Sie sich bei Yapo anmelden.",
+    "en": "It's the number you use to sign in to Yapo.",
+    "fr": "C'est le numéro avec lequel vous vous connectez à Yapo.",
+    "pt-BR": "É o número com que você entra no Yapo.",
+    "zh-Hans": "即你登录 Yapo 时使用的号码。"
+  },
+  "RutaUTP solo cobra las recargas que tú pides.": {
+    "de": "RutaUTP bucht nur die Aufladungen ab, die Sie anfordern.",
+    "en": "RutaUTP only charges the top-ups you request.",
+    "fr": "RutaUTP ne débite que les recharges que vous demandez.",
+    "pt-BR": "O RutaUTP só cobra as recargas que você pede.",
+    "zh-Hans": "RutaUTP 只收取你发起的充值。"
+  },
+  "Yapo te avisa de cada cobro.": {
+    "de": "Yapo benachrichtigt Sie über jede Abbuchung.",
+    "en": "Yapo notifies you of every charge.",
+    "fr": "Yapo vous prévient à chaque débit.",
+    "pt-BR": "O Yapo avisa você de cada cobrança.",
+    "zh-Hans": "每次扣款 Yapo 都会通知你。"
+  },
+  "Puedes desconectarlo cuando quieras.": {
+    "de": "Sie können die Verbindung jederzeit trennen.",
+    "en": "You can disconnect it whenever you want.",
+    "fr": "Vous pouvez le déconnecter quand vous voulez.",
+    "pt-BR": "Você pode desconectá-lo quando quiser.",
+    "zh-Hans": "你可以随时断开连接。"
+  },
+  "AL CONECTAR YAPO": {
+    "de": "WENN SIE YAPO VERBINDEN",
+    "en": "WHEN YOU CONNECT YAPO",
+    "fr": "EN CONNECTANT YAPO",
+    "pt-BR": "AO CONECTAR O YAPO",
+    "zh-Hans": "连接 Yapo 后"
+  },
+  "Continuar en Yapo": {
+    "de": "In Yapo fortfahren",
+    "en": "Continue in Yapo",
+    "fr": "Continuer dans Yapo",
+    "pt-BR": "Continuar no Yapo",
+    "zh-Hans": "在 Yapo 中继续"
+  },
+  "Primera recarga: {0}. Simulación: se abre una pantalla de ejemplo de Yapo dentro de RutaUTP y no se mueve dinero.": {
+    "de": "Erste Aufladung: {0}. Simulation: In RutaUTP öffnet sich ein Beispielbildschirm von Yapo und es wird kein Geld bewegt.",
+    "en": "First top-up: {0}. Simulation: a sample Yapo screen opens inside RutaUTP and no money moves.",
+    "fr": "Première recharge : {0}. Simulation : un écran d'exemple de Yapo s'ouvre dans RutaUTP et aucun argent n'est déplacé.",
+    "pt-BR": "Primeira recarga: {0}. Simulação: abre uma tela de exemplo do Yapo dentro do RutaUTP e nenhum dinheiro é movimentado.",
+    "zh-Hans": "首次充值：{0}。模拟：将在 RutaUTP 内打开 Yapo 的示例界面，不会动用资金。"
+  },
+  "Conectar Yapo": {
+    "de": "Yapo verbinden",
+    "en": "Connect Yapo",
+    "fr": "Connecter Yapo",
+    "pt-BR": "Conectar Yapo",
+    "zh-Hans": "连接 Yapo"
+  },
+  "Recargar con Plun": {
+    "de": "Mit Plun aufladen",
+    "en": "Top up with Plun",
+    "fr": "Recharger avec Plun",
+    "pt-BR": "Recarregar com Plun",
+    "zh-Hans": "使用 Plun 充值"
+  },
+  "Paga desde la app de tu banco": {
+    "de": "Bezahlen Sie in der App Ihrer Bank",
+    "en": "Pay from your bank's app",
+    "fr": "Payez depuis l'app de votre banque",
+    "pt-BR": "Pague pelo app do seu banco",
+    "zh-Hans": "在你的银行应用中付款"
+  },
+  "Aprueba la recarga en Plun": {
+    "de": "Bestätigen Sie die Aufladung in Plun",
+    "en": "Approve the top-up in Plun",
+    "fr": "Approuvez la recharge dans Plun",
+    "pt-BR": "Aprove a recarga no Plun",
+    "zh-Hans": "在 Plun 中批准充值"
+  },
+  "La solicitud venció": {
+    "de": "Die Anfrage ist abgelaufen",
+    "en": "The request expired",
+    "fr": "La demande a expiré",
+    "pt-BR": "A solicitação expirou",
+    "zh-Hans": "请求已过期"
+  },
+  "Rechazaste la solicitud": {
+    "de": "Sie haben die Anfrage abgelehnt",
+    "en": "You declined the request",
+    "fr": "Vous avez refusé la demande",
+    "pt-BR": "Você recusou a solicitação",
+    "zh-Hans": "你已拒绝请求"
+  },
+  "Te enviaremos una solicitud de pago de {0}. La confirmas en Plun, dentro de la app de tu banco.": {
+    "de": "Wir senden Ihnen eine Zahlungsanfrage über {0}. Sie bestätigen sie in Plun, in der App Ihrer Bank.",
+    "en": "We'll send you a payment request for {0}. You confirm it in Plun, inside your bank's app.",
+    "fr": "Nous vous enverrons une demande de paiement de {0}. Vous la confirmez dans Plun, dans l'app de votre banque.",
+    "pt-BR": "Vamos enviar uma solicitação de pagamento de {0}. Você confirma no Plun, dentro do app do seu banco.",
+    "zh-Hans": "我们会向你发送一笔 {0} 的付款请求。你在银行应用内的 Plun 中确认即可。"
+  },
+  "Enviamos la solicitud al {0}. Tienes 3 minutos para confirmarla.": {
+    "de": "Wir haben die Anfrage an {0} gesendet. Sie haben 3 Minuten Zeit, sie zu bestätigen.",
+    "en": "We sent the request to {0}. You have 3 minutes to confirm it.",
+    "fr": "Nous avons envoyé la demande au {0}. Vous avez 3 minutes pour la confirmer.",
+    "pt-BR": "Enviamos a solicitação para o {0}. Você tem 3 minutos para confirmá-la.",
+    "zh-Hans": "请求已发送至 {0}。你有 3 分钟时间确认。"
+  },
+  "Pasaron 3 minutos sin confirmarla. No se cobró nada.": {
+    "de": "3 Minuten sind ohne Bestätigung vergangen. Es wurde nichts abgebucht.",
+    "en": "3 minutes passed without confirming it. Nothing was charged.",
+    "fr": "3 minutes se sont écoulées sans confirmation. Rien n'a été débité.",
+    "pt-BR": "Passaram 3 minutos sem a confirmação. Nada foi cobrado.",
+    "zh-Hans": "已过 3 分钟仍未确认。未产生任何扣款。"
+  },
+  "No se cobró nada. Puedes enviar otra solicitud cuando quieras.": {
+    "de": "Es wurde nichts abgebucht. Sie können jederzeit eine neue Anfrage senden.",
+    "en": "Nothing was charged. You can send another request whenever you want.",
+    "fr": "Rien n'a été débité. Vous pouvez envoyer une autre demande quand vous voulez.",
+    "pt-BR": "Nada foi cobrado. Você pode enviar outra solicitação quando quiser.",
+    "zh-Hans": "未产生任何扣款。你可以随时发送新的请求。"
+  },
+  "Celular afiliado a Plun": {
+    "de": "Mit Plun verknüpfte Handynummer",
+    "en": "Phone number linked to Plun",
+    "fr": "Numéro de mobile associé à Plun",
+    "pt-BR": "Celular cadastrado no Plun",
+    "zh-Hans": "绑定 Plun 的手机号"
+  },
+  "CELULAR AFILIADO A PLUN": {
+    "de": "MIT PLUN VERKNÜPFTE HANDYNUMMER",
+    "en": "PHONE NUMBER LINKED TO PLUN",
+    "fr": "NUMÉRO DE MOBILE ASSOCIÉ À PLUN",
+    "pt-BR": "CELULAR CADASTRADO NO PLUN",
+    "zh-Hans": "绑定 Plun 的手机号"
+  },
+  "Es el número que registraste en Plun, dentro de la app de tu banco.": {
+    "de": "Das ist die Nummer, die Sie in Plun in der App Ihrer Bank hinterlegt haben.",
+    "en": "It's the number you registered in Plun, inside your bank's app.",
+    "fr": "C'est le numéro que vous avez enregistré dans Plun, dans l'app de votre banque.",
+    "pt-BR": "É o número que você cadastrou no Plun, dentro do app do seu banco.",
+    "zh-Hans": "即你在银行应用内的 Plun 中登记的号码。"
+  },
+  "Enviar solicitud de {0}": {
+    "de": "Anfrage über {0} senden",
+    "en": "Send request for {0}",
+    "fr": "Envoyer une demande de {0}",
+    "pt-BR": "Enviar solicitação de {0}",
+    "zh-Hans": "发送 {0} 的请求"
+  },
+  "Simulación: la solicitud y la pantalla de Plun son de ejemplo y no se mueve dinero.": {
+    "de": "Simulation: Die Anfrage und der Plun-Bildschirm sind Beispiele und es wird kein Geld bewegt.",
+    "en": "Simulation: the request and the Plun screen are samples and no money moves.",
+    "fr": "Simulation : la demande et l'écran de Plun sont des exemples et aucun argent n'est déplacé.",
+    "pt-BR": "Simulação: a solicitação e a tela do Plun são de exemplo e nenhum dinheiro é movimentado.",
+    "zh-Hans": "模拟：请求和 Plun 界面均为示例，不会动用资金。"
+  },
+  "Vence en": {
+    "de": "Läuft ab in",
+    "en": "Expires in",
+    "fr": "Expire dans",
+    "pt-BR": "Expira em",
+    "zh-Hans": "剩余时间"
+  },
+  "ASÍ TE LLEGA EL AVISO": {
+    "de": "SO KOMMT DIE BENACHRICHTIGUNG AN",
+    "en": "THIS IS HOW THE ALERT ARRIVES",
+    "fr": "VOICI COMMENT ARRIVE L'ALERTE",
+    "pt-BR": "É ASSIM QUE O AVISO CHEGA",
+    "zh-Hans": "通知样式"
+  },
+  "Abre el aviso de Plun o entra a Plun en la app de tu banco.": {
+    "de": "Öffnen Sie die Plun-Benachrichtigung oder gehen Sie in der App Ihrer Bank zu Plun.",
+    "en": "Open the Plun alert or go to Plun in your bank's app.",
+    "fr": "Ouvrez l'alerte de Plun ou allez dans Plun depuis l'app de votre banque.",
+    "pt-BR": "Abra o aviso do Plun ou entre no Plun pelo app do seu banco.",
+    "zh-Hans": "打开 Plun 通知，或在银行应用中进入 Plun。"
+  },
+  "Revisa que el monto sea {0} y que lo pida RutaUTP.": {
+    "de": "Prüfen Sie, ob der Betrag {0} beträgt und ob RutaUTP ihn anfordert.",
+    "en": "Check that the amount is {0} and that RutaUTP is requesting it.",
+    "fr": "Vérifiez que le montant est de {0} et que c'est RutaUTP qui le demande.",
+    "pt-BR": "Confira se o valor é {0} e se quem pede é o RutaUTP.",
+    "zh-Hans": "确认金额为 {0}，且由 RutaUTP 发起。"
+  },
+  "Confírmalo con tu clave o token.": {
+    "de": "Bestätigen Sie mit Ihrer PIN oder Ihrem Token.",
+    "en": "Confirm it with your PIN or token.",
+    "fr": "Confirmez avec votre code ou votre token.",
+    "pt-BR": "Confirme com sua senha ou token.",
+    "zh-Hans": "使用密码或令牌确认。"
+  },
+  "EN LA APP DE TU BANCO": {
+    "de": "IN DER APP IHRER BANK",
+    "en": "IN YOUR BANK'S APP",
+    "fr": "DANS L'APP DE VOTRE BANQUE",
+    "pt-BR": "NO APP DO SEU BANCO",
+    "zh-Hans": "在你的银行应用中"
+  },
+  "Abrir Plun (simulación)": {
+    "de": "Plun öffnen (Simulation)",
+    "en": "Open Plun (simulation)",
+    "fr": "Ouvrir Plun (simulation)",
+    "pt-BR": "Abrir o Plun (simulação)",
+    "zh-Hans": "打开 Plun（模拟）"
+  },
+  "Cancelar solicitud": {
+    "de": "Anfrage abbrechen",
+    "en": "Cancel request",
+    "fr": "Annuler la demande",
+    "pt-BR": "Cancelar solicitação",
+    "zh-Hans": "取消请求"
+  },
+  "Enviar otra solicitud": {
+    "de": "Neue Anfrage senden",
+    "en": "Send another request",
+    "fr": "Envoyer une autre demande",
+    "pt-BR": "Enviar outra solicitação",
+    "zh-Hans": "再次发送请求"
+  },
+  "Cambiar celular": {
+    "de": "Handynummer ändern",
+    "en": "Change phone number",
+    "fr": "Changer de numéro",
+    "pt-BR": "Trocar celular",
+    "zh-Hans": "更换手机号"
+  },
+  "ahora": {
+    "de": "jetzt",
+    "en": "now",
+    "fr": "maintenant",
+    "pt-BR": "agora",
+    "zh-Hans": "现在"
+  },
+  "Solicitud de pago": {
+    "de": "Zahlungsanfrage",
+    "en": "Payment request",
+    "fr": "Demande de paiement",
+    "pt-BR": "Solicitação de pagamento",
+    "zh-Hans": "付款请求"
+  },
+  "RutaUTP te pide {0}. Toca para revisarla.": {
+    "de": "RutaUTP fordert {0} an. Tippen Sie, um die Anfrage zu prüfen.",
+    "en": "RutaUTP is requesting {0}. Tap to review it.",
+    "fr": "RutaUTP vous demande {0}. Touchez pour la vérifier.",
+    "pt-BR": "O RutaUTP está pedindo {0}. Toque para revisar.",
+    "zh-Hans": "RutaUTP 向你请求 {0}。轻点查看。"
+  },
+  "Aviso de ejemplo de Plun: RutaUTP te pide {0}": {
+    "de": "Beispielbenachrichtigung von Plun: RutaUTP fordert {0} an",
+    "en": "Sample Plun alert: RutaUTP is requesting {0}",
+    "fr": "Alerte d'exemple de Plun : RutaUTP vous demande {0}",
+    "pt-BR": "Aviso de exemplo do Plun: o RutaUTP está pedindo {0}",
+    "zh-Hans": "Plun 示例通知：RutaUTP 向你请求 {0}"
+  },
+  "Abre la simulación de Plun": {
+    "de": "Öffnet die Plun-Simulation",
+    "en": "Opens the Plun simulation",
+    "fr": "Ouvre la simulation de Plun",
+    "pt-BR": "Abre a simulação do Plun",
+    "zh-Hans": "打开 Plun 模拟界面"
+  },
+  "Solicitud enviada a Plun.": {
+    "de": "Anfrage an Plun gesendet.",
+    "en": "Request sent to Plun.",
+    "fr": "Demande envoyée à Plun.",
+    "pt-BR": "Solicitação enviada ao Plun.",
+    "zh-Hans": "请求已发送至 Plun。"
+  },
+  "Solicitud cancelada. No se cobró nada.": {
+    "de": "Anfrage abgebrochen. Es wurde nichts abgebucht.",
+    "en": "Request canceled. Nothing was charged.",
+    "fr": "Demande annulée. Rien n'a été débité.",
+    "pt-BR": "Solicitação cancelada. Nada foi cobrado.",
+    "zh-Hans": "请求已取消。未产生任何扣款。"
+  },
+  "Llegó el aviso de Plun.": {
+    "de": "Die Plun-Benachrichtigung ist angekommen.",
+    "en": "The Plun alert arrived.",
+    "fr": "L'alerte de Plun est arrivée.",
+    "pt-BR": "O aviso do Plun chegou.",
+    "zh-Hans": "已收到 Plun 通知。"
+  },
+  "La solicitud venció. No se cobró nada.": {
+    "de": "Die Anfrage ist abgelaufen. Es wurde nichts abgebucht.",
+    "en": "The request expired. Nothing was charged.",
+    "fr": "La demande a expiré. Rien n'a été débité.",
+    "pt-BR": "A solicitação expirou. Nada foi cobrado.",
+    "zh-Hans": "请求已过期。未产生任何扣款。"
+  },
+  "Rechazaste la solicitud. No se cobró nada.": {
+    "de": "Sie haben die Anfrage abgelehnt. Es wurde nichts abgebucht.",
+    "en": "You declined the request. Nothing was charged.",
+    "fr": "Vous avez refusé la demande. Rien n'a été débité.",
+    "pt-BR": "Você recusou a solicitação. Nada foi cobrado.",
+    "zh-Hans": "你已拒绝请求。未产生任何扣款。"
+  },
+  "Constancia": {
+    "de": "Beleg",
+    "en": "Receipt",
+    "fr": "Reçu",
+    "pt-BR": "Comprovante",
+    "zh-Hans": "凭证"
+  },
+  "Recarga simulada": {
+    "de": "Simulierte Aufladung",
+    "en": "Simulated top-up",
+    "fr": "Recharge simulée",
+    "pt-BR": "Recarga simulada",
+    "zh-Hans": "模拟充值"
+  },
+  "Recargado con {0}": {
+    "de": "Aufgeladen mit {0}",
+    "en": "Topped up with {0}",
+    "fr": "Rechargé avec {0}",
+    "pt-BR": "Recarregado com {0}",
+    "zh-Hans": "已通过 {0} 充值"
+  },
+  "Nuevo saldo": {
+    "de": "Neues Guthaben",
+    "en": "New balance",
+    "fr": "Nouveau solde",
+    "pt-BR": "Novo saldo",
+    "zh-Hans": "新余额"
+  },
+  "Esta solicitud venció. Vuelve a RutaUTP para pedir otra.": {
+    "de": "Diese Anfrage ist abgelaufen. Kehren Sie zu RutaUTP zurück, um eine neue anzufordern.",
+    "en": "This request expired. Go back to RutaUTP to ask for another one.",
+    "fr": "Cette demande a expiré. Revenez à RutaUTP pour en demander une autre.",
+    "pt-BR": "Esta solicitação expirou. Volte ao RutaUTP para pedir outra.",
+    "zh-Hans": "此请求已过期。请返回 RutaUTP 重新发起。"
+  },
+  "Volver a RutaUTP sin responder": {
+    "de": "Ohne Antwort zu RutaUTP zurückkehren",
+    "en": "Back to RutaUTP without answering",
+    "fr": "Revenir à RutaUTP sans répondre",
+    "pt-BR": "Voltar ao RutaUTP sem responder",
+    "zh-Hans": "不作回应，返回 RutaUTP"
+  },
+  "Aprobar compras": {
+    "de": "Käufe bestätigen",
+    "en": "Approve purchases",
+    "fr": "Approuver des achats",
+    "pt-BR": "Aprovar compras",
+    "zh-Hans": "批准购买"
+  },
+  "Revisa quién quiere conectarse a tu {0}.": {
+    "de": "Prüfen Sie, wer sich mit Ihrem {0} verbinden möchte.",
+    "en": "Review who wants to connect to your {0}.",
+    "fr": "Vérifiez qui veut se connecter à votre {0}.",
+    "pt-BR": "Confira quem quer se conectar ao seu {0}.",
+    "zh-Hans": "查看谁想连接你的 {0}。"
+  },
+  "{0} en la app de tu banco": {
+    "de": "{0} in der App Ihrer Bank",
+    "en": "{0} in your bank's app",
+    "fr": "{0} dans l'app de votre banque",
+    "pt-BR": "{0} no app do seu banco",
+    "zh-Hans": "银行应用中的 {0}"
+  },
+  "RutaUTP quiere conectarse a tu {0}": {
+    "de": "RutaUTP möchte sich mit Ihrem {0} verbinden",
+    "en": "RutaUTP wants to connect to your {0}",
+    "fr": "RutaUTP veut se connecter à votre {0}",
+    "pt-BR": "O RutaUTP quer se conectar ao seu {0}",
+    "zh-Hans": "RutaUTP 想要连接你的 {0}"
+  },
+  "RutaUTP te pide un pago": {
+    "de": "RutaUTP fordert eine Zahlung an",
+    "en": "RutaUTP is requesting a payment",
+    "fr": "RutaUTP vous demande un paiement",
+    "pt-BR": "O RutaUTP está pedindo um pagamento",
+    "zh-Hans": "RutaUTP 向你发起付款请求"
+  },
+  "Podrá cobrarte las recargas de saldo que pidas en su app.": {
+    "de": "Es kann Ihnen die Guthabenaufladungen abbuchen, die Sie in seiner App anfordern.",
+    "en": "It will be able to charge you for the balance top-ups you request in its app.",
+    "fr": "L'app pourra vous débiter les recharges de solde que vous y demandez.",
+    "pt-BR": "Ele poderá cobrar as recargas de saldo que você pedir no app dele.",
+    "zh-Hans": "它可以收取你在其应用中发起的余额充值费用。"
+  },
+  "Recarga de saldo para pasajes": {
+    "de": "Guthabenaufladung für Fahrten",
+    "en": "Balance top-up for fares",
+    "fr": "Recharge de solde pour les trajets",
+    "pt-BR": "Recarga de saldo para passagens",
+    "zh-Hans": "车费余额充值"
+  },
+  "Comercio": {
+    "de": "Händler",
+    "en": "Merchant",
+    "fr": "Commerçant",
+    "pt-BR": "Estabelecimento",
+    "zh-Hans": "商户"
+  },
+  "Primera recarga": {
+    "de": "Erste Aufladung",
+    "en": "First top-up",
+    "fr": "Première recharge",
+    "pt-BR": "Primeira recarga",
+    "zh-Hans": "首次充值"
+  },
+  "Monto": {
+    "de": "Betrag",
+    "en": "Amount",
+    "fr": "Montant",
+    "pt-BR": "Valor",
+    "zh-Hans": "金额"
+  },
+  "Cuenta de cargo": {
+    "de": "Belastungskonto",
+    "en": "Debit account",
+    "fr": "Compte débité",
+    "pt-BR": "Conta de débito",
+    "zh-Hans": "扣款账户"
+  },
+  "Ahorros •••• 4821": {
+    "de": "Sparkonto •••• 4821",
+    "en": "Savings •••• 4821",
+    "fr": "Épargne •••• 4821",
+    "pt-BR": "Poupança •••• 4821",
+    "zh-Hans": "储蓄账户 •••• 4821"
+  },
+  "Ahorros terminada en 4821": {
+    "de": "Sparkonto, endet auf 4821",
+    "en": "Savings ending in 4821",
+    "fr": "Épargne se terminant par 4821",
+    "pt-BR": "Poupança com final 4821",
+    "zh-Hans": "尾号 4821 的储蓄账户"
+  },
+  "Si apruebas, RutaUTP aparecerá en tus conexiones de {0} y podrás quitarla cuando quieras.": {
+    "de": "Wenn Sie zustimmen, erscheint RutaUTP in Ihren {0}-Verbindungen und Sie können es jederzeit entfernen.",
+    "en": "If you approve, RutaUTP will appear in your {0} connections and you can remove it whenever you want.",
+    "fr": "Si vous approuvez, RutaUTP apparaîtra dans vos connexions {0} et vous pourrez la retirer quand vous voulez.",
+    "pt-BR": "Se você aprovar, o RutaUTP aparecerá nas suas conexões do {0} e você poderá removê-lo quando quiser.",
+    "zh-Hans": "批准后，RutaUTP 将出现在你的 {0} 连接中，你可以随时移除。"
+  },
+  "En la app real confirmarías con tu clave o token del banco.": {
+    "de": "In der echten App würden Sie mit der PIN oder dem Token Ihrer Bank bestätigen.",
+    "en": "In the real app you'd confirm with your bank PIN or token.",
+    "fr": "Dans la vraie app, vous confirmeriez avec votre code ou votre token bancaire.",
+    "pt-BR": "No app real, você confirmaria com a senha ou o token do banco.",
+    "zh-Hans": "在真实应用中，你需要使用银行密码或令牌确认。"
+  },
+  "Pantalla de ejemplo dentro de RutaUTP: no es la app de {0} y no mueve dinero.": {
+    "de": "Beispielbildschirm in RutaUTP: Das ist nicht die {0}-App und es wird kein Geld bewegt.",
+    "en": "Sample screen inside RutaUTP: it isn't the {0} app and it doesn't move money.",
+    "fr": "Écran d'exemple dans RutaUTP : ce n'est pas l'app {0} et aucun argent n'est déplacé.",
+    "pt-BR": "Tela de exemplo dentro do RutaUTP: não é o app do {0} e não movimenta dinheiro.",
+    "zh-Hans": "RutaUTP 内的示例界面：并非 {0} 应用，不会动用资金。"
+  },
+  "Conectando…": {
+    "de": "Wird verbunden …",
+    "en": "Connecting…",
+    "fr": "Connexion…",
+    "pt-BR": "Conectando…",
+    "zh-Hans": "正在连接…"
+  },
+  "Confirmando…": {
+    "de": "Wird bestätigt …",
+    "en": "Confirming…",
+    "fr": "Confirmation…",
+    "pt-BR": "Confirmando…",
+    "zh-Hans": "正在确认…"
+  },
+  "Aprobar conexión": {
+    "de": "Verbindung bestätigen",
+    "en": "Approve connection",
+    "fr": "Approuver la connexion",
+    "pt-BR": "Aprovar conexão",
+    "zh-Hans": "批准连接"
+  },
+  "Confirmar pago": {
+    "de": "Zahlung bestätigen",
+    "en": "Confirm payment",
+    "fr": "Confirmer le paiement",
+    "pt-BR": "Confirmar pagamento",
+    "zh-Hans": "确认付款"
+  },
+  "Rechazar": {
+    "de": "Ablehnen",
+    "en": "Decline",
+    "fr": "Refuser",
+    "pt-BR": "Recusar",
+    "zh-Hans": "拒绝"
+  },
+  "La solicitud venció.": {
+    "de": "Die Anfrage ist abgelaufen.",
+    "en": "The request expired.",
+    "fr": "La demande a expiré.",
+    "pt-BR": "A solicitação expirou.",
+    "zh-Hans": "请求已过期。"
+  },
+  "Recarga con {0}": {
+    "de": "Aufladung mit {0}",
+    "en": "Top-up with {0}",
+    "fr": "Recharge avec {0}",
+    "pt-BR": "Recarga com {0}",
+    "zh-Hans": "通过 {0} 充值"
   }
 }

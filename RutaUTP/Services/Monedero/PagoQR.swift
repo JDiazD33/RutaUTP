@@ -2,7 +2,7 @@
 //  PagoQR.swift
 //  RutaUTP
 //
-//  Carga útil y dibujo del QR de cobro del monedero.
+//  Carga útil del QR de cobro de demostración y lectura de los QR de pago.
 //
 //  La carga útil es **texto plano legible**: la primera línea dice a qué
 //  billetera pertenece la cuenta (`DEMO YAPO`, `DEMO PLUN`) y debajo van los
@@ -24,15 +24,13 @@
 //
 //  Las billeteras son propias («Yapo», «Plun») y `cuentaDemo` (titular y
 //  celular) es inventada, así que ninguna app de pagos va a leer este QR como un
-//  cobro. La interfaz lo dice en pantalla.
+//  cobro. La app ya no lo muestra para recibir dinero: un pasajero solo paga.
+//  Queda como código de ejemplo del lector y como base de las pruebas.
 //  ─────────────────────────────────────────────────────────────────────────
 //
 
 import Foundation
-import CoreImage
-import CoreImage.CIFilterBuiltins
 import SwiftUI
-import UIKit
 
 /// Billetera con la que se cobra o se paga.
 ///
@@ -86,25 +84,6 @@ struct CuentaCobro: Equatable {
     var celular: String
     var ciudad: String
     var billetera: BilleteraPago
-
-    /// Celular agrupado de tres en tres: "999888777" → "999 888 777".
-    var celularLegible: String {
-        let digitos = String(celular.filter { $0.isNumber })
-
-        guard !digitos.isEmpty else { return "" }
-
-        var grupos: [String] = []
-        var indice = digitos.startIndex
-
-        while indice < digitos.endIndex {
-            let fin = digitos.index(indice, offsetBy: 3, limitedBy: digitos.endIndex)
-                ?? digitos.endIndex
-            grupos.append(String(digitos[indice..<fin]))
-            indice = fin
-        }
-
-        return grupos.joined(separator: " ")
-    }
 }
 
 enum PagoQR {
@@ -161,30 +140,6 @@ enum PagoQR {
         texto
             .folding(options: [.diacriticInsensitive, .widthInsensitive], locale: nil)
             .filter { $0.isASCII }
-    }
-
-    // MARK: - Dibujo
-
-    /// Dibuja la carga útil como QR.
-    ///
-    /// - Parameter escala: píxeles por módulo. Con 12 sale una imagen de unos
-    ///   500 px, de sobra para pantalla y para imprimir.
-    static func imagen(_ cargaUtil: String, escala: CGFloat = 12) -> UIImage? {
-        let filtro = CIFilter.qrCodeGenerator()
-        filtro.message = Data(cargaUtil.utf8)
-        // Nivel Q (25 % de recuperación): aguanta mejor una pantalla con brillo
-        // o un lector algo torcido que el nivel M.
-        filtro.correctionLevel = "Q"
-
-        guard let salida = filtro.outputImage else { return nil }
-
-        let escalada = salida.transformed(by: CGAffineTransform(scaleX: escala, y: escala))
-
-        guard let cg = CIContext().createCGImage(escalada, from: escalada.extent) else {
-            return nil
-        }
-
-        return UIImage(cgImage: cg)
     }
 
     // MARK: - Lectura

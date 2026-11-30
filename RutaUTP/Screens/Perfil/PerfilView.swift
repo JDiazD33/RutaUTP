@@ -43,7 +43,7 @@ struct PerfilView: View {
     //  CORREGIDO V3: estado para Wallet
     @State private var showTarjetaSheet: Bool = false
     @State private var showRecargarSaldo: Bool = false
-    @State private var showQRPasaje: Bool = false
+    @State private var showPagarConQR: Bool = false
     @State private var showCarneDigital: Bool = false
     @State private var showCarnetScanner: Bool = false
     @State private var empresaDelCarnet: TematicaEmpresa = .utp
@@ -118,7 +118,7 @@ struct PerfilView: View {
                 showCarneDigital = true
             }
             // Monedero: permite mirar sus hojas sin navegar hasta ellas.
-            if ProcessInfo.processInfo.arguments.contains("--qr") { showQRPasaje = true }
+            if ProcessInfo.processInfo.arguments.contains("--qr") { showPagarConQR = true }
             if ProcessInfo.processInfo.arguments.contains("--recargar") { showRecargarSaldo = true }
             #endif
         }
@@ -173,15 +173,21 @@ struct PerfilView: View {
             .presentationDetents([.large])
         }
         // Monedero: saldo propio de la app. Recarga y cobro simulados.
+        // Altura completa: la recarga apila pasos (conectar, solicitud,
+        // constancia) y a media altura quedarían cortados.
         .sheet(isPresented: $showRecargarSaldo) {
             RecargarSaldoSheet(store: monederoStore)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $showQRPasaje) {
-            QRPasajeSheet(store: monederoStore)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
+        }
+        // Pagar con QR abre directo el lector, como en las apps de billetera y
+        // de bancos. Un pasajero paga el pasaje, no cobra: por eso aquí no hay
+        // un QR propio para recibir dinero.
+        .fullScreenCover(isPresented: $showPagarConQR) {
+            EscanerQRView(errorPago: { monederoStore.errorParaCobrarPasaje($0) }) { importe in
+                monederoStore.cobrarPasaje(importe)
+            }
+            .seguirTemaForzado()
         }
         // Sheet del Carné Digital (identificación con código de barras)
         .sheet(isPresented: $showCarneDigital) {
@@ -323,7 +329,7 @@ struct PerfilView: View {
 
             MonederoCard(store: monederoStore,
                          onRecargar: { showRecargarSaldo = true },
-                         onMostrarQR: { showQRPasaje = true },
+                         onPagarConQR: { showPagarConQR = true },
                          empresa: empresa)
 
             grupoFilas {

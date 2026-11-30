@@ -13,6 +13,11 @@
 //  donde no hay cámara (el simulador) o el permiso está denegado, se ofrece
 //  leer un código de ejemplo, para que el flujo de pago se pueda probar igual.
 //
+//  Como en las apps de billetera y de bancos, el QR también se puede elegir
+//  desde Fotos (una captura que mandó el cobrador, por ejemplo). Eso no usa la
+//  cámara, así que se ofrece también sin permiso o sin cámara. Fotos se abre
+//  con el selector del sistema, que no pide permiso de acceso a la fototeca.
+//
 
 import SwiftUI
 import UIKit
@@ -37,24 +42,43 @@ struct EscanerQRView: View {
     @AccessibilityFocusState(for: .voiceOver) private var enfocarResultado: Bool
     @StateObject private var modelo = EscanerQRModel()
     @State private var mensajePago: String?
+    @State private var elegirFoto = false
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            ZStack {
+                Color.black.ignoresSafeArea()
 
-            if modelo.estado == .listo {
-                VistaPreviaQR(sesion: modelo.camara.sesion)
-                    .ignoresSafeArea()
+                if modelo.estado == .listo {
+                    VistaPreviaQR(sesion: modelo.camara.sesion)
+                        .ignoresSafeArea()
 
-                ventanaDeEscaneo
+                    ventanaDeEscaneo
+                }
+
+                VStack(spacing: 0) {
+                    barraSuperior
+                    Spacer(minLength: 0)
+                    panelInferior
+                }
             }
+            // Con la constancia encima, VoiceOver no debe recorrer el lector.
+            .accessibilityHidden(modelo.constancia != nil)
 
-            VStack(spacing: 0) {
-                barraSuperior
-                Spacer(minLength: 0)
-                panelInferior
+            // Tras pagar, como en las billeteras: la constancia ocupa la
+            // pantalla. «Listo» vuelve al perfil y «Escanear otro», a la cámara.
+            if let constancia = modelo.constancia {
+                ConstanciaPagoView(constancia: constancia) {
+                    dismiss()
+                } alEscanearOtro: {
+                    mensajePago = nil
+                    modelo.reanudar()
+                }
+                // Fundido, sin desplazamiento: vale también con Reducir movimiento.
+                .transition(.opacity)
             }
         }
+        .animation(.easeInOut(duration: 0.25), value: modelo.constancia?.id)
         .task { await modelo.comenzar() }
         .onDisappear { modelo.detener() }
         .onChange(of: modelo.resultado?.id) { _, id in
@@ -63,6 +87,15 @@ struct EscanerQRView: View {
         .onChange(of: mensajePago) { _, mensaje in
             guard voiceOverOn, scenePhase == .active, let mensaje else { return }
             AccesibilidadIdioma.anunciar(mensaje)
+        }
+        .onChange(of: modelo.avisoFoto) { _, aviso in
+            guard voiceOverOn, scenePhase == .active, let aviso else { return }
+            AccesibilidadIdioma.anunciar(aviso)
+        }
+        .sheet(isPresented: $elegirFoto, onDismiss: { modelo.terminarDeElegirFoto() }) {
+            GaleriaPicker { imagen in
+                Task { await modelo.leerFoto(imagen) }
+            }
         }
         .accessibilityAction(.escape) { dismiss() }
     }
@@ -209,7 +242,9 @@ struct EscanerQRView: View {
                     }
 
                 case .listo:
-                    texto(L.t("Apunta al QR del cobrador", "Point at the collector's QR"))
+                    texto(modelo.avisoFoto
+                          ?? L.t("Apunta al QR del cobrador", "Point at the collector's QR"))
+                    botonFotos
                 }
             }
         }
@@ -227,6 +262,31 @@ struct EscanerQRView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
             .background(Capsule().fill(.ultraThinMaterial))
+    }
+
+    /// Alternativa a la cámara para un QR guardado. Usa la misma cápsula de
+    /// material que la pista, para no competir con la ventana de escaneo.
+    private var botonFotos: some View {
+        Button(action: abrirFotos) {
+            Label(L.t("Elegir de Fotos", "Choose from Photos"), systemImage: "photo.on.rectangle")
+                .font(.bodySmMedium)
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .frame(minHeight: 44)
+                .background(Capsule().fill(.ultraThinMaterial))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(L.t("Busca un QR en una captura o una foto guardada.",
+                               "Looks for a QR code in a saved screenshot or photo."))
+    }
+
+    private func abrirFotos() {
+        AppHaptics.impact(.light)
+        modelo.empezarAElegirFoto()
+        elegirFoto = true
     }
 
     /// Aviso con acción opcional. Se usa cuando no se puede escanear.
@@ -253,6 +313,28 @@ struct EscanerQRView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             accion()
+
+            // Una captura o una foto guardada no necesita la cámara.
+            Button(action: abrirFotos) {
+                Label(L.t("Elegir de Fotos", "Choose from Photos"), systemImage: "photo.on.rectangle")
+                    .font(.bodySmMedium)
+                    .foregroundStyle(.onSurface)
+                    .multilineTextAlignment(.center)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, minHeight: 46)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.surfaceContainerLow))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(L.t("Busca un QR en una captura o una foto guardada.",
+                                   "Looks for a QR code in a saved screenshot or photo."))
+
+            if let aviso = modelo.avisoFoto {
+                Text(aviso)
+                    .font(.bodyXs)
+                    .foregroundStyle(.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             // Salida para probar el flujo sin cámara: es el caso del simulador
             // y el de un permiso denegado.
