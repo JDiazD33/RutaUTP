@@ -1,5 +1,14 @@
 [
   {
+    "id": "popeyes-mallplaza-trujillo",
+    "empresa": "popeyes",
+    "nombre": "Popeyes Mallplaza Trujillo",
+    "direccion": "Av. América Oeste s/n, patio de comidas, nivel 1, Trujillo",
+    "lat": -8.10374,
+    "lon": -79.0483,
+    "googlePlaceID": ""
+  },
+  {
     "id": "inkafarma-los-angeles",
     "empresa": "inkafarma",
     "nombre": "Inkafarma Los Ángeles",

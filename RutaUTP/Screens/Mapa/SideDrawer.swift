@@ -43,6 +43,8 @@ struct SideDrawer: View {
     @State private var revisionFoto = UUID()
     @AccessibilityFocusState(for: .voiceOver) private var enfocarMenu: Bool
 
+    private let cuenta = CuentaPerfil.muestra
+    private var empresa: TematicaEmpresa { TematicaEmpresaStore.shared.seleccion }
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
 
     var body: some View {
@@ -140,7 +142,7 @@ struct SideDrawer: View {
         case .soporte:        SoporteSheet()
         case .sobreNosotros:  SobreNosotrosSheet()
         case .cerrarSesion:   CerrarSesionSheet(onConfirm: { activeSheet = nil })
-        case .datosPersonales: DatosPersonalesSheet()
+        case .datosPersonales: DatosPersonalesSheet(empresa: empresa).id(empresa)
         }
     }
 
@@ -252,7 +254,7 @@ struct SideDrawer: View {
                             .resizable()
                             .scaledToFill()
                     } else {
-                        Text(DatosPersonalesSheet.inicialesPersona)
+                        Text(cuenta.iniciales)
                             .font(.headline)
                             .foregroundStyle(Color.onSurface)
                     }
@@ -262,9 +264,12 @@ struct SideDrawer: View {
                 .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(DatosPersonalesSheet.nombrePersona)
+                    Text(cuenta.nombre)
                         .font(.headline)
                         .foregroundStyle(Color.onSurface)
+                    Text(empresa.afiliacionPerfil)
+                        .font(.subheadline)
+                        .foregroundStyle(acento)
                     Text(L.t("Datos personales", "Personal details"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -284,7 +289,7 @@ struct SideDrawer: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L.t("Datos personales", "Personal details"))
-        .accessibilityValue(DatosPersonalesSheet.nombrePersona)
+        .accessibilityValue(cuenta.nombre + ", " + empresa.afiliacionPerfil)
         .accessibilityHint(L.t("Doble toque para ver y editar tus datos personales", "Double tap to view and edit your personal details"))
     }
 }

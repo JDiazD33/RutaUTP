@@ -1,4 +1,193 @@
 {
+  "Seleccionar empresa": {
+    "en": "Select company",
+    "fr": "Choisir une entreprise",
+    "pt-BR": "Selecionar empresa",
+    "de": "Unternehmen auswählen",
+    "zh-Hans": "选择企业"
+  },
+  "Seleccionar sede": {
+    "en": "Select workplace",
+    "fr": "Choisir un site",
+    "pt-BR": "Selecionar unidade",
+    "de": "Standort auswählen",
+    "zh-Hans": "选择地点"
+  },
+  "Seleccionar empresa sin sede": {
+    "en": "Select company without a workplace",
+    "fr": "Choisir cette entreprise sans site",
+    "pt-BR": "Selecionar empresa sem unidade",
+    "de": "Unternehmen ohne Standort auswählen",
+    "zh-Hans": "仅选择企业"
+  },
+  "La sede será tu referencia en el mapa y la app usará los colores de tu empresa.": {
+    "en": "Your workplace will be your map reference and the app will use your company colors.",
+    "fr": "Le site servira de repère sur la carte et l’application utilisera les couleurs de votre entreprise.",
+    "pt-BR": "A unidade será sua referência no mapa e o app usará as cores da sua empresa.",
+    "de": "Der Standort dient als Bezugspunkt auf der Karte und die App übernimmt die Farben deines Unternehmens.",
+    "zh-Hans": "所选地点将作为地图参考点，应用会使用企业配色。"
+  },
+  "Estudiante UTP": {
+    "en": "UTP student",
+    "fr": "Étudiant UTP",
+    "pt-BR": "Estudante da UTP",
+    "de": "Studierende der UTP",
+    "zh-Hans": "UTP 学生"
+  },
+  "Comunidad escolar · {0}": {
+    "en": "School community · {0}",
+    "fr": "Communauté scolaire · {0}",
+    "pt-BR": "Comunidade escolar · {0}",
+    "de": "Schulgemeinschaft · {0}",
+    "zh-Hans": "{0} · 学校成员"
+  },
+  "Colaborador · {0}": {
+    "en": "Employee · {0}",
+    "fr": "Personnel · {0}",
+    "pt-BR": "Colaborador · {0}",
+    "de": "Mitarbeitende · {0}",
+    "zh-Hans": "{0} · 员工"
+  },
+  "Correo UTP de muestra": {
+    "en": "Sample UTP email",
+    "fr": "Exemple d’adresse e-mail UTP",
+    "pt-BR": "E-mail de exemplo da UTP",
+    "de": "UTP-Beispieladresse",
+    "zh-Hans": "UTP 示例邮箱"
+  },
+  "Datos de contacto": {
+    "en": "Contact details",
+    "fr": "Coordonnées",
+    "pt-BR": "Dados de contato",
+    "de": "Kontaktdaten",
+    "zh-Hans": "联系方式"
+  },
+  "Carrera": {
+    "en": "Degree program",
+    "fr": "Filière",
+    "pt-BR": "Curso",
+    "de": "Studiengang",
+    "zh-Hans": "专业"
+  },
+  "Ingeniería de Software": {
+    "en": "Software Engineering",
+    "fr": "Génie logiciel",
+    "pt-BR": "Engenharia de Software",
+    "de": "Softwaretechnik",
+    "zh-Hans": "软件工程"
+  },
+  "Código UTP": {
+    "en": "UTP code",
+    "fr": "Code UTP",
+    "pt-BR": "Código UTP",
+    "de": "UTP-Kennung",
+    "zh-Hans": "UTP 编号"
+  },
+  "Modalidad": {
+    "en": "Study mode",
+    "fr": "Mode d’enseignement",
+    "pt-BR": "Modalidade de ensino",
+    "de": "Studienform",
+    "zh-Hans": "授课方式"
+  },
+  "Presencial": {
+    "en": "In person",
+    "fr": "En présentiel",
+    "pt-BR": "Presencial",
+    "de": "In Präsenz",
+    "zh-Hans": "面授"
+  },
+  "Datos académicos": {
+    "en": "Academic details",
+    "fr": "Informations universitaires",
+    "pt-BR": "Dados acadêmicos",
+    "de": "Studiendaten",
+    "zh-Hans": "学业信息"
+  },
+  "Datos del colegio": {
+    "en": "School details",
+    "fr": "Informations scolaires",
+    "pt-BR": "Dados escolares",
+    "de": "Schuldaten",
+    "zh-Hans": "学校信息"
+  },
+  "Datos laborales": {
+    "en": "Employment details",
+    "fr": "Informations professionnelles",
+    "pt-BR": "Dados profissionais",
+    "de": "Berufliche Angaben",
+    "zh-Hans": "工作信息"
+  },
+  "Campus": {
+    "en": "Campus",
+    "fr": "Campus",
+    "pt-BR": "Campus",
+    "de": "Campus",
+    "zh-Hans": "校区"
+  },
+  "Sede escolar": {
+    "en": "School location",
+    "fr": "Site scolaire",
+    "pt-BR": "Unidade escolar",
+    "de": "Schulstandort",
+    "zh-Hans": "学校校区"
+  },
+  "El correo institucional es de solo lectura.": {
+    "en": "Your institutional email is read-only.",
+    "fr": "Votre adresse e-mail institutionnelle est en lecture seule.",
+    "pt-BR": "O e-mail institucional é somente leitura.",
+    "de": "Die Hochschul-E-Mail-Adresse ist schreibgeschützt.",
+    "zh-Hans": "学校邮箱为只读。"
+  },
+  "Estándar": {
+    "en": "Standard",
+    "fr": "Standard",
+    "pt-BR": "Padrão",
+    "de": "Standard",
+    "zh-Hans": "标准"
+  },
+  "Satelital": {
+    "en": "Satellite",
+    "fr": "Satellite",
+    "pt-BR": "Satélite",
+    "de": "Satellit",
+    "zh-Hans": "卫星"
+  },
+  "Híbrido": {
+    "en": "Hybrid",
+    "fr": "Hybride",
+    "pt-BR": "Híbrido",
+    "de": "Hybrid",
+    "zh-Hans": "混合"
+  },
+  "Centrar en el lugar guardado": {
+    "en": "Center on saved place",
+    "fr": "Centrer sur le lieu enregistré",
+    "pt-BR": "Centralizar no lugar salvo",
+    "de": "Auf den gespeicherten Ort zentrieren",
+    "zh-Hans": "将地图居中到已保存的地点"
+  },
+  "Ocultar detalles": {
+    "en": "Hide details",
+    "fr": "Masquer les détails",
+    "pt-BR": "Ocultar detalhes",
+    "de": "Details ausblenden",
+    "zh-Hans": "隐藏详情"
+  },
+  "Mostrar detalles": {
+    "en": "Show details",
+    "fr": "Afficher les détails",
+    "pt-BR": "Mostrar detalhes",
+    "de": "Details anzeigen",
+    "zh-Hans": "显示详情"
+  },
+  "Transporte cercano": {
+    "en": "Nearby transit",
+    "fr": "Transports à proximité",
+    "pt-BR": "Transporte por perto",
+    "de": "Nahverkehr in der Nähe",
+    "zh-Hans": "附近的公交线路"
+  },
   "Elige la línea y el ramal del cambio.": {
     "en": "Choose the line and branch affected by the change.",
     "fr": "Choisissez la ligne et la branche concernées par le changement.",
@@ -11584,12 +11773,12 @@
     "pt-BR": "Seus dados foram preservados. Tente lê-lo novamente para recuperar seus destinos.",
     "zh-Hans": "您的数据已保留。重试读取它以恢复您的目的地。"
   },
-  "Tus lugares guardados de la pestaña Guardado. UTP siempre aparece.": {
-    "de": "Ihre gespeicherten Orte. UTP erscheint immer.",
-    "en": "Your saved places. UTP always appears.",
-    "fr": "Vos lieux enregistrés. UTP apparaît toujours.",
-    "pt-BR": "Seus lugares salvos. UTP sempre aparece.",
-    "zh-Hans": "您保存的地点。 UTP 总是出现。"
+  "La sede que elijas en Ajustes aparece automáticamente.": {
+    "de": "Der in den Einstellungen gewählte Arbeitsort erscheint automatisch.",
+    "en": "The workplace you choose in Settings appears automatically.",
+    "fr": "Le lieu de travail choisi dans les réglages apparaît automatiquement.",
+    "pt-BR": "O local de trabalho escolhido nos Ajustes aparece automaticamente.",
+    "zh-Hans": "你在设置中选择的工作地点会自动显示。"
   },
   "Tus lugares y líneas guardados, y las fotos del perfil y carné que hayas añadido.": {
     "de": "Ihre gespeicherten Orte und Linien sowie alle von Ihnen hinzugefügten Profil- und Kartenfotos.",
@@ -17428,5 +17617,257 @@
     "fr": "Recharge avec {0}",
     "pt-BR": "Recarga com {0}",
     "zh-Hans": "通过 {0} 充值"
+  },
+  "Leyenda del mapa": {
+    "en": "Map legend",
+    "fr": "Légende de la carte",
+    "pt-BR": "Legenda do mapa",
+    "de": "Kartenlegende",
+    "zh-Hans": "地图图例"
+  },
+  "Explica qué significa cada símbolo del mapa": {
+    "en": "Explains what each map symbol means",
+    "fr": "Explique la signification de chaque symbole de la carte",
+    "pt-BR": "Explica o que significa cada símbolo do mapa",
+    "de": "Erklärt, was jedes Kartensymbol bedeutet",
+    "zh-Hans": "说明地图上每个符号的含义"
+  },
+  "Tú y tu destino": {
+    "en": "You and your destination",
+    "fr": "Vous et votre destination",
+    "pt-BR": "Você e seu destino",
+    "de": "Sie und Ihr Ziel",
+    "zh-Hans": "您和您的目的地"
+  },
+  "Se mueve contigo.": {
+    "en": "It moves with you.",
+    "fr": "Elle se déplace avec vous.",
+    "pt-BR": "Ela se move com você.",
+    "de": "Er bewegt sich mit Ihnen.",
+    "zh-Hans": "随您一起移动。"
+  },
+  "El lugar que buscaste.": {
+    "en": "The place you searched for.",
+    "fr": "Le lieu que vous avez recherché.",
+    "pt-BR": "O lugar que você buscou.",
+    "de": "Der Ort, den Sie gesucht haben.",
+    "zh-Hans": "您搜索的地点。"
+  },
+  "Lo pones con el botón de marcador. Tócalo para quitarlo.": {
+    "en": "You drop it with the marker button. Tap it to remove it.",
+    "fr": "Vous le placez avec le bouton du repère. Touchez-le pour le retirer.",
+    "pt-BR": "Você o coloca com o botão de marcador. Toque nele para removê-lo.",
+    "de": "Sie setzen ihn mit der Markierungstaste. Tippen Sie darauf, um ihn zu entfernen.",
+    "zh-Hans": "用标记按钮放置。轻点即可移除。"
+  },
+  "Referencia para tus rutas.": {
+    "en": "Reference point for your routes.",
+    "fr": "Point de repère pour vos trajets.",
+    "pt-BR": "Referência para suas rotas.",
+    "de": "Bezugspunkt für Ihre Routen.",
+    "zh-Hans": "您路线的参考点。"
+  },
+  "Tu sede de trabajo.": {
+    "en": "Your workplace.",
+    "fr": "Votre lieu de travail.",
+    "pt-BR": "Seu local de trabalho.",
+    "de": "Ihr Arbeitsort.",
+    "zh-Hans": "您的工作地点。"
+  },
+  "Micro o combi": {
+    "en": "Bus or minibus",
+    "fr": "Bus ou minibus",
+    "pt-BR": "Ônibus ou micro-ônibus",
+    "de": "Bus oder Kleinbus",
+    "zh-Hans": "公交车或小巴"
+  },
+  "La franja es el color de su línea y la flecha, hacia dónde va. Tócalo para ver su ficha.": {
+    "en": "The stripe is its line's color and the arrow shows where it's heading. Tap it to see its details.",
+    "fr": "La bande indique la couleur de sa ligne et la flèche, sa direction. Touchez-le pour voir sa fiche.",
+    "pt-BR": "A faixa é a cor da linha e a seta mostra para onde vai. Toque para ver os detalhes.",
+    "de": "Der Streifen zeigt die Farbe seiner Linie, der Pfeil die Fahrtrichtung. Tippen Sie darauf, um Details zu sehen.",
+    "zh-Hans": "色条表示所属线路的颜色，箭头表示行驶方向。轻点可查看详情。"
+  },
+  "En las tarjetas: {0}, {1} o {2}. El rojo indica que va lleno.": {
+    "en": "On the cards: {0}, {1} or {2}. Red means it's full.",
+    "fr": "Sur les fiches : {0}, {1} ou {2}. Le rouge indique qu'il est plein.",
+    "pt-BR": "Nos cartões: {0}, {1} ou {2}. O vermelho indica que está lotado.",
+    "de": "Auf den Karten: {0}, {1} oder {2}. Rot bedeutet, dass er voll ist.",
+    "zh-Hans": "卡片上显示：{0}、{1}或{2}。红色表示已满。"
+  },
+  "Tu ruta": {
+    "en": "Your route",
+    "fr": "Votre itinéraire",
+    "pt-BR": "Sua rota",
+    "de": "Ihre Route",
+    "zh-Hans": "您的路线"
+  },
+  "Tramo en micro": {
+    "en": "Bus leg",
+    "fr": "Trajet en bus",
+    "pt-BR": "Trecho de ônibus",
+    "de": "Busabschnitt",
+    "zh-Hans": "乘车路段"
+  },
+  "Línea continua del color de la línea.": {
+    "en": "Solid line in the line's color.",
+    "fr": "Trait continu de la couleur de la ligne.",
+    "pt-BR": "Linha contínua na cor da linha.",
+    "de": "Durchgezogene Linie in der Farbe der Linie.",
+    "zh-Hans": "与线路颜色相同的实线。"
+  },
+  "Tramo a pie": {
+    "en": "Walking leg",
+    "fr": "Trajet à pied",
+    "pt-BR": "Trecho a pé",
+    "de": "Fußweg",
+    "zh-Hans": "步行路段"
+  },
+  "Línea punteada.": {
+    "en": "Dotted line.",
+    "fr": "Trait pointillé.",
+    "pt-BR": "Linha pontilhada.",
+    "de": "Gepunktete Linie.",
+    "zh-Hans": "虚线。"
+  },
+  "Paradero donde tomas el micro.": {
+    "en": "Stop where you take the bus.",
+    "fr": "Arrêt où vous prenez le bus.",
+    "pt-BR": "Parada onde você pega o ônibus.",
+    "de": "Haltestelle, an der Sie einsteigen.",
+    "zh-Hans": "您上车的站点。"
+  },
+  "Paradero donde bajas. Es naranja si luego cambias de línea.": {
+    "en": "Stop where you get off. It's orange if you change lines next.",
+    "fr": "Arrêt où vous descendez. Il est orange si vous changez ensuite de ligne.",
+    "pt-BR": "Parada onde você desce. Fica laranja se depois você trocar de linha.",
+    "de": "Haltestelle, an der Sie aussteigen. Sie ist orange, wenn Sie danach umsteigen.",
+    "zh-Hans": "您下车的站点。之后需要换乘时显示为橙色。"
+  },
+  "Cambia de línea": {
+    "en": "Change lines",
+    "fr": "Changement de ligne",
+    "pt-BR": "Troca de linha",
+    "de": "Umsteigen",
+    "zh-Hans": "换乘"
+  },
+  "Paradero donde subes a la segunda línea. Lleva su color.": {
+    "en": "Stop where you board the second line. It has that line's color.",
+    "fr": "Arrêt où vous montez dans la deuxième ligne. Il prend sa couleur.",
+    "pt-BR": "Parada onde você embarca na segunda linha. Ela tem a cor dessa linha.",
+    "de": "Haltestelle, an der Sie in die zweite Linie einsteigen. Sie hat deren Farbe.",
+    "zh-Hans": "您换乘第二条线路的站点，颜色与该线路相同。"
+  },
+  "Aviso con el mapa alejado": {
+    "en": "Report when zoomed out",
+    "fr": "Signalement en vue éloignée",
+    "pt-BR": "Aviso com o mapa afastado",
+    "de": "Meldung bei verkleinerter Karte",
+    "zh-Hans": "地图缩小时的报告"
+  },
+  "Acerca el mapa para ver su icono.": {
+    "en": "Zoom in to see its icon.",
+    "fr": "Zoomez pour voir son icône.",
+    "pt-BR": "Aproxime o mapa para ver o ícone.",
+    "de": "Zoomen Sie hinein, um das Symbol zu sehen.",
+    "zh-Hans": "放大地图即可看到图标。"
+  },
+  "Avisos de la comunidad": {
+    "en": "Community reports",
+    "fr": "Signalements de la communauté",
+    "pt-BR": "Avisos da comunidade",
+    "de": "Meldungen der Community",
+    "zh-Hans": "社区报告"
+  },
+  "Tócalos para ver qué líneas cambian.": {
+    "en": "Tap them to see which lines change.",
+    "fr": "Touchez-les pour voir quelles lignes changent.",
+    "pt-BR": "Toque neles para ver quais linhas mudam.",
+    "de": "Tippen Sie darauf, um zu sehen, welche Linien sich ändern.",
+    "zh-Hans": "轻点即可查看哪些线路有变动。"
+  },
+  "Negocios y lugares": {
+    "en": "Businesses and places",
+    "fr": "Commerces et lieux",
+    "pt-BR": "Negócios e lugares",
+    "de": "Geschäfte und Orte",
+    "zh-Hans": "商家和地点"
+  },
+  "Negocio con cupón": {
+    "en": "Business with a coupon",
+    "fr": "Commerce avec coupon",
+    "pt-BR": "Negócio com cupom",
+    "de": "Geschäft mit Gutschein",
+    "zh-Hans": "有优惠券的商家"
+  },
+  "Lleva un ticket y se balancea mientras el cupón de demostración está vigente.": {
+    "en": "It has a ticket and sways while the demo coupon is valid.",
+    "fr": "Il porte un ticket et se balance tant que le coupon de démonstration est valable.",
+    "pt-BR": "Tem um ticket e balança enquanto o cupom de demonstração está válido.",
+    "de": "Es trägt ein Ticket und schwankt, solange der Demo-Gutschein gültig ist.",
+    "zh-Hans": "带有票券图标，演示优惠券有效期间会轻轻摇摆。"
+  },
+  "Negocio sin cupón": {
+    "en": "Business without a coupon",
+    "fr": "Commerce sans coupon",
+    "pt-BR": "Negócio sem cupom",
+    "de": "Geschäft ohne Gutschein",
+    "zh-Hans": "无优惠券的商家"
+  },
+  "Ahora no tiene un cupón vigente.": {
+    "en": "It has no valid coupon right now.",
+    "fr": "Il n'a pas de coupon valable pour le moment.",
+    "pt-BR": "No momento não tem cupom válido.",
+    "de": "Derzeit ohne gültigen Gutschein.",
+    "zh-Hans": "目前没有有效的优惠券。"
+  },
+  "Lugar de Apple Maps": {
+    "en": "Apple Maps place",
+    "fr": "Lieu de Plans d'Apple",
+    "pt-BR": "Local do Apple Maps",
+    "de": "Ort aus Apple Karten",
+    "zh-Hans": "Apple 地图中的地点"
+  },
+  "Local cerca de tu ruta. Es más pequeño y no se mueve.": {
+    "en": "A place near your route. It's smaller and doesn't move.",
+    "fr": "Un lieu proche de votre trajet. Il est plus petit et ne bouge pas.",
+    "pt-BR": "Um local perto da sua rota. É menor e não se move.",
+    "de": "Ein Ort in der Nähe Ihrer Route. Er ist kleiner und bewegt sich nicht.",
+    "zh-Hans": "您路线附近的地点，图标较小且不会移动。"
+  },
+  "Botones del mapa": {
+    "en": "Map buttons",
+    "fr": "Boutons de la carte",
+    "pt-BR": "Botões do mapa",
+    "de": "Kartentasten",
+    "zh-Hans": "地图按钮"
+  },
+  "Avisa a la comunidad de alertas, tráfico o cambios en una línea.": {
+    "en": "Tell the community about alerts, traffic or changes on a line.",
+    "fr": "Signalez à la communauté des alertes, le trafic ou des changements sur une ligne.",
+    "pt-BR": "Avise a comunidade sobre alertas, trânsito ou mudanças em uma linha.",
+    "de": "Melden Sie der Community Warnungen, Verkehr oder Änderungen an einer Linie.",
+    "zh-Hans": "向社区报告警报、交通情况或线路变动。"
+  },
+  "En gris, aún no hay ubicación.": {
+    "en": "Gray means there's no location yet.",
+    "fr": "En gris : pas encore de position.",
+    "pt-BR": "Em cinza, ainda não há localização.",
+    "de": "Grau bedeutet: noch kein Standort.",
+    "zh-Hans": "显示为灰色表示尚未获取位置。"
+  },
+  "Video en lengua de señas": {
+    "en": "Sign language video",
+    "fr": "Vidéo en langue des signes",
+    "pt-BR": "Vídeo em língua de sinais",
+    "de": "Gebärdensprachvideo",
+    "zh-Hans": "手语视频"
+  },
+  "Toca el elemento para ver su seña.": {
+    "en": "Tap the item to see its sign.",
+    "fr": "Touchez l'élément pour voir son signe.",
+    "pt-BR": "Toque no item para ver o sinal.",
+    "de": "Tippen Sie auf das Element, um sein Gebärdenzeichen zu sehen.",
+    "zh-Hans": "轻点该项即可查看对应的手语。"
   }
 }

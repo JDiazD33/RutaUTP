@@ -6,7 +6,7 @@
 //
 //  Estaba dentro de `SeguridadView`: cuatro propiedades de estado y cinco
 //  métodos mezclados con la maquetación, así que la regla de orden de los
-//  tiles —UTP fijo siempre primero, luego el orden que eligió el usuario— no
+//  tiles —la sede fija siempre primero, luego el orden que eligió el usuario— no
 //  se podía comprobar sin levantar la pantalla entera.
 //
 //  Qué NO vive aquí: qué sheet está abierto y qué lugar está seleccionado.
@@ -33,7 +33,7 @@ final class SeguridadLugaresModel: ObservableObject {
         self.almacen = almacen
     }
 
-    /// Tiles visibles: el fijo (UTP) primero y después los elegidos.
+    /// Tiles visibles: la sede fija primero y después los elegidos.
     ///
     /// La vista conserva acceso al orden; el movimiento se centraliza en `mover`.
     @Published var tilesActuales: [LugarGuardado] = []
@@ -52,7 +52,7 @@ final class SeguridadLugaresModel: ObservableObject {
 
     /// Relee los lugares y recompone los tiles. Idempotente.
     func cargar() {
-        lugares = almacen.cargar()
+        lugares = almacen.destinosGuardados()
         datosLugaresInvalidos = almacen.datosLocalesInvalidos
         reconstruirTiles()
     }
@@ -73,7 +73,7 @@ final class SeguridadLugaresModel: ObservableObject {
             cargar()
             return false
         }
-        lugares = almacen.cargar()
+        lugares = almacen.destinosGuardados()
         tilesActuales.removeAll { $0.id == lugar.id }
         persistirOrden()
         return true
@@ -97,7 +97,7 @@ final class SeguridadLugaresModel: ObservableObject {
         return true
     }
 
-    /// UTP fijo primero + extras en el orden guardado por el usuario.
+    /// Sede fija primero + extras en el orden guardado por el usuario.
     @discardableResult
     func reconstruirTiles(seleccion: Set<UUID>? = nil) -> Bool {
         datosLugaresInvalidos = almacen.datosLocalesInvalidos
@@ -111,7 +111,7 @@ final class SeguridadLugaresModel: ObservableObject {
             tilesActuales = []
             return false
         }
-        let utp = lugares.first(where: { $0.esFijo })
+        let sede = lugares.first(where: { $0.esFijo })
         let noFijos = lugares.filter { !$0.esFijo }
 
         let elegidos: [LugarGuardado]
@@ -127,7 +127,7 @@ final class SeguridadLugaresModel: ObservableObject {
 
         // Orden guardado por el usuario (arrastrar en modo edición)
         var resultado: [LugarGuardado] = []
-        if let utp { resultado.append(utp) }
+        if let sede { resultado.append(sede) }
         if let orden = configuracion.orden, !orden.isEmpty {
             let porId = Dictionary(uniqueKeysWithValues: elegidos.map { ($0.id, $0) })
             var ordenados = orden.compactMap { porId[$0] }

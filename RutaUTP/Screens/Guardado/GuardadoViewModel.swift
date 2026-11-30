@@ -23,7 +23,7 @@ final class GuardadoViewModel: ObservableObject {
 
     // MARK: - Estado
 
-    /// Lugares guardados. El campus siempre va primero: lo garantiza
+    /// Lugares guardados. La sede elegida va primero: lo garantiza
     /// `LugaresStore` al cargar y se respeta al insertar.
     @Published private(set) var lugares: [LugarGuardado] = []
     @Published private(set) var datosLugaresInvalidos = false
@@ -153,8 +153,8 @@ final class GuardadoViewModel: ObservableObject {
         cargarLugares()
     }
 
-    private func cargarLugares() {
-        lugares = almacen.cargar()
+    func cargarLugares() {
+        lugares = almacen.destinosGuardados()
         datosLugaresInvalidos = almacen.datosLocalesInvalidos
         actualizarGruposLugares()
     }

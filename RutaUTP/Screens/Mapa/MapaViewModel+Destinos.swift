@@ -16,7 +16,7 @@ extension MapaViewModel {
     /// aquí sin reiniciar la app. LugaresStore es la misma fuente que
     /// GuardadoView, así ambos siempre ven lo mismo.
     func refrescarDestinos() {
-        lugaresParaChips = LugaresStore.cargar()
+        lugaresParaChips = LugaresStore.almacen.destinosGuardados()
 
         // Si el destino seleccionado era un chip guardado que ya no existe,
         // limpiarlo para no mostrar una ruta hacia un lugar eliminado.
@@ -69,7 +69,7 @@ extension MapaViewModel {
         let guardados = lugaresParaChips
             .filter { lugar in
                 // Solo lugares con coordenadas y que no dupliquen un chip fijo.
-                guard lugar.coordinate != nil else { return false }
+                guard !lugar.esFijo, lugar.coordinate != nil else { return false }
                 return !Self.nombresFijosEstables.contains(lugar.nombre.lowercased())
             }
             .prefix(Self.maxDestinos - destinosFijos.count)

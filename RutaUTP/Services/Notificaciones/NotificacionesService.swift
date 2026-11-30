@@ -111,7 +111,7 @@ final class NotificacionesService {
     func refrescar() async {
         preferencias.recargar()
         avisosDiarios.recargar()
-        destinos = DestinoRecordatorio.disponibles()
+        destinos = DestinoRecordatorio.disponibles(conservando: preferencias.configuracion.recordatorio?.destinoID)
         registrarDefaults()
         revision &+= 1
         if tarea == nil {
@@ -189,7 +189,7 @@ final class NotificacionesService {
     }
 
     func guardarRecordatorio(_ recordatorio: RecordatorioViaje) async -> Bool {
-        destinos = DestinoRecordatorio.disponibles()
+        destinos = DestinoRecordatorio.disponibles(conservando: preferencias.configuracion.recordatorio?.destinoID)
         guard recordatorio.esValido, destinos.contains(where: { $0.id == recordatorio.destinoID }) else { return false }
         guard await cambiar({ $0.recordatorio = recordatorio }) else { return false }
         if preferencias.activadas { await solicitarSiHaceFalta() }
@@ -404,7 +404,7 @@ final class NotificacionesService {
     func destinoDelToque() -> DestinoRecordatorio? {
         guard let id = toquePendiente, let recordatorio = preferencias.configuracion.recordatorio,
               id == recordatorio.id else { return nil }
-        return DestinoRecordatorio.disponibles().first { $0.id == recordatorio.destinoID }
+        return DestinoRecordatorio.disponibles(conservando: recordatorio.destinoID).first { $0.id == recordatorio.destinoID }
     }
 }
 

@@ -23,16 +23,16 @@ struct NegocioBubbleMarker: View {
     @Environment(\.accessibilityReduceMotion) private var reducirMovimiento
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverActivo
     @Environment(\.scenePhase) private var fase
-    @State private var impulso = false
 
     var body: some View {
         let acento = negocio.paletaCupon.acento
         let cuponVigente = negocio.cupon.flatMap { $0.vigente ? $0 : nil }
-        let balancear = cuponVigente != nil && !seleccionado && !reducirMovimiento && !voiceOverActivo && fase == .active
-        let diametro: CGFloat = seleccionado ? 40 : 36
+        let balancear = cuponVigente != nil && !reducirMovimiento && !voiceOverActivo && fase == .active
+        let diametro: CGFloat = (cuponVigente == nil ? 36 : 38) + (seleccionado ? 4 : 0)
+        let desfase = Double(negocio.id.hashValue.magnitude % 360) * .pi / 180
         VStack(spacing: -2) {
             Image(systemName: negocio.categoria.simbolo)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: cuponVigente == nil ? 18 : 19, weight: .semibold))
                 .foregroundStyle(seleccionado ? Color.appSurface : Color.onSurface)
                 .frame(width: diametro, height: diametro)
                 .background(seleccionado ? Color.onSurface : Color.appSurface, in: Circle())
@@ -40,7 +40,7 @@ struct NegocioBubbleMarker: View {
                 .overlay(alignment: .topTrailing) {
                     if cuponVigente != nil {
                         Image(systemName: "ticket.fill")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(size: 12, weight: .bold))
                             .foregroundStyle(acento)
                             .padding(2)
                             .background(Color.appSurface, in: Capsule())
@@ -52,25 +52,15 @@ struct NegocioBubbleMarker: View {
                 .foregroundStyle(seleccionado ? Color.onSurface : Color.appSurface)
         }
         .shadow(color: .black.opacity(0.22), radius: 2, y: 1)
-        .keyframeAnimator(initialValue: 0.0, trigger: impulso) { burbuja, grados in
-            burbuja.rotationEffect(.degrees(balancear ? grados : 0), anchor: .bottom)
+        .keyframeAnimator(initialValue: 0.0, repeating: balancear) { burbuja, vuelta in
+            let grados = balancear ? 6 * sin(2 * .pi * vuelta + desfase) : 0
+            burbuja.rotationEffect(.degrees(grados), anchor: .bottom)
         } keyframes: { _ in
-            CubicKeyframe(-7.0, duration: 0.16)
-            CubicKeyframe(6.0, duration: 0.24)
-            CubicKeyframe(-2.5, duration: 0.18)
-            CubicKeyframe(0.0, duration: 0.16)
+            MoveKeyframe(0.0)
+            LinearKeyframe(1.0, duration: 2.2)
         }
         .frame(width: 50, height: 50, alignment: .bottom)
         .contentShape(Rectangle())
-        .task(id: balancear) {
-            guard balancear else { return }
-            // Desfasa los locales cercanos para que no se balanceen en coro.
-            try? await Task.sleep(for: .milliseconds(450 + Int(negocio.id.hashValue.magnitude % 1_200)))
-            while !Task.isCancelled {
-                impulso.toggle()
-                try? await Task.sleep(for: .seconds(5))
-            }
-        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(negocio.nombre)
         .accessibilityValue(cuponVigente?.detalle.texto ?? negocio.categoria.etiqueta)
@@ -273,25 +263,6 @@ struct NegocioDetailCard: View {
         }
     }
 
-}
-
-// MARK: - Hoja de la ficha
-
-/// Acceso directo al ticket desde Mis cupones.
-struct FichaNegocioSheet: View {
-    let negocio: Negocio
-    let onClose: () -> Void
-
-    var body: some View {
-        ScrollView {
-            NegocioDetailCard(negocio: negocio, onClose: onClose)
-                .padding(20)
-        }
-        .background(Color.appBackground)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .seguirTemaForzado()
-    }
 }
 
 // MARK: - Ficha de un local de Apple Maps

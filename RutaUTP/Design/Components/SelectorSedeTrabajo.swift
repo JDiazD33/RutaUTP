@@ -1,217 +1,104 @@
 import SwiftUI
 
-struct SelectorSedeTrabajo: View {
-    @State private var mostrarSelector = false
-
-    var body: some View {
-        let sede = TransporteApp.sedeSeleccionada
-        Button { mostrarSelector = true } label: {
-            FilaAjustes(titulo: L.t("Mi sede de trabajo", "My workplace"), simbolo: "mappin.and.ellipse",
-                        detalle: sede?.nombre ?? L.t("Sin sede elegida", "No workplace selected"))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L.t("Mi sede de trabajo", "My workplace"))
-        .accessibilityValue(sede.map { $0.nombre + ", " + $0.direccion }
-            ?? L.t("Sin sede elegida", "No workplace selected"))
-        .accessibilityHint(L.t("Muestra las empresas y sedes disponibles", "Shows available companies and workplaces"))
-        .sheet(isPresented: $mostrarSelector) {
-            SedeTrabajoSheet()
-                .seguirTemaForzado()
-                .presentationDetents([.large])
-        }
-    }
-}
-
+/// La empresa es un borrador hasta que el usuario confirma una sede o elige continuar sin ella.
 struct SedeTrabajoSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @State private var empresa: TematicaEmpresa
-    @State private var mostrarEmpresas = false
-    @State private var busquedaSede = ""
-    @AppStorage(PreferenciasApp.busesUTP) private var busesUTPActivos = false
-    private let alVolver: (() -> Void)?
-    private static let opcionesEmpresa = TematicaEmpresa.todas
-
-    init(empresaInicial: TematicaEmpresa? = nil, alVolver: (() -> Void)? = nil) {
-        let inicial = empresaInicial ?? TransporteApp.sedeSeleccionada?.empresa ?? .utp
-        _empresa = State(initialValue: inicial)
-        self.alVolver = alVolver
-    }
+    let empresa: TematicaEmpresa
+    let alConfirmar: () -> Void
+    @State private var busqueda = ""
 
     private var sedes: [SedeTrabajo] { CatalogoSedesTrabajo.sedes(de: empresa) }
-    private var sedesFiltradas: [SedeTrabajo] {
-        let consulta = busquedaSede.trimmingCharacters(in: .whitespacesAndNewlines)
+    private var resultados: [SedeTrabajo] {
+        let consulta = busqueda.trimmingCharacters(in: .whitespacesAndNewlines)
         return sedes.filter {
-            consulta.isEmpty || $0.nombre.localizedStandardContains(consulta)
-                || $0.direccion.localizedStandardContains(consulta)
+            consulta.isEmpty || $0.nombre.localizedStandardContains(consulta) || $0.direccion.localizedStandardContains(consulta)
         }
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(L.t("Elige la sede a la que perteneces. El mapa y los colores usarán esa empresa al confirmar.",
-                             "Choose the workplace you belong to. The map and colors will use that company when you confirm."))
-                        .font(.body)
-                        .foregroundStyle(.onSurfaceVariant)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    if busesUTPActivos, empresa != .utp {
-                        Text(L.t("Al elegir una sede volverás al transporte urbano y terminará el viaje en curso.",
-                                 "Choosing a workplace returns to city transport and ends the current trip."))
-                            .font(.caption).foregroundStyle(.onSurfaceVariant)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    HStack(spacing: 12) {
-                        LogoEmpresa(empresa: empresa).frame(width: 80, height: 28)
-                        Text(empresa.nombre).font(.headline)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
-
-                    DisclosureGroup(L.t("Cambiar empresa", "Change company"), isExpanded: $mostrarEmpresas) {
-                        ForEach(Self.opcionesEmpresa) { marca in
-                            botonEmpresa(marca)
-                        }
-                    }
-
-                    Text(L.t("SEDES EN TRUJILLO", "WORKPLACES IN TRUJILLO"))
-                        .font(.caption.weight(.semibold)).foregroundStyle(.onSurfaceVariant)
-                        .accessibilityAddTraits(.isHeader)
-                    if sedes.isEmpty {
-                        Text(empresa == .popeyes
-                             ? L.t("Próximamente. Aún no hay sedes de Popeyes disponibles para elegir en Trujillo.",
-                                   "Coming soon. There are no Popeyes workplaces available to select in Trujillo yet.")
-                             : L.f("No hay sedes verificadas de {0} disponibles para elegir en Trujillo por ahora.", "There are no verified {0} workplaces available to select in Trujillo at present.", ["\(empresa.nombre)"]))
-                            .font(.body).foregroundStyle(.onSurfaceVariant)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(L.t("Tu referencia actual del mapa se conserva hasta que elijas una sede disponible.",
-                                 "Your current map reference is kept until you choose an available workplace."))
-                            .font(.caption).foregroundStyle(.onSurfaceVariant)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if TematicaEmpresaStore.shared.seleccion != empresa {
-                            Button(L.f("Aplicar colores de {0}", "Apply {0} colors", ["\(empresa.nombre)"])) {
-                                TransporteApp.seleccionarEmpresa(empresa)
-                                dismiss()
-                            }
-                            .font(.body.weight(.medium))
-                            .frame(minHeight: 44)
-                            .accessibilityHint(L.t("Aplica la temática sin asignar una sede y desactiva los buses UTP",
-                                                      "Applies the theme without assigning a workplace and turns off UTP buses"))
-                        }
-                    } else if sedesFiltradas.isEmpty {
-                        ContentUnavailableView.search(text: busquedaSede)
-                    } else {
-                        ForEach(sedesFiltradas) { sede in
-                            fila(sede)
-                        }
-                    }
-
-                    if TransporteApp.sedeSeleccionada?.empresa != .utp {
-                        Button(L.t("Usar UTP como sede predeterminada", "Use UTP as the default workplace")) {
-                            TransporteApp.usarSedeTrabajo(CatalogoSedesTrabajo.campusUTP)
-                            dismiss()
-                        }
-                        .font(.body.weight(.medium))
-                        .padding(.vertical, 12)
-                    }
+        List {
+            Section {
+                HStack(spacing: 12) {
+                    LogoEmpresa(empresa: empresa).frame(width: 64, height: 30)
+                    Text(empresa.nombre).font(.headline).fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(20)
+                .padding(.vertical, 5)
+                if TransporteApp.busesUTPActivos, empresa != .utp {
+                    Text(L.t("Confirmar otra empresa vuelve al transporte urbano y termina el viaje en curso.",
+                             "Confirming another company returns to city transport and ends the current trip."))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             }
-            .background(Color.appBackground)
-            .navigationTitle(L.t("Mi sede de trabajo", "My workplace"))
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $busquedaSede, prompt: L.t("Buscar sede o dirección", "Search workplace or address"))
-            .onChange(of: empresa) { _, _ in busquedaSede = "" }
-            .toolbar {
-                if let alVolver {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(L.t("Temáticas", "Themes"), action: alVolver)
+            Section {
+                if sedes.isEmpty {
+                    Text(L.f("No hay sedes verificadas de {0} disponibles para elegir en Trujillo por ahora.",
+                             "There are no verified {0} workplaces available to select in Trujillo at present.", [empresa.nombre]))
+                    if empresa != TematicaEmpresaStore.shared.seleccion {
+                        Button(L.t("Seleccionar empresa sin sede", "Select company without a workplace")) {
+                            TransporteApp.seleccionarEmpresa(empresa)
+                            alConfirmar()
+                        }
+                    }
+                } else if resultados.isEmpty {
+                    ContentUnavailableView.search(text: busqueda)
+                } else {
+                    ForEach(resultados) { sede in
+                        fila(sede)
                     }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(L.t("Cerrar", "Close")) { dismiss() }
+            } header: {
+                Text(L.t("SEDES EN TRUJILLO", "WORKPLACES IN TRUJILLO"))
+            } footer: {
+                if sedes.isEmpty {
+                    Text(L.t("Tu referencia actual del mapa se conserva hasta que elijas una sede disponible.",
+                             "Your current map reference is kept until you choose an available workplace."))
+                } else {
+                    Text(L.t("La sede será tu referencia en el mapa y la app usará los colores de tu empresa.",
+                             "Your workplace will be your map reference and the app will use your company colors."))
                 }
             }
         }
-        .tint(.appAccent)
-    }
-
-    private func botonEmpresa(_ marca: TematicaEmpresa) -> some View {
-        Button {
-            empresa = marca
-            mostrarEmpresas = false
-        } label: {
-            HStack(spacing: 12) {
-                LogoEmpresa(empresa: marca).frame(width: 80, height: 24)
-                Text(marca.nombre).font(.body.weight(.medium))
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if marca == .popeyes {
-                    Text(L.t("Próximamente", "Coming soon"))
-                        .font(.caption).foregroundStyle(.onSurfaceVariant)
-                } else if marca == .utp {
-                    Text(L.t("Predeterminado", "Default"))
-                        .font(.caption).foregroundStyle(.onSurfaceVariant)
-                } else if CatalogoSedesTrabajo.sedes(de: marca).isEmpty {
-                    Text(L.t("Sin sedes verificadas", "No verified workplaces"))
-                        .font(.caption).foregroundStyle(.onSurfaceVariant)
-                }
-                Image(systemName: empresa == marca ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(empresa == marca ? Color.appAccent : Color.outline)
-                    .accessibilityHidden(true)
-            }
-            .padding(14)
-            .background(Color.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(marca.nombre)
-        .accessibilityValue(marca == .utp ? L.t("Predeterminado", "Default")
-            : marca == .popeyes ? L.t("Próximamente", "Coming soon")
-            : CatalogoSedesTrabajo.sedes(de: marca).isEmpty
-                ? L.t("Sin sedes verificadas", "No verified workplaces") : "")
-        .accessibilityHint(L.t("Muestra las sedes de esta empresa", "Shows this company's workplaces"))
-        .accessibilityAddTraits(empresa == marca ? .isSelected : [])
+        .listStyle(.insetGrouped)
+        .navigationTitle(L.t("Seleccionar sede", "Select workplace"))
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $busqueda, prompt: L.t("Buscar sede o dirección", "Search workplace or address"))
     }
 
     private func fila(_ sede: SedeTrabajo) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let elegida = TematicaEmpresaStore.shared.seleccion == empresa && TransporteApp.sedeSeleccionada?.id == sede.id
+        return HStack(spacing: 8) {
             Button {
+                AppHaptics.selection()
                 TransporteApp.usarSedeTrabajo(sede)
-                dismiss()
+                alConfirmar()
             } label: {
-                HStack(alignment: .top, spacing: 12) {
+                HStack(spacing: 12) {
+                    Image(systemName: elegida ? "checkmark.circle.fill" : "mappin.circle")
+                        .font(.title3)
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(sede.nombre).font(.body.weight(.medium))
-                        Text(sede.direccion).font(.caption).foregroundStyle(.onSurfaceVariant)
+                        Text(sede.direccion).font(.footnote).foregroundStyle(.secondary)
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Image(systemName: TransporteApp.sedeSeleccionada?.id == sede.id ? "checkmark.circle.fill" : "mappin.circle")
-                        .foregroundStyle(Color.appAccent)
-                        .accessibilityHidden(true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(sede.nombre)
-            .accessibilityValue(sede.direccion)
-            .accessibilityAddTraits(TransporteApp.sedeSeleccionada?.id == sede.id ? .isSelected : [])
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(elegida ? .isSelected : [])
             .accessibilityHint(L.t("Usar esta sede al abrir el mapa", "Use this workplace when opening the map"))
             if let url = sede.googleMapsURL {
-                Link(L.t("Ver en Google Maps", "View in Google Maps"), destination: url)
-                    .font(.caption)
-                    .frame(minHeight: 44)
-                    .accessibilityLabel(L.t("Ver ", "View ") + sede.nombre + L.t(" en Google Maps", " in Google Maps"))
+                Link(destination: url) {
+                    Image(systemName: "map")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(L.t("Ver ", "View ") + sede.nombre + L.t(" en Google Maps", " in Google Maps"))
             }
         }
-        .padding(14)
-        .background(Color.appSurface, in: RoundedRectangle(cornerRadius: 12))
+        .padding(.vertical, 3)
     }
 }

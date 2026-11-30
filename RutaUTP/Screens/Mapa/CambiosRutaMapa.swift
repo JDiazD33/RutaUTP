@@ -43,7 +43,8 @@ struct PuntoCambioRuta: View {
 }
 
 /// Muestra de línea para la leyenda: continua o punteada, como en el mapa.
-private struct MuestraLinea: View {
+/// También la usa la leyenda del Mapa (MapaLeyendaSheet).
+struct MuestraLinea: View {
     let punteada: Bool
     var tinta: Color = MotivoCambioRuta.desvio.tinta
 

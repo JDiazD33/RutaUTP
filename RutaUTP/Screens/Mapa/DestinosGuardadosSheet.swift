@@ -83,7 +83,7 @@ struct DestinosGuardadosSheet: View {
                 }
             }
         }
-        .onAppear { cargarGuardados() }
+        .onChange(of: TransporteApp.sedeSeleccionada?.id, initial: true) { cargarGuardados() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { cargarGuardados() }
         }
@@ -108,7 +108,7 @@ struct DestinosGuardadosSheet: View {
     }
 
     private func cargarGuardados() {
-        let guardados = LugaresStore.cargar()
+        let guardados = LugaresStore.almacen.destinosGuardados()
         datosInvalidos = LugaresStore.datosLocalesInvalidos
         var nuevosParaderos: [LugarGuardado] = []
         var nuevosLugares: [LugarGuardado] = []

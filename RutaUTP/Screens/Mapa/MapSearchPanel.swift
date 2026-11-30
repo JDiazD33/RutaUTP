@@ -8,8 +8,6 @@ struct MapSearchPanel: View {
     /// Abre la hoja «Buscar destino» (ver BuscarDestinoSheet). La búsqueda ya
     /// no se escribe sobre el mapa: la lista y el teclado viven en esa hoja.
     @Binding var mostrarBuscador: Bool
-    @Binding var showDestinosGuardados: Bool
-    @AccessibilityFocusState private var guardadosEnfocados: Bool
 
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
     private var animacionBusqueda: Animation? {
@@ -19,29 +17,6 @@ struct MapSearchPanel: View {
         vm.usaBusquedaLocal
             ? L.t("Paradero o lugar guardado", "Stop or saved place")
             : L.t("¿A dónde vas hoy?", "Where to today?")
-    }
-
-    /// Abre los mismos paraderos que se guardan desde Seguridad.
-    private var botonDestinosGuardados: some View {
-        Button {
-            AppHaptics.impact(.light)
-            showDestinosGuardados = true
-        } label: {
-            Image(systemName: "bookmark.fill")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(acento)
-                .frame(minWidth: 30, minHeight: 30)
-                .background(
-                    Circle().fill(Color.surfaceContainer)
-                )
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(L.t("Paraderos y lugares guardados", "Saved stops and places"))
-        .accessibilityFocused($guardadosEnfocados)
-        .accessibilityHint(L.t("Elige un destino guardado para calcular cómo llegar.",
-                              "Choose a saved destination to find directions."))
     }
 
     // MARK: - Search panel
@@ -74,9 +49,6 @@ struct MapSearchPanel: View {
         .shadow(color: .black.opacity(0.06), radius: 6, x: 0, y: 2)
         .animation(animacionBusqueda, value: vm.avisoBusquedaLocal)
         .animation(animacionBusqueda, value: vm.destinos.map(\.id))
-        .onChange(of: showDestinosGuardados) { _, abierto in
-            if !abierto && vm.busquedaResultado == nil { guardadosEnfocados = true }
-        }
     }
 
     /// Parece un campo de búsqueda y abre la hoja, como en otras apps de viaje.
@@ -109,11 +81,7 @@ struct MapSearchPanel: View {
                       "No connection: searches stops and your saved places")
                 : L.t("Abre la búsqueda de destinos", "Opens destination search"))
             estadoBusqueda
-
-            botonDestinosGuardados
         }
-        // El botón de guardados ya aporta los 44 pt táctiles: la barra no
-        // necesita relleno vertical extra para cumplirlos.
         .padding(.leading, 12)
         .padding(.trailing, 4)
         .padding(.vertical, 2)

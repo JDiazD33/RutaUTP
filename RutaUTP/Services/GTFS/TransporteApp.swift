@@ -48,7 +48,7 @@ enum TransporteApp {
     @MainActor
     static func seleccionarEmpresa(_ empresa: TematicaEmpresa) {
         // Cambiar de empresa vuelve al catálogo urbano, incluso sin una sede
-        // disponible (Popeyes) o al volver a tocar la misma temática.
+        // disponible o al volver a confirmar la misma empresa.
         if empresa != .utp {
             UserDefaults.standard.set(false, forKey: PreferenciasApp.busesUTP)
         }

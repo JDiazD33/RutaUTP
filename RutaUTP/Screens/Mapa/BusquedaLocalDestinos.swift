@@ -156,7 +156,7 @@ extension MapaViewModel {
         // Con el índice listo la búsqueda es inmediata; la primera vez se
         // prepara el catálogo y el panel muestra que está buscando.
         if indice.preparado {
-            sugerenciasLocales = indice.buscar(texto, lugares: LugaresStore.cargar(), cerca: referencia)
+            sugerenciasLocales = indice.buscar(texto, lugares: LugaresStore.almacen.destinosGuardados(), cerca: referencia)
             buscandoLocal = false
         } else {
             buscandoLocal = true
@@ -166,7 +166,7 @@ extension MapaViewModel {
             await indice.preparar(repositorio)
             guard !Task.isCancelled, let self else { return }
             if self.buscandoLocal || indice.revision != revisionPrevia {
-                self.sugerenciasLocales = indice.buscar(texto, lugares: LugaresStore.cargar(), cerca: referencia)
+                self.sugerenciasLocales = indice.buscar(texto, lugares: LugaresStore.almacen.destinosGuardados(), cerca: referencia)
             }
             self.buscandoLocal = false
         }
@@ -176,7 +176,7 @@ extension MapaViewModel {
     func buscarTextoLocal(_ texto: String) {
         let indice = IndiceLocalDestinos.shared
         let resultados = sugerenciasLocales.isEmpty
-            ? indice.buscar(texto, lugares: LugaresStore.cargar(), cerca: userRealCoordinate ?? coordenadaInicio)
+            ? indice.buscar(texto, lugares: LugaresStore.almacen.destinosGuardados(), cerca: userRealCoordinate ?? coordenadaInicio)
             : sugerenciasLocales
         if let primero = resultados.first {
             seleccionarSugerenciaLocal(primero)

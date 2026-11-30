@@ -17,121 +17,81 @@ struct LogoEmpresa: View {
     }
 }
 
-/// Una sola hoja: elegir una marca abre sus sedes sin cambiar aún el contexto.
-struct SelectorTematicasSheet: View {
+struct EmpresasSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var textSize
-    @ScaledMetric(relativeTo: .body) private var alturaLogo = 34.0
     @State private var busqueda = ""
-    @State private var empresaParaSede: TematicaEmpresa?
-    private let store = TematicaEmpresaStore.shared
 
     private var opciones: [TematicaEmpresa] {
         let consulta = busqueda.trimmingCharacters(in: .whitespacesAndNewlines)
-        return TematicaEmpresa.todas.filter {
-            consulta.isEmpty || $0.nombre.localizedStandardContains(consulta)
-        }
-    }
-
-    private var columnas: [GridItem] {
-        textSize >= .xxxLarge
-            ? [GridItem(.flexible())]
-            : [GridItem(.adaptive(minimum: 145), spacing: 12)]
+        return TematicaEmpresa.todas.filter { consulta.isEmpty || $0.nombre.localizedStandardContains(consulta) }
     }
 
     var body: some View {
-        Group {
-            if let empresaParaSede {
-                SedeTrabajoSheet(empresaInicial: empresaParaSede,
-                                 alVolver: { self.empresaParaSede = nil })
-            } else {
-                NavigationStack {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 20) {
-                            Text(L.t("Elige la empresa a la que perteneces. Después podrás confirmar tu sede.",
-                                     "Choose the company you belong to. Then you can confirm your workplace."))
-                                .font(.body).foregroundStyle(.onSurfaceVariant)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if TransporteApp.busesUTPActivos {
-                                Text(L.t("Confirmar otra empresa vuelve al transporte urbano y termina el viaje en curso.",
-                                         "Confirming another company returns to city transport and ends the current trip."))
-                                    .font(.caption).foregroundStyle(.onSurfaceVariant)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            if opciones.isEmpty {
-                                ContentUnavailableView.search(text: busqueda)
-                            } else {
-                                LazyVGrid(columns: columnas, spacing: 12) {
-                                    ForEach(opciones) { opcion in
-                                        boton(opcion)
-                                    }
-                                }
-                            }
-                        }
-                        .padding(20)
-                    }
-                    .background(Color.appBackground)
-                    .navigationTitle(L.t("Temáticas de colores", "Color themes"))
-                    .navigationBarTitleDisplayMode(.inline)
-                    .searchable(text: $busqueda, prompt: L.t("Buscar empresa", "Search company"))
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button(L.t("Cerrar", "Close")) { dismiss() }
+        NavigationStack {
+            ScrollView {
+                if opciones.isEmpty {
+                    ContentUnavailableView.search(text: busqueda)
+                } else {
+                    LazyVGrid(columns: textSize >= .xxxLarge ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 144), spacing: 12)],
+                              spacing: 12) {
+                        ForEach(opciones) { empresa in
+                            boton(empresa)
                         }
                     }
+                    .padding(16)
+                }
+            }
+            .background(EstiloPreferencias.fondo)
+            .navigationTitle(L.t("Seleccionar empresa", "Select company"))
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $busqueda, prompt: L.t("Buscar empresa", "Search company"))
+            .navigationDestination(for: TematicaEmpresa.self) { empresa in
+                SedeTrabajoSheet(empresa: empresa, alConfirmar: { dismiss() })
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L.t("Cerrar", "Close")) { dismiss() }
                 }
             }
         }
-        .tint(.appAccent)
+        .tintePreferencias()
     }
 
-    private func boton(_ opcion: TematicaEmpresa) -> some View {
-        let elegida = store.seleccion == opcion
-        return Button {
-            AppHaptics.selection()
-            if opcion == .utp {
-                TransporteApp.usarSedeTrabajo(CatalogoSedesTrabajo.campusUTP)
-                dismiss()
-            } else {
-                empresaParaSede = opcion
-            }
-        } label: {
-            VStack(spacing: 12) {
-                LogoEmpresa(empresa: opcion)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: alturaLogo)
-                HStack(alignment: .top, spacing: 6) {
-                    Circle().fill(PaletasEmpresa.paleta(para: opcion).colorMarca)
-                        .frame(width: 7, height: 7).padding(.top, 4)
-                        .accessibilityHidden(true)
-                    Text(opcion.nombre).font(.bodySm.weight(.semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: elegida ? "checkmark.circle.fill" : "circle")
-                        .font(.bodySm).accessibilityHidden(true)
+    private func boton(_ empresa: TematicaEmpresa) -> some View {
+        let elegida = TematicaEmpresaStore.shared.seleccion == empresa
+        let color = PaletasEmpresa.paleta(para: empresa).colorMarca
+        return NavigationLink(value: empresa) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    LogoEmpresa(empresa: empresa)
+                        .frame(maxWidth: 104, maxHeight: 32, alignment: .leading)
+                    Spacer(minLength: 0)
+                    if elegida {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(.tint)
+                    }
                 }
-                .foregroundStyle(.onSurface)
-                if opcion == .utp {
-                    Text(L.t("Predeterminada", "Default"))
-                        .font(.caption).foregroundStyle(.onSurfaceVariant)
-                }
+                Text(empresa.nombre)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, minHeight: 100)
-            .padding(16)
-            .background(Color.surfaceContainerLowest, in: RoundedRectangle(cornerRadius: 14))
+            .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
+            .padding(14)
+            .background {
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                    .overlay(RoundedRectangle(cornerRadius: 16).fill(color.opacity(elegida ? 0.13 : 0.04)))
+            }
             .overlay {
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(elegida ? Color.onSurface : Color.outlineVariant,
-                            lineWidth: elegida ? 2 : 1)
+                if elegida { RoundedRectangle(cornerRadius: 16).strokeBorder(.tint, lineWidth: 2) }
             }
-            .contentShape(RoundedRectangle(cornerRadius: 14))
+            .contentShape(RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L.t("Temática ", "Theme ") + opcion.nombre)
-        .accessibilityValue(elegida ? L.t("Seleccionada", "Selected") : L.t("No seleccionada", "Not selected"))
-        .accessibilityHint(opcion == .utp
-            ? L.t("Restaura los colores UTP y el campus de Trujillo", "Restores UTP colors and the Trujillo campus")
-            : L.t("Abre sus sedes; los colores se aplican al confirmar", "Opens its workplaces; colors apply when you confirm"))
+        .accessibilityLabel(empresa.nombre)
+        .accessibilityHint(L.t("Muestra las sedes de esta empresa", "Shows this company's workplaces"))
         .accessibilityAddTraits(elegida ? .isSelected : [])
     }
 }

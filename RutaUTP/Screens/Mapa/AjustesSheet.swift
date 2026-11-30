@@ -41,18 +41,7 @@ struct AjustesSheet: View {
                 .listRowBackground(Color.clear)
 
                 Section {
-                    SelectorTematicaEmpresa()
-                    SelectorSedeTrabajo()
-                    if TematicaEmpresaStore.shared.seleccion != .utp || !TransporteApp.utpComoReferencia {
-                        Button {
-                            AppHaptics.selection()
-                            TransporteApp.usarSedeTrabajo(CatalogoSedesTrabajo.campusUTP)
-                        } label: {
-                            Label(L.t("Volver a UTP", "Return to UTP"), systemImage: "arrow.uturn.backward")
-                                .frame(minHeight: 44)
-                        }
-                        .accessibilityHint(L.t("Restaura los colores UTP y el campus de Trujillo en el mapa", "Restores UTP colors and the Trujillo campus on the map"))
-                    }
+                    SelectorEmpresa()
                 } header: { Text(L.t("Personalización", "Personalization")) }
 
                 Section {

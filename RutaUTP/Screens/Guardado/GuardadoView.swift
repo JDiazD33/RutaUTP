@@ -36,8 +36,10 @@ struct GuardadoView: View {
     // `GuardadoViewModel`.
     @State private var showAddLugar = false
     @State private var selectedLugar: LugarGuardado?
+    @State private var errorAlEliminarLugar = false
     @State private var showAddLinea = false
     @State private var selectedLinea: RutaOpcion?
+    @State private var errorAlEliminarLinea = false
     @State private var rutaParaExplorar: RutaOpcion?
     @State private var showParaderosMap = false
     @State private var confirmarReinicioLineas = false
@@ -58,14 +60,11 @@ struct GuardadoView: View {
                 header
                 tabs
                 accionesGuardado
-                ScrollView(.vertical, showsIndicators: false) {
-                    Group {
-                        switch selectedTab {
-                        case .lugares: lugaresSection
-                        case .lineas:  lineasSection
-                        }
-                    }
-                    .padding(.bottom, 24)
+                switch selectedTab {
+                case .lugares:
+                    lugaresSection
+                case .lineas:
+                    lineasSection
                 }
             }
             .padding(.bottom, tabBarHeight)
@@ -76,6 +75,10 @@ struct GuardadoView: View {
         .onAppear {
             vm.cargar()
             procesarHookDebug()
+        }
+        .onChange(of: TransporteApp.sedeSeleccionada?.id) {
+            vm.cargarLugares()
+            if selectedLugar?.esFijo == true { selectedLugar = nil }
         }
         .task { await vm.cargarCatalogo() }
         .alert(L.t("¿Empezar una nueva lista de líneas?", "Start a new saved lines list?"),
@@ -95,14 +98,25 @@ struct GuardadoView: View {
             Text(L.t("Los datos originales se conservan. Comprueba el espacio disponible e inténtalo de nuevo.",
                      "The original data has been preserved. Check available storage and try again."))
         }
+        .alert(L.t("No se pudo quitar el lugar", "Unable to remove place"), isPresented: $errorAlEliminarLugar) {
+            Button(L.t("Aceptar", "OK"), role: .cancel) {}
+        } message: {
+            Text(L.t("Los datos guardados se conservaron. Revisa tus lugares en Guardado antes de volver a intentarlo.",
+                     "Your saved data was preserved. Check your places in Saved before trying again."))
+        }
+        .alert(L.t("No se pudo quitar la línea", "Unable to remove line"), isPresented: $errorAlEliminarLinea) {
+            Button(L.t("Aceptar", "OK"), role: .cancel) {}
+        } message: {
+            Text(L.t("Los datos originales se conservan. Reintenta su lectura desde Guardado.",
+                     "The original data has been preserved. Retry reading it from Saved."))
+        }
         .sheet(isPresented: $showAddLugar) {
             AddLugarSheet(locationService: locationService) { vm.añadirLugar($0) }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
-        .sheet(item: $selectedLugar) { lugar in
-            LugarDetailSheet(lugar: lugar) { vm.eliminarLugar(lugar) }
-            .presentationDetents([.medium, .large])
+        .fullScreenCover(item: $selectedLugar) { lugar in
+            LugarDetailSheet(lugar: lugar, locationService: locationService) { vm.eliminarLugar(lugar) }
         }
         .sheet(isPresented: $showAddLinea) {
             AddLineaSheet(
@@ -305,7 +319,7 @@ struct GuardadoView: View {
 
     // MARK: - Lugares
     private var lugaresSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        List {
             if vm.datosLugaresInvalidos {
                 avisoRecuperacion(L.t("No se pudieron leer tus lugares. Los datos originales se conservaron; no se guardarán cambios hasta poder leerlos.",
                                       "Your places could not be read. The original data was preserved; changes will not be saved until it can be read.")) {
@@ -317,26 +331,42 @@ struct GuardadoView: View {
                 }
                 .padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(superficie, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(superficie)
             } else {
-                VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        encabezadoLugares(L.t("Lugares guardados", "Saved places"),
-                                          cantidad: vm.lugaresPersonales.count)
-                        if vm.lugaresPersonales.isEmpty {
-                            emptyState(icono: "bookmark.slash",
-                                       titulo: L.t("Aún no tienes lugares guardados", "No saved places yet"),
-                                       subtitulo: L.t("Toca Añadir lugar para guardar tu primer lugar.", "Tap Add place to save your first place."))
-                        } else {
-                            filasLugares(vm.lugaresPersonales)
-                                .background(superficie, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                let lugares = vm.lugaresPersonales
+                Section {
+                    if lugares.isEmpty {
+                        emptyState(icono: "bookmark.slash",
+                                   titulo: L.t("Aún no tienes lugares guardados", "No saved places yet"),
+                                   subtitulo: L.t("Toca Añadir lugar para guardar tu primer lugar.", "Tap Add place to save your first place."))
+                    } else {
+                        ForEach(lugares) { lugar in
+                            lugarRow(lugar, esParadero: false)
+                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                    if !lugar.esFijo {
+                                        Button(L.t("Eliminar", "Delete"), role: .destructive) {
+                                            if !vm.eliminarLugar(lugar) { errorAlEliminarLugar = true }
+                                        }
+                                    }
+                                }
                         }
                     }
-                    paraderosGuardadosSection
+                } header: {
+                    encabezadoLugares(L.t("Lugares guardados", "Saved places"), cantidad: lugares.count)
                 }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(superficie)
+
+                paraderosGuardadosSection
             }
         }
-        .padding(.horizontal, 20)
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(24)
+        .contentMargins(.top, 0, for: .scrollContent)
+        .contentMargins(.bottom, 24, for: .scrollContent)
+        .scrollContentBackground(.hidden)
+        .scrollIndicators(.hidden)
     }
 
     private func encabezadoLugares(_ titulo: String, cantidad: Int?) -> some View {
@@ -352,19 +382,18 @@ struct GuardadoView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .textCase(nil)
+        .foregroundStyle(.primary)
     }
 
     private var paraderosGuardadosSection: some View {
         let paraderos = vm.paraderosGuardados
         let catalogoDisponible = vm.catalogoCargado && !vm.cargandoCatalogo && vm.errorCatalogo == nil
-        return VStack(alignment: .leading, spacing: 12) {
-            encabezadoLugares(L.t("Paraderos guardados", "Saved stops"),
-                              cantidad: catalogoDisponible || !paraderos.isEmpty ? paraderos.count : nil)
+        return Section {
+            ForEach(paraderos) { lugar in
+                lugarRow(lugar, esParadero: true)
+            }
             VStack(alignment: .leading, spacing: 0) {
-                if !paraderos.isEmpty {
-                    filasLugares(paraderos, esParadero: true)
-                    Divider().padding(.horizontal, 16)
-                }
                 if !vm.catalogoCargado || vm.cargandoCatalogo {
                     ProgressView(L.t("Cargando paraderos…", "Loading stops…"))
                         .font(.subheadline)
@@ -403,19 +432,12 @@ struct GuardadoView: View {
                 .buttonStyle(.plain)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(superficie, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        } header: {
+            encabezadoLugares(L.t("Paraderos guardados", "Saved stops"),
+                              cantidad: catalogoDisponible || !paraderos.isEmpty ? paraderos.count : nil)
         }
-    }
-
-    private func filasLugares(_ lugares: [LugarGuardado], esParadero: Bool = false) -> some View {
-        VStack(spacing: 0) {
-            ForEach(lugares) { lugar in
-                if lugar.id != lugares.first?.id {
-                    Divider().padding(.leading, 72).padding(.trailing, 16)
-                }
-                lugarRow(lugar, esParadero: esParadero)
-            }
-        }
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(superficie)
     }
 
     private func lugarRow(_ lugar: LugarGuardado, esParadero: Bool) -> some View {
@@ -473,7 +495,7 @@ struct GuardadoView: View {
 
     // MARK: - Líneas guardadas
     private var lineasSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        List {
             if let respaldoLineas {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(L.t("El original se guardó antes de reiniciar las líneas.",
@@ -488,7 +510,8 @@ struct GuardadoView: View {
                 }
                 .padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(superficie, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(superficie)
             }
             if vm.datosLineasInvalidos {
                 avisoRecuperacion(L.t("No se pudieron leer tus líneas guardadas. Los datos originales se conservan y los cambios están bloqueados.",
@@ -499,10 +522,12 @@ struct GuardadoView: View {
                     Button(L.t("Respaldar y reiniciar líneas", "Back up and reset saved lines"), role: .destructive) {
                         confirmarReinicioLineas = true
                     }
+                    .buttonStyle(.borderless)
                 }
                 .padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(superficie, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(superficie)
             }
             if !vm.catalogoCargado || vm.cargandoCatalogo {
                 ProgressView(L.t("Cargando líneas…", "Loading routes…"))
@@ -510,6 +535,8 @@ struct GuardadoView: View {
                     .tint(acento)
                     .frame(maxWidth: .infinity)
                     .padding(24)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
             } else if let error = vm.errorCatalogo {
                 avisoRecuperacion(error.mensajeUsuario) {
                     Button(L.t("Reintentar", "Try again")) {
@@ -521,26 +548,39 @@ struct GuardadoView: View {
                 }
                 .padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(superficie, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(superficie)
             } else if vm.lineasGuardadas.isEmpty {
                 if !vm.datosLineasInvalidos {
                     emptyState(icono: "bus.badge.clock",
                                titulo: L.t("No tienes líneas guardadas", "No saved lines"),
                                subtitulo: L.t("Toca Añadir línea para consultar el catálogo oficial.", "Tap Add line to browse the official catalog."))
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(superficie)
                 }
             } else {
-                VStack(spacing: 0) {
+                Section {
                     ForEach(vm.lineasGuardadas) { linea in
-                        if linea.id != vm.lineasGuardadas.first?.id {
-                            Divider().padding(.leading, 32).padding(.trailing, 16)
-                        }
                         lineaRow(linea)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                if !vm.datosLineasInvalidos {
+                                    Button(L.t("Eliminar", "Delete"), role: .destructive) {
+                                        if !vm.eliminarLinea(linea) { errorAlEliminarLinea = true }
+                                    }
+                                }
+                            }
                     }
                 }
-                .background(superficie, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(superficie)
             }
         }
-        .padding(.horizontal, 20)
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(12)
+        .contentMargins(.top, 0, for: .scrollContent)
+        .contentMargins(.bottom, 24, for: .scrollContent)
+        .scrollContentBackground(.hidden)
+        .scrollIndicators(.hidden)
     }
 
     private func lineaRow(_ linea: RutaOpcion) -> some View {

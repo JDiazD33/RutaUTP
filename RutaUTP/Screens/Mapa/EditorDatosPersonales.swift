@@ -10,9 +10,18 @@ import SwiftUI
 
 // Borrador separado: cerrar o cancelar nunca escribe en las claves del perfil.
 struct EditorDatosPersonales: View {
-    @Binding var telefono: String
-    @Binding var correo: String
-    let onGuardar: (String, String) -> Void
+    @State private var telefono: String
+    @State private var correo: String
+    let correoUTP: String?
+    let onGuardar: (String, String?) -> Void
+
+    init(telefono: String, correoPersonal: String, correoUTP: String?, onGuardar: @escaping (String, String?) -> Void) {
+        _telefono = State(initialValue: telefono)
+        _correo = State(initialValue: correoPersonal)
+        self.correoUTP = correoUTP
+        self.onGuardar = onGuardar
+    }
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var campo: Campo?
@@ -27,15 +36,11 @@ struct EditorDatosPersonales: View {
     private var correoValido: Bool {
         correoLimpio.isEmpty || correoLimpio.range(of: #"^[^\s@]+@[^\s@]+\.[^\s@]+$"#, options: .regularExpression) != nil
     }
-    private var puedeGuardar: Bool { telefonoValido && correoValido }
+    private var puedeGuardar: Bool { telefonoValido && (correoUTP != nil || correoValido) }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Text(L.t("Actualiza tu teléfono y correo personal.", "Update your phone and personal email."))
-                        .font(.body).foregroundStyle(.secondary)
-                }
                 Section {
                     TextField(L.t("Teléfono", "Phone"), text: $telefono)
                         .keyboardType(.phonePad)
@@ -52,22 +57,32 @@ struct EditorDatosPersonales: View {
                             .foregroundStyle(Color(uiColor: .systemRed))
                     }
                 }
-                Section {
-                    TextField(L.t("correo@ejemplo.com", "email@example.com"), text: $correo)
-                        .keyboardType(.emailAddress)
-                        .textContentType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .focused($campo, equals: .correo)
-                        .submitLabel(.done)
-                        .onSubmit { campo = nil }
-                        .accessibilityLabel(L.t("Correo personal", "Personal email"))
-                } header: {
-                    Label(L.t("Correo personal", "Personal email"), systemImage: "envelope")
-                } footer: {
-                    if !correoValido {
-                        Text(L.t("Escribe un correo válido.", "Enter a valid email address."))
-                            .foregroundStyle(Color(uiColor: .systemRed))
+                if let correoUTP {
+                    Section {
+                        Label(correoUTP, systemImage: "lock.fill")
+                    } header: {
+                        Text(L.t("Correo UTP de muestra", "Sample UTP email"))
+                    } footer: {
+                        Text(L.t("El correo institucional es de solo lectura.", "Your institutional email is read-only."))
+                    }
+                } else {
+                    Section {
+                        TextField(L.t("correo@ejemplo.com", "email@example.com"), text: $correo)
+                            .keyboardType(.emailAddress)
+                            .textContentType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .focused($campo, equals: .correo)
+                            .submitLabel(.done)
+                            .onSubmit { campo = nil }
+                            .accessibilityLabel(L.t("Correo personal", "Personal email"))
+                    } header: {
+                        Label(L.t("Correo personal", "Personal email"), systemImage: "envelope")
+                    } footer: {
+                        if !correoValido {
+                            Text(L.t("Escribe un correo válido.", "Enter a valid email address."))
+                                .foregroundStyle(Color(uiColor: .systemRed))
+                        }
                     }
                 }
                 Section {
@@ -88,7 +103,7 @@ struct EditorDatosPersonales: View {
                     Button(L.t("Guardar", "Save")) {
                         guard puedeGuardar else { return }
                         campo = nil
-                        onGuardar(numeroValido ?? "", correoLimpio)
+                        onGuardar(numeroValido ?? "", correoUTP == nil ? correoLimpio : nil)
                         AppHaptics.success()
                         dismiss()
                     }

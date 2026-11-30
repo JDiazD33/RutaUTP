@@ -403,6 +403,7 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
         guard sedeTrabajo?.id != nueva?.id || utpComoReferencia != campus else { return }
         sedeTrabajo = nueva
         utpComoReferencia = campus
+        refrescarDestinos()
         guard busquedaResultado == nil else { return }
         region = Self.regionDeReferencia(coordenadaInicio)
         recentrarToken += 1

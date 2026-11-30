@@ -1,35 +1,59 @@
 import SwiftUI
 
-// MARK: - Cupones de los negocios del Tracking Demo
-
 struct PerfilCuponesGuardados: View {
     @EnvironmentObject private var router: AppRouter
-    @Environment(\.colorScheme) private var colorScheme
     @State private var negocios: [Negocio] = []
-    @State private var seleccionado: Negocio?
+    @State private var mostrarColeccion = false
+    @State private var explorarAlCerrar = false
+    @State private var ruta: [Negocio.ID] = []
     @State private var datosCuponesInvalidos = false
     @State private var confirmarReinicio = false
     @State private var errorRecuperacion = false
+    @State private var errorAlQuitar = false
     @State private var respaldo: URL?
-    @ScaledMetric(relativeTo: .body) private var anchoCupon: CGFloat = 296
 
-    private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
+    private var titulo: String { L.t("Mis cupones", "My coupons") }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L.t("Mis cupones", "My coupons"))
-                        .font(.title3.weight(.semibold))
-                        .accessibilityAddTraits(.isHeader)
-                    Text(L.t("Promociones demo", "Demo offers"))
-                        .font(.caption).foregroundStyle(Color.onSurfaceVariant)
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                mostrarColeccion = true
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "ticket")
+                        .font(.title3)
+                        .foregroundStyle(Color.appAccent)
+                        .frame(width: 32)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(titulo).font(.headline)
+                        Text(negocios.isEmpty && !datosCuponesInvalidos
+                             ? L.t("Sin cupones guardados", "No saved coupons")
+                             : L.t("Promociones demo", "Demo offers"))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    if !datosCuponesInvalidos && !negocios.isEmpty {
+                        Text(negocios.count, format: .number)
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                 }
-                Spacer(minLength: 8)
-                Text("\(negocios.count)")
-                    .font(.subheadline.weight(.medium)).monospacedDigit()
-                    .foregroundStyle(Color.onSurfaceVariant)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                .background(Color(uiColor: .secondarySystemGroupedBackground),
+                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .disabled(datosCuponesInvalidos)
             .padding(.horizontal, 20)
 
             if let respaldo {
@@ -55,66 +79,6 @@ struct PerfilCuponesGuardados: View {
                     .frame(minHeight: 44)
                 }
                 .padding(.horizontal, 20)
-            } else if negocios.isEmpty {
-                // Hueco de un cupón todavía sin guardar: misma forma de ticket,
-                // contorno discontinuo y el acento de la temática.
-                EstructuraCupon(fondoSuperior: acento.opacity(0.06), fondoInferior: acento.opacity(0.10),
-                                borde: acento.opacity(0.45), contornoDiscontinuo: true) {
-                    HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: "ticket")
-                            .font(.title3)
-                            .foregroundStyle(acento)
-                            .frame(width: 44, height: 44)
-                            .background(acento.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(L.t("Sin cupones guardados", "No saved coupons"))
-                                .font(.subheadline.weight(.semibold))
-                            Text(L.t("Guarda un cupón desde un negocio del mapa.",
-                                     "Save a coupon from a business on the map."))
-                                .font(.caption).foregroundStyle(Color.onSurfaceVariant)
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(16)
-                } inferior: {
-                    Button {
-                        router.navigate(to: .trackingDemo)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "map")
-                                .frame(width: 28, height: 28)
-                                .accessibilityHidden(true)
-                            Text(L.t("Explorar negocios", "Explore businesses"))
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 4)
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(Color.onSurfaceVariant.opacity(0.55))
-                                .accessibilityHidden(true)
-                        }
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(acento)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.horizontal, 20)
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: 14) {
-                        ForEach(negocios) { negocio in
-                            PerfilCuponCard(negocio: negocio) { seleccionado = negocio }
-                                .frame(width: min(anchoCupon, 340))
-                        }
-                    }
-                    .scrollTargetLayout()
-                    .padding(.horizontal, 20).padding(.bottom, 4)
-                }
-                .scrollTargetBehavior(.viewAligned)
             }
         }
         .foregroundStyle(Color.onSurface)
@@ -142,67 +106,147 @@ struct PerfilCuponesGuardados: View {
             Text(L.t("No se reiniciaron los datos. Reintenta la lectura y comprueba el espacio disponible.",
                      "The data was not reset. Retry reading and check available storage."))
         }
-        .sheet(item: $seleccionado, onDismiss: actualizar) { negocio in
-            FichaNegocioSheet(negocio: negocio) { seleccionado = nil }
+        .sheet(isPresented: $mostrarColeccion, onDismiss: {
+            ruta.removeAll()
+            actualizar()
+            if explorarAlCerrar {
+                explorarAlCerrar = false
+                router.navigate(to: .trackingDemo)
+            }
+        }) {
+            coleccion
         }
+    }
+
+    private var coleccion: some View {
+        NavigationStack(path: $ruta) {
+            List {
+                if !negocios.isEmpty {
+                    Section {
+                        ForEach(negocios) { negocio in
+                            if let cupon = negocio.cupon {
+                                NavigationLink(value: negocio.id) {
+                                    FilaCuponGuardado(negocio: negocio, cupon: cupon)
+                                }
+                                .swipeActions(allowsFullSwipe: false) {
+                                    Button(role: .destructive) { quitar(negocio) } label: {
+                                        Label(L.t("Quitar", "Remove"), systemImage: "bookmark.slash")
+                                    }
+                                }
+                            }
+                        }
+                    } header: {
+                        Text(L.t("Promociones demo", "Demo offers"))
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .overlay {
+                if negocios.isEmpty {
+                    ContentUnavailableView {
+                        Label(L.t("Sin cupones guardados", "No saved coupons"), systemImage: "ticket")
+                    } description: {
+                        Text(L.t("Guarda un cupón desde un negocio del mapa.",
+                                 "Save a coupon from a business on the map."))
+                    } actions: {
+                        Button(L.t("Explorar negocios", "Explore businesses")) {
+                            explorarAlCerrar = true
+                            mostrarColeccion = false
+                        }
+                        .frame(minHeight: 44)
+                    }
+                }
+            }
+            .navigationTitle(titulo)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L.t("Listo", "Done")) { mostrarColeccion = false }
+                }
+            }
+            .navigationDestination(for: Negocio.ID.self) { id in
+                if let negocio = negocios.first(where: { $0.id == id }), let cupon = negocio.cupon {
+                    DetalleCuponGuardado(negocio: negocio, cupon: cupon) { quitar(negocio) }
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .seguirTemaForzado()
+        .alert(L.t("No se pudo quitar el cupón", "Couldn't remove coupon"), isPresented: $errorAlQuitar) {
+            Button(L.t("Aceptar", "OK"), role: .cancel) { actualizar() }
+        } message: {
+            Text(L.t("Los cupones guardados no se pueden leer. Se conservaron los datos originales.",
+                     "Saved coupons could not be read. The original data was preserved."))
+        }
+    }
+
+    private func quitar(_ negocio: Negocio) {
+        do {
+            try NegociosService.shared.quitarCupon(negocio)
+        } catch { errorAlQuitar = true }
     }
 
     private func actualizar() {
         datosCuponesInvalidos = NegociosService.shared.datosCuponesInvalidos
-        if !datosCuponesInvalidos {
+        if datosCuponesInvalidos {
+            mostrarColeccion = false
+        } else {
             negocios = NegociosService.shared.cuponesGuardados()
+            ruta.removeAll { id in !negocios.contains { $0.id == id } }
         }
     }
 }
 
-/// Cupón guardado: el mismo ticket de la ficha del local, con el local en la
-/// cabecera y las acciones de Perfil en el talón.
-private struct PerfilCuponCard: View {
+private struct FilaCuponGuardado: View {
     let negocio: Negocio
-    let abrir: () -> Void
-    @State private var errorGuardado = false
+    let cupon: CuponNegocio
+    @Environment(\.dynamicTypeSize) private var tamanoTexto
 
     var body: some View {
-        if let cupon = negocio.cupon {
-            let paleta = negocio.paletaCupon
-            CuponTicket(negocio: negocio, cupon: cupon, mostrarNegocio: true, alAbrir: abrir) {
-                HStack(spacing: 8) {
-                    Button(action: abrir) {
-                        Text(L.t("Ver promoción", "View offer"))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(paleta.sobreRelleno)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
-                            .frame(minHeight: 44)
-                            .background(Capsule().fill(paleta.relleno))
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    Spacer(minLength: 4)
-                    Button(role: .destructive) {
-                        do {
-                            try NegociosService.shared.quitarCupon(negocio)
-                        } catch {
-                            errorGuardado = true
-                        }
-                    } label: {
-                        Image(systemName: "bookmark.slash")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(paleta.tinta)
-                            .frame(width: 44, height: 44)
-                            .background(Circle().fill(paleta.fondo))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(L.t("Quitar cupón de ", "Remove coupon from ") + negocio.nombre)
-                }
+        let paleta = negocio.paletaCupon
+        let vencido = L.t("Vencido", "Expired")
+        HStack(spacing: 12) {
+            NegocioIcono(categoria: negocio.categoria, size: 20)
+                .foregroundStyle(paleta.tinta)
+                .frame(width: 36, height: 36)
+                .background(paleta.fondo, in: RoundedRectangle(cornerRadius: 10))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(cupon.detalle.texto)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(tamanoTexto.isAccessibilitySize ? 3 : 2, reservesSpace: true)
+                Text(cupon.vigente ? negocio.nombre : vencido + " · " + negocio.nombre)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(tamanoTexto.isAccessibilitySize ? 2 : 1, reservesSpace: true)
             }
-            .alert(L.t("No se pudo quitar el cupón", "Couldn't remove coupon"), isPresented: $errorGuardado) {
-                Button(L.t("Aceptar", "OK"), role: .cancel) {}
-            } message: {
-                Text(L.t("Los cupones guardados no se pueden leer. Se conservaron los datos originales.",
-                         "Saved coupons could not be read. The original data was preserved."))
-            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.vertical, 2)
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct DetalleCuponGuardado: View {
+    let negocio: Negocio
+    let cupon: CuponNegocio
+    let quitar: () -> Void
+
+    var body: some View {
+        ScrollView {
+            CuponTicket(negocio: negocio, cupon: cupon, mostrarNegocio: true) {
+                Button(role: .destructive, action: quitar) {
+                    Label(L.t("Quitar", "Remove"), systemImage: "bookmark.slash")
+                        .frame(minHeight: 44)
+                }
+                .accessibilityLabel(L.t("Quitar cupón de ", "Remove coupon from ") + negocio.nombre)
+            }
+            .padding(16)
+        }
+        .background(Color.appBackground)
+        .navigationTitle(L.t("Cupón", "Coupon"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

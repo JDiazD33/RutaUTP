@@ -55,15 +55,22 @@ struct DestinoRecordatorio: Identifiable, Equatable {
 
     var pendiente: DestinoPendiente { DestinoPendiente(titulo: nombre, lat: lat, lon: lon) }
 
-    static func disponibles() -> [DestinoRecordatorio] {
+    static func disponibles(conservando destinoID: String?) -> [DestinoRecordatorio] {
         var destinos: [DestinoRecordatorio] = []
-        if let sede = SedeTrabajoStore.shared.sede {
-            destinos.append(DestinoRecordatorio(id: "sede:" + sede.id, nombre: sede.nombre, lat: sede.lat, lon: sede.lon))
+        var incluyeCampusAnterior = false
+        for lugar in LugaresStore.cargar() {
+            let id = "lugar:" + lugar.id.uuidString
+            // Los recordatorios antiguos podían apuntar al UUID del campus.
+            // Si sigue elegido, conservar ese destino y sus coordenadas.
+            guard !lugar.esFijo || id == destinoID,
+                  let lat = lugar.lat, let lon = lugar.lon, lat.isFinite, lon.isFinite,
+                  (-90...90).contains(lat), (-180...180).contains(lon) else { continue }
+            destinos.append(DestinoRecordatorio(id: id, nombre: lugar.nombre, lat: lat, lon: lon))
+            if lugar.esFijo { incluyeCampusAnterior = true }
         }
-        destinos += LugaresStore.cargar().compactMap { lugar in
-            guard let lat = lugar.lat, let lon = lugar.lon, lat.isFinite, lon.isFinite,
-                  (-90...90).contains(lat), (-180...180).contains(lon) else { return nil }
-            return DestinoRecordatorio(id: "lugar:" + lugar.id.uuidString, nombre: lugar.nombre, lat: lat, lon: lon)
+        if let sede = TransporteApp.sedeSeleccionada, sede.empresa != .utp || !incluyeCampusAnterior {
+            destinos.insert(DestinoRecordatorio(id: "sede:" + sede.id, nombre: sede.nombre,
+                                                lat: sede.lat, lon: sede.lon), at: 0)
         }
         return destinos
     }

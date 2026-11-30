@@ -2,8 +2,8 @@
 //  BuscarDestinoSheet.swift
 //  RutaUTP
 //
-//  Hoja «Buscar destino», que se abre al tocar «¿A dónde vas hoy?». Reúne lo
-//  ya buscado, los lugares guardados y las sugerencias de Apple.
+//  Hoja «Buscar destino», que se abre al tocar «¿A dónde vas hoy?». Presenta el
+//  historial y las sugerencias de búsqueda disponibles.
 //
 //  Antes la lista se desplegaba sobre el mapa, apretada entre el buscador y el
 //  teclado, y desaparecía al cerrar el teclado. En la hoja, deslizar o tocar la
@@ -22,7 +22,6 @@ enum DestinoBuscado {
     /// Sin red: paradero o lugar guardado del iPhone.
     case local(SugerenciaLocal)
     case reciente(LugarBuscado)
-    case guardado(LugarGuardado)
 }
 
 struct BuscarDestinoSheet: View {
@@ -34,13 +33,10 @@ struct BuscarDestinoSheet: View {
     /// Texto propio de la hoja: cerrarla sin elegir no toca el destino actual.
     @State private var consulta = ""
     @FocusState private var campoEnfocado: Bool
-    @State private var pestana: Pestana = .sugeridos
     @State private var lugarPorQuitar: LugarGuardado?
     @State private var confirmarBorrarHistorial = false
     @State private var avisoGuardado: String?
     @ScaledMetric(relativeTo: .body) private var ladoIcono: CGFloat = 40
-
-    private enum Pestana: Hashable { case sugeridos, guardados }
 
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
     private var texto: String { consulta.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -49,10 +45,7 @@ struct BuscarDestinoSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                switch pestana {
-                case .sugeridos: sugeridos
-                case .guardados: guardados
-                }
+                sugeridos
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
@@ -102,21 +95,19 @@ struct BuscarDestinoSheet: View {
             guard !Task.isCancelled else { return }
             campoEnfocado = true
         }
+        .onChange(of: TransporteApp.sedeSeleccionada?.id) {
+            if vm.usaBusquedaLocal { vm.actualizarTextoBusqueda(consulta) }
+        }
         .onChange(of: consulta) { _, nuevo in vm.actualizarTextoBusqueda(nuevo) }
         // Si la red cambia mientras se escribe, la lista cambia de fuente.
         .onChange(of: vm.usaBusquedaLocal) { _, _ in vm.actualizarTextoBusqueda(consulta) }
     }
 
-    // MARK: - Cabecera fija: campo y selector
+    // MARK: - Cabecera de búsqueda
 
     private var cabecera: some View {
         VStack(spacing: 12) {
             campoBusqueda
-            Picker(L.t("Lista de destinos", "Destination list"), selection: $pestana) {
-                Text(L.t("Sugeridos", "Suggested")).tag(Pestana.sugeridos)
-                Text(L.t("Guardados", "Saved")).tag(Pestana.guardados)
-            }
-            .pickerStyle(.segmented)
             if let avisoGuardado {
                 Label(avisoGuardado, systemImage: "exclamationmark.triangle")
                     .font(.footnote)
@@ -227,52 +218,13 @@ struct BuscarDestinoSheet: View {
         }
     }
 
-    // MARK: - Guardados
-
-    @ViewBuilder
-    private var guardados: some View {
-        let lugares = guardadosVisibles
-        let otros = lugares.filter { !$0.esParadero }
-        let paraderos = lugares.filter(\.esParadero)
-        if !otros.isEmpty {
-            Section(L.t("Lugares guardados", "Saved places")) {
-                ForEach(otros) { filaGuardado($0) }
-            }
-        }
-        if !paraderos.isEmpty {
-            Section(L.t("Paraderos guardados", "Saved stops")) {
-                ForEach(paraderos) { filaGuardado($0) }
-            }
-        }
-    }
-
-    private var guardadosVisibles: [LugarGuardado] {
-        let conUbicacion = vm.lugaresParaChips.filter { $0.coordinate.map(CLLocationCoordinate2DIsValid) == true }
-        guard !texto.isEmpty else { return conUbicacion }
-        return conUbicacion.filter {
-            $0.nombre.localizedStandardContains(texto) || $0.direccion.localizedStandardContains(texto)
-        }
-    }
-
     @ViewBuilder
     private var estadoVacio: some View {
-        switch pestana {
-        case .sugeridos:
-            if texto.isEmpty && vm.historialBusqueda.isEmpty {
-                ContentUnavailableView {
-                    Label(L.t("Sin búsquedas recientes", "No recent searches"), systemImage: "clock")
-                } description: {
-                    Text(L.t("Aquí aparecerán los lugares que busques.", "Places you search for will appear here."))
-                }
-            }
-        case .guardados:
-            if guardadosVisibles.isEmpty {
-                ContentUnavailableView {
-                    Label(L.t("Ningún lugar guardado coincide.", "No saved place matches."), systemImage: "bookmark")
-                } description: {
-                    Text(L.t("Toca el marcador junto a un lugar buscado para guardarlo.",
-                             "Tap the bookmark next to a searched place to save it."))
-                }
+        if texto.isEmpty && vm.historialBusqueda.isEmpty {
+            ContentUnavailableView {
+                Label(L.t("Sin búsquedas recientes", "No recent searches"), systemImage: "clock")
+            } description: {
+                Text(L.t("Aquí aparecerán los lugares que busques.", "Places you search for will appear here."))
             }
         }
     }
@@ -301,31 +253,6 @@ struct BuscarDestinoSheet: View {
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button(role: .destructive) { vm.quitarDelHistorial(lugar) } label: {
                 Label(L.t("Quitar del historial", "Remove from history"), systemImage: "trash")
-            }
-        }
-    }
-
-    private func filaGuardado(_ lugar: LugarGuardado) -> some View {
-        let detalle = lugar.direccion.isEmpty ? lugar.categoria.label : lugar.direccion
-        return HStack(spacing: 4) {
-            Button { elegir(.guardado(lugar)) } label: {
-                fila(icono: lugar.icono, fondo: Color.appPrimary.opacity(0.1), tinta: Color.appAccent,
-                     titulo: lugar.nombre, detalle: detalle)
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(lugar.nombre)
-            .accessibilityValue(detalle)
-            .accessibilityHint(L.t("Busca una ruta hasta este lugar", "Finds a route to this place"))
-            marcador(de: lugar.nombre, guardado: lugar) {}
-        }
-        .swipeActions(edge: .trailing) {
-            if !lugar.esFijo {
-                // Sin rol destructivo: la fila solo se quita tras confirmar.
-                Button { lugarPorQuitar = lugar } label: {
-                    Label(L.t("Quitar de Guardados", "Remove from Saved"), systemImage: "bookmark.slash")
-                }
-                .tint(.red)
             }
         }
     }

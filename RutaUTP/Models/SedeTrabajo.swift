@@ -16,6 +16,14 @@ struct SedeTrabajo: Identifiable, Equatable, Decodable {
         CLLocationCoordinate2D(latitude: lat, longitude: lon)
     }
 
+    /// La fila fija conserva su identidad al cambiar de sucursal.
+    func lugarGuardado(id: UUID) -> LugarGuardado {
+        let esCampus = empresa == .utp
+        return LugarGuardado(id: id, nombre: esCampus ? "UTP" : nombre, direccion: direccion,
+                             categoria: esCampus ? .universidad : .trabajo, esFrecuente: true,
+                             lat: lat, lon: lon, esFijo: true)
+    }
+
     var googleMapsURL: URL? {
         var url = URLComponents(string: "https://www.google.com/maps/search/")
         url?.queryItems = [
@@ -46,7 +54,7 @@ enum CatalogoSedesTrabajo {
     // Pins y estado de las ocho sedes empresariales contrastados el 09/10/2026.
     // Procedencia y descartes: ThirdPartyNotices/Marcas/sedes-trujillo.json.
     // Son pins del establecimiento; el acceso peatonal queda por verificar.
-    // Real Plaza está cerrado. Popeyes queda «Próximamente», sin sede inventada.
+    // Para Popeyes, el catálogo usa la ubicación de Mallplaza como referencia.
     static let todas: [SedeTrabajo] = sedesBase + adicionales
 
     private static let sedesBase: [SedeTrabajo] = [

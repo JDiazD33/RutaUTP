@@ -59,11 +59,7 @@ enum LugaresStore {
     // MARK: - Sembrado
 
     static func lugarUTP() -> LugarGuardado {
-        LugarGuardado(nombre: "UTP",
-                      direccion: "Av. Nicolás de Piérola 1221, Trujillo",
-                      categoria: .universidad, esFrecuente: true,
-                      lat: -8.098247879173792, lon: -79.03818104755645,
-                      esFijo: true)
+        CatalogoSedesTrabajo.campusUTP.lugarGuardado(id: UUID())
     }
 
 }
@@ -99,6 +95,18 @@ final class AlmacenLugares {
         return cargarBajoCandado().lugares
     }
 
+    /// La lista persistida conserva el UUID histórico del lugar fijo. Resolver su
+    /// contenido al leer permite cambiar de sede sin reescribir los favoritos.
+    func destinosGuardados(para sede: SedeTrabajo? = TransporteApp.sedeSeleccionada) -> [LugarGuardado] {
+        var lugares = cargar()
+        guard let indice = lugares.firstIndex(where: \.esFijo) else { return lugares }
+        let fijo = lugares.remove(at: indice)
+        if let sede {
+            lugares.insert(sede.lugarGuardado(id: fijo.id), at: 0)
+        }
+        return lugares
+    }
+
     @discardableResult
     func guardar(_ lugares: [LugarGuardado]) -> Bool {
         candado.lock()
@@ -113,7 +121,11 @@ final class AlmacenLugares {
         defer { candado.unlock() }
         let carga = cargarBajoCandado()
         guard !carga.datosInvalidos else { return false }
-        return escribirBajoCandado(carga.lugares.filter { $0.id != lugar.id })
+        var lugares = carga.lugares
+        guard let indice = lugares.firstIndex(where: { $0.id == lugar.id }) else { return true }
+        guard !lugares[indice].esFijo else { return false }
+        lugares.remove(at: indice)
+        return escribirBajoCandado(lugares)
     }
 
     func invalidarCache() {

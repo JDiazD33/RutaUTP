@@ -24,7 +24,6 @@
     "Las coordenadas son los pins publicados, no accesos peatonales comprobados en campo.",
     "En Larco y Centro hay diferencias entre las direcciones del PDF de enero de 2025 y las fichas Google Maps actuales. La app muestra las direcciones de Google Maps.",
     "El Plaza Vea de Av. España al sur figura sin número en su ficha: no se inventa una numeración.",
-    "Popeyes se presenta como Próximamente por instrucción del usuario, sin atribuir fecha o local de apertura.",
     "El catálogo se incluye localmente: no hay consultas a Google ni detección automática de sede al abrir la app. Las fichas se abren solo al tocar Ver en Google Maps."
   ],
   "sedes_seleccionables": [
@@ -123,6 +122,20 @@
       "google_maps_url": "https://www.google.com/maps/search/?api=1&query=Plaza+Vea+El+Chacarero%2C+Prol.+Uni%C3%B3n+2218%2C+Trujillo&query_place_id=ChIJ0Ub_bbcXrZERU3K1JkFHb64",
       "estado_consultado": "Operativo: ficha sin cierre temporal o permanente; mostraba horario de atención",
       "seleccionable": true
+    },
+    {
+      "id": "popeyes-mallplaza-trujillo",
+      "marca": "popeyes",
+      "nombre_en_app": "Popeyes Mallplaza Trujillo",
+      "direccion_en_app": "Av. América Oeste s/n, patio de comidas, nivel 1, Trujillo",
+      "lat": -8.10374,
+      "lon": -79.0483,
+      "fecha_revision": "2026-11-30",
+      "fuente_local": "https://www.mallplaza.com/pe/trujillo/tiendas/index.html",
+      "fuente_direccion": "https://www.mallplaza.com/pe/trujillo/index.html",
+      "fuente_coordenadas": "https://mapcarta.com/es/W103019624",
+      "referencia": "El directorio sitúa el local en el patio de comidas del nivel 1. El pin corresponde al centro comercial.",
+      "seleccionable": true
     }
   ],
   "sedes_no_disponibles": [
@@ -145,7 +158,6 @@
       "nombre": "Popeyes Real Plaza Trujillo",
       "estado_google_maps": "Cerrado permanentemente",
       "seleccionable": false,
-      "presentacion_solicitada": "Próximamente",
       "url": "https://www.google.com/maps/place/Popeyes/data=!4m6!3m5!1s0x91ad3d68ab3bac95:0xcddd601da74fc4e6!8m2!3d-8.1323599!4d-79.0327154!16s%2Fg%2F11ddxp2qts"
     }
   ]

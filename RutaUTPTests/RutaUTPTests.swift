@@ -1425,6 +1425,33 @@ final class LugaresStoreRecuperacionTests: XCTestCase {
         XCTAssertEqual(reiniciado.cargar(), inicial)
     }
 
+    func testLugarFijoSigueLaSucursalElegidaSinModificarLosGuardados() throws {
+        let inicial = almacen.cargar()
+        let fijo = try XCTUnwrap(inicial.first)
+        let personales = Array(inicial.dropFirst())
+        let original = defaults.data(forKey: LugaresStore.key)
+        let ajustes = SedeTrabajoStore(defaults: defaults)
+
+        for id in ["plazavea-espana", "plazavea-espana-780", CatalogoSedesTrabajo.campusUTP.id] {
+            ajustes.seleccionar(id: id)
+            let sede = try XCTUnwrap(SedeTrabajoStore(defaults: defaults).sede)
+            XCTAssertEqual(sede.id, id)
+            let visibles = almacen.destinosGuardados(para: sede)
+            let destino = try XCTUnwrap(visibles.first)
+            XCTAssertEqual(destino.id, fijo.id)
+            XCTAssertEqual(destino.nombre, sede.empresa == .utp ? "UTP" : sede.nombre)
+            XCTAssertEqual(destino.direccion, sede.direccion)
+            XCTAssertEqual(destino.lat, sede.lat)
+            XCTAssertEqual(destino.lon, sede.lon)
+            XCTAssertTrue(destino.esFijo)
+            XCTAssertFalse(almacen.eliminar(destino))
+            XCTAssertEqual(Array(visibles.dropFirst()), personales)
+        }
+        ajustes.seleccionar(id: nil)
+        XCTAssertEqual(almacen.destinosGuardados(para: ajustes.sede), personales)
+        XCTAssertEqual(defaults.data(forKey: LugaresStore.key), original)
+    }
+
     func testListaVaciaValidaNoSeConfundeConInstalacionNueva() {
         let original = Data("[]".utf8)
         defaults.set(original, forKey: LugaresStore.key)

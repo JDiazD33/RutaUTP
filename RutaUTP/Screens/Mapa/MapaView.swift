@@ -52,8 +52,8 @@ private struct MapaScreenContent: View {
     @State private var boardingReminderRoute = 0
     /// Selector de destino en el mapa para el acceso con VoiceOver.
     @State private var showElegirEnMapa = false
-    @State private var showDestinosGuardados = false
     @State private var showRouteAlternatives = false
+    @State private var mostrarLeyenda = false
     @State private var routeDetailsPresented = false
     /// El punto central se confirma al dejar de mover el mapa durante un segundo.
     @State private var modoColocarMarcador = false
@@ -160,8 +160,7 @@ private struct MapaScreenContent: View {
                     // panel de transportes y los accesos al mapa. El buscador
                     // vuelve al limpiar la ruta (la X de la guía).
                     if vm.itinerario == nil {
-                        MapSearchPanel(vm: vm, mostrarBuscador: $mostrarBuscador,
-                                       showDestinosGuardados: $showDestinosGuardados)
+                        MapSearchPanel(vm: vm, mostrarBuscador: $mostrarBuscador)
                             .padding(.horizontal, 16)
                             .padding(.top, 12)
                             .transition(.opacity)
@@ -411,6 +410,9 @@ private struct MapaScreenContent: View {
         .sheet(isPresented: $showRouteAlternatives) {
             RouteAlternativesSheet(vm: vm)
         }
+        .sheet(isPresented: $mostrarLeyenda) {
+            MapaLeyendaSheet(vm: vm)
+        }
         .sheet(item: $vm.hojaNegocios) { entrada in
             NegociosEnRutaSheet(vm: vm, entrada: entrada)
         }
@@ -423,23 +425,12 @@ private struct MapaScreenContent: View {
                           locationService: vm.sharedLocationService)
                 .presentationDetents([.medium, .large])
         }
-        // Buscar destino: lo ya buscado, lo guardado y las sugerencias de Apple.
+        // Buscar destino desde el historial o las sugerencias disponibles.
         .sheet(isPresented: $mostrarBuscador) {
             BuscarDestinoSheet(vm: vm) { destino in
                 mostrarBuscador = false
                 aplicar(destino)
             }
-        }
-        .sheet(isPresented: $showDestinosGuardados, onDismiss: { vm.refrescarDestinos() }) {
-            DestinosGuardadosSheet(onSeleccionar: { lugar in
-                guard let coordenada = lugar.coordinate, CLLocationCoordinate2DIsValid(coordenada) else { return }
-                showDestinosGuardados = false
-                marcadorUsuario = nil
-                vm.seleccionarLugar(titulo: lugar.nombre, coordenada: coordenada)
-            }, onAdministrarParaderos: {
-                showDestinosGuardados = false
-                router.navigate(to: .seguridad)
-            })
         }
         .fullScreenCover(isPresented: $showElegirEnMapa) {
             ElegirDestinoEnMapa(
@@ -483,9 +474,6 @@ private struct MapaScreenContent: View {
             vm.seleccionarSugerenciaLocal(sugerencia)
         case .reciente(let lugar):
             vm.seleccionarDelHistorial(lugar)
-        case .guardado(let lugar):
-            guard let coordenada = lugar.coordinate, CLLocationCoordinate2DIsValid(coordenada) else { return }
-            vm.seleccionarLugar(titulo: lugar.nombre, coordenada: coordenada)
         }
     }
 
@@ -527,7 +515,7 @@ private struct MapaScreenContent: View {
                     }
                     // Mantener el recordatorio pendiente sin interrumpir otras pantallas.
                     guard scenePhase == .active else { return }
-                    if !showReportarSheet && !showElegirEnMapa && !showDestinosGuardados && !showRouteAlternatives && !routeDetailsPresented && !mostrarDrawer && !modoColocarMarcador
+                    if !showReportarSheet && !showElegirEnMapa && !showRouteAlternatives && !routeDetailsPresented && !mostrarDrawer && !modoColocarMarcador
                         && vm.busSeleccionado == nil && vm.hojaNegocios == nil && !mostrarBuscador {
                         boardingReminderDate = nil
                         showBoardingConfirmation = true
@@ -571,12 +559,30 @@ private struct MapaScreenContent: View {
             botonReportar.frame(minHeight: 44)
             Spacer(minLength: 12)
             VStack(spacing: 10) {
+                botonLeyenda
                 botonColocarMarcador
                 botonMiUbicacion
             }
         }
         .frame(minHeight: 44)
         .padding(.horizontal, 20)
+    }
+
+    // MARK: - Leyenda
+
+    /// Abre la leyenda del mapa. Comparte círculo con el marcador para que los
+    /// tres controles de la derecha se lean como un solo grupo.
+    private var botonLeyenda: some View {
+        Button {
+            AppHaptics.impact(.light)
+            mostrarLeyenda = true
+        } label: {
+            IconoControlMapa(simbolo: "questionmark")
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L.t("Leyenda del mapa", "Map legend"))
+        .accessibilityHint(L.t("Explica qué significa cada símbolo del mapa",
+                               "Explains what each map symbol means"))
     }
 
     // MARK: - Botón Mi Ubicación (centra el mapa en el GPS real)
@@ -615,17 +621,7 @@ private struct MapaScreenContent: View {
             moverCamara(.region(enfoque))
             AppHaptics.impact(.light)
         } label: {
-            Image(systemName: "mappin.and.ellipse")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(Color.onSurface)
-                .frame(width: 44, height: 44)
-                .background(
-                    Circle().fill(Color.surfaceContainerLow)
-                )
-                .overlay(
-                    Circle().stroke(Color.outlineVariant.opacity(0.4), lineWidth: 0.5)
-                )
-                .shadow(color: .black.opacity(0.08), radius: 4)
+            IconoControlMapa(simbolo: "mappin.and.ellipse")
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L.t("Colocar un marcador en el mapa",

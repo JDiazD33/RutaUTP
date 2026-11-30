@@ -12,7 +12,7 @@ import UIKit
 import UniformTypeIdentifiers
 // MARK: - Elegir Lugares sheet (tiles de Seguridad)
 struct ElegirLugaresSheet: View {
-    let lugares: [LugarGuardado]          // sin incluir UTP (fijo, siempre está)
+    let lugares: [LugarGuardado]          // La sede fija queda fuera de la selección manual.
     let seleccion: Set<UUID>
     var irAGuardado: () -> Void
     var onGuardar: (Set<UUID>) -> Bool
@@ -26,7 +26,7 @@ struct ElegirLugaresSheet: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(L.t("Elige los lugares que verás aquí", "Choose which places appear here"))
                     .font(.headlineMd)
-                Text(L.t("Tus lugares guardados de la pestaña Guardado. UTP siempre aparece.", "Your saved places. UTP always appears."))
+                Text(L.t("La sede que elijas en Ajustes aparece automáticamente.", "The workplace you choose in Settings appears automatically."))
                     .font(.bodySm)
                     .foregroundStyle(.onSurfaceVariant)
 

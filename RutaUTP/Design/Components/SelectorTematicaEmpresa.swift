@@ -1,25 +1,43 @@
 import SwiftUI
 import UIKit
 
-/// Fila de Ajustes; el catálogo y su confirmación conservan el flujo existente.
-struct SelectorTematicaEmpresa: View {
-    @State private var mostrarTematicas = false
-    private let store = TematicaEmpresaStore.shared
+/// Una sola entrada confirma la empresa y la sede que comparten el perfil y el mapa.
+struct SelectorEmpresa: View {
+    @State private var mostrarEmpresas = false
 
     var body: some View {
-        Button { mostrarTematicas = true } label: {
-            FilaAjustes(titulo: L.t("Temática de colores", "Color theme"), simbolo: "paintpalette.fill",
-                        detalle: store.seleccion.nombre)
+        let empresa = TematicaEmpresaStore.shared.seleccion
+        let sede = TransporteApp.sedeSeleccionada
+        let detalle = sede?.empresa == empresa ? sede?.nombre : nil
+        let resumen = detalle ?? (empresa.nombre + " · " + L.t("Sin sede elegida", "No workplace selected"))
+        Button { mostrarEmpresas = true } label: {
+            HStack(spacing: 14) {
+                LogoEmpresa(empresa: empresa)
+                    .padding(7)
+                    .frame(width: 64, height: 50)
+                    .background(PaletasEmpresa.paleta(para: empresa).colorMarca.opacity(0.12),
+                                in: RoundedRectangle(cornerRadius: 10))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L.t("Seleccionar empresa", "Select company")).font(.headline)
+                    Text(resumen).font(.subheadline).foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L.t("Cambiar temática de colores", "Change color theme"))
-        .accessibilityValue(store.seleccion.nombre)
+        .accessibilityLabel(L.t("Seleccionar empresa", "Select company"))
+        .accessibilityValue(resumen)
         .accessibilityHint(L.t("Abre las empresas disponibles y permite elegir tu sede", "Opens available companies and lets you choose your workplace"))
-        .sheet(isPresented: $mostrarTematicas) {
-            SelectorTematicasSheet()
+        .sheet(isPresented: $mostrarEmpresas) {
+            EmpresasSheet()
                 .seguirTemaForzado()
                 .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
         }
     }
 }

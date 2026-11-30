@@ -51,6 +51,7 @@
 		BD0900000000000000000006 /* SelectorSedeTrabajo.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0900000000000000000005 /* SelectorSedeTrabajo.swift */; };
 		BD0900000000000000000004 /* SedeTrabajoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0900000000000000000003 /* SedeTrabajoStore.swift */; };
 		BD0900000000000000000002 /* SedeTrabajo.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0900000000000000000001 /* SedeTrabajo.swift */; };
+		6E216361ECEB4AD29471788D /* CuentaPerfil.swift in Sources */ = {isa = PBXBuildFile; fileRef = A307109A744B488881AB8794 /* CuentaPerfil.swift */; };
 		BD0500000000000000000002 /* TematicaEmpresa.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0500000000000000000001 /* TematicaEmpresa.swift */; };
 		BD0500000000000000000004 /* PaletaEmpresa.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0500000000000000000003 /* PaletaEmpresa.swift */; };
 		BD0500000000000000000006 /* SelectorTematicaEmpresa.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0500000000000000000005 /* SelectorTematicaEmpresa.swift */; };
@@ -73,6 +74,7 @@
 		BC0300000000000000000006 /* TransitMapCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0300000000000000000005 /* TransitMapCanvas.swift */; };
 		BC0300000000000000000008 /* MapHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0300000000000000000007 /* MapHeaderView.swift */; };
 		BC030000000000000000000A /* MapSearchPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0300000000000000000009 /* MapSearchPanel.swift */; };
+		1E6E7D00000000000000A002 /* MapaLeyendaSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E6E7D00000000000000A001 /* MapaLeyendaSheet.swift */; };
 		BC030000000000000000000C /* MarkerPlacementOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC030000000000000000000B /* MarkerPlacementOverlay.swift */; };
 		BC030000000000000000000E /* MapBusSelectionOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC030000000000000000000D /* MapBusSelectionOverlay.swift */; };
 		BC0300000000000000000010 /* NearbyTransportPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC030000000000000000000F /* NearbyTransportPanel.swift */; };
@@ -356,6 +358,7 @@
 		BD0900000000000000000005 /* SelectorSedeTrabajo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectorSedeTrabajo.swift; sourceTree = "<group>"; };
 		BD0900000000000000000003 /* SedeTrabajoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SedeTrabajoStore.swift; sourceTree = "<group>"; };
 		BD0900000000000000000001 /* SedeTrabajo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SedeTrabajo.swift; sourceTree = "<group>"; };
+		A307109A744B488881AB8794 /* CuentaPerfil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuentaPerfil.swift; sourceTree = "<group>"; };
 		BD0500000000000000000001 /* TematicaEmpresa.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TematicaEmpresa.swift; sourceTree = "<group>"; };
 		BD0500000000000000000003 /* PaletaEmpresa.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaletaEmpresa.swift; sourceTree = "<group>"; };
 		BD0500000000000000000005 /* SelectorTematicaEmpresa.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectorTematicaEmpresa.swift; sourceTree = "<group>"; };
@@ -378,6 +381,7 @@
 		BC0300000000000000000005 /* TransitMapCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransitMapCanvas.swift; sourceTree = "<group>"; };
 		BC0300000000000000000007 /* MapHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapHeaderView.swift; sourceTree = "<group>"; };
 		BC0300000000000000000009 /* MapSearchPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapSearchPanel.swift; sourceTree = "<group>"; };
+		1E6E7D00000000000000A001 /* MapaLeyendaSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapaLeyendaSheet.swift; sourceTree = "<group>"; };
 		BC030000000000000000000B /* MarkerPlacementOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkerPlacementOverlay.swift; sourceTree = "<group>"; };
 		BC030000000000000000000D /* MapBusSelectionOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapBusSelectionOverlay.swift; sourceTree = "<group>"; };
 		BC030000000000000000000F /* NearbyTransportPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyTransportPanel.swift; sourceTree = "<group>"; };
@@ -814,6 +818,7 @@
 			children = (
 				1268729AF29446888D5462FD /* RecordatorioViaje.swift */,
 				BD0900000000000000000001 /* SedeTrabajo.swift */,
+				A307109A744B488881AB8794 /* CuentaPerfil.swift */,
 				BC0300000000000000000001 /* ScreenModelStore.swift */,
 				BC0200000000000000000007 /* RutaOpcion.swift */,
 				BC010000000000000000000B /* Mapa */,
@@ -894,6 +899,7 @@
 				BC0300000000000000000005 /* TransitMapCanvas.swift */,
 				BC0300000000000000000007 /* MapHeaderView.swift */,
 				BC0300000000000000000009 /* MapSearchPanel.swift */,
+				1E6E7D00000000000000A001 /* MapaLeyendaSheet.swift */,
 				BC030000000000000000000B /* MarkerPlacementOverlay.swift */,
 				BC030000000000000000000D /* MapBusSelectionOverlay.swift */,
 				BC030000000000000000000F /* NearbyTransportPanel.swift */,
@@ -1407,6 +1413,7 @@
 				BD0900000000000000000006 /* SelectorSedeTrabajo.swift in Sources */,
 				BD0900000000000000000004 /* SedeTrabajoStore.swift in Sources */,
 				BD0900000000000000000002 /* SedeTrabajo.swift in Sources */,
+				6E216361ECEB4AD29471788D /* CuentaPerfil.swift in Sources */,
 				BD0500000000000000000002 /* TematicaEmpresa.swift in Sources */,
 				BD0500000000000000000004 /* PaletaEmpresa.swift in Sources */,
 				BD0500000000000000000006 /* SelectorTematicaEmpresa.swift in Sources */,
@@ -1429,6 +1436,7 @@
 				BC0300000000000000000006 /* TransitMapCanvas.swift in Sources */,
 				BC0300000000000000000008 /* MapHeaderView.swift in Sources */,
 				BC030000000000000000000A /* MapSearchPanel.swift in Sources */,
+				1E6E7D00000000000000A002 /* MapaLeyendaSheet.swift in Sources */,
 				BC030000000000000000000C /* MarkerPlacementOverlay.swift in Sources */,
 				BC030000000000000000000E /* MapBusSelectionOverlay.swift in Sources */,
 				BC0300000000000000000010 /* NearbyTransportPanel.swift in Sources */,
