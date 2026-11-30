@@ -108,9 +108,9 @@ struct ReboteDelBoleto: GeometryEffect {
     }
 
     func effectValue(size: CGSize) -> ProjectionTransform {
-        let t = min(1, avance / 0.55)
-        let sacudida = 4 * sin(4 * .pi * t) * (1 - t)
-        let escala = 1 + 0.035 * sin(.pi * t)
+        let t = min(1, avance / 0.58)
+        let sacudida = 7 * sin(6 * .pi * t) * (1 - t)
+        let escala = 1 + 0.045 * sin(.pi * t)
         return ProjectionTransform(CGAffineTransform(translationX: size.width / 2 + sacudida, y: size.height / 2)
             .scaledBy(x: escala, y: escala)
             .translatedBy(x: -size.width / 2, y: -size.height / 2))
@@ -131,16 +131,20 @@ struct ConfetiCupon: View, Animatable {
         Canvas { contexto, tamano in
             guard avance > 0, avance < 1 else { return }
             let tintas: [Color] = [acento, .appAccent, .orange, .mint]
-            for i in 0..<32 {
+            for i in 0..<48 {
+                // Una segunda tanda despega cuando la primera ya está en el aire.
+                let retraso: CGFloat = i.isMultiple(of: 3) ? 0.20 : 0
+                guard avance > retraso else { continue }
+                let vuelo = (avance - retraso) / (1 - retraso)
                 let lado: CGFloat = i.isMultiple(of: 2) ? 1 : -1
                 let alcance = CGFloat(25 + (i * 17) % 70) / 100
-                let altura = CGFloat(70 + (i * 23) % 70)
-                let x = (lado > 0 ? 0 : tamano.width) + lado * tamano.width * alcance * avance
-                let y = tamano.height * 0.65 - altura * sin(.pi * avance) + 35 * avance * avance
+                let altura = CGFloat(76 + (i * 23) % 64)
+                let x = (lado > 0 ? 0 : tamano.width) + lado * tamano.width * alcance * vuelo
+                let y = tamano.height * 0.65 - altura * sin(.pi * vuelo) + 42 * vuelo * vuelo
                 var papel = contexto
-                papel.opacity = min(1, Double(1 - avance) * 4)
+                papel.opacity = min(1, Double(1 - vuelo) * 4)
                 papel.translateBy(x: x, y: y)
-                papel.rotate(by: .degrees(Double(i * 29) + Double(avance * lado) * 170))
+                papel.rotate(by: .degrees(Double(i * 29) + Double(vuelo * lado) * 210))
                 papel.fill(Path(roundedRect: CGRect(x: -2, y: -4, width: 4, height: 8),
                                 cornerRadius: 1), with: .color(tintas[i % tintas.count]))
             }

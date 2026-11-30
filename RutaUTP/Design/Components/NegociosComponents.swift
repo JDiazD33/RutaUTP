@@ -20,35 +20,62 @@ struct NegocioBubbleMarker: View {
     let negocio: Negocio
     var seleccionado = false
     var destacado = false
+    @Environment(\.accessibilityReduceMotion) private var reducirMovimiento
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverActivo
+    @Environment(\.scenePhase) private var fase
+    @State private var impulso = false
 
     var body: some View {
         let acento = negocio.paletaCupon.acento
+        let cuponVigente = negocio.cupon.flatMap { $0.vigente ? $0 : nil }
+        let balancear = cuponVigente != nil && !seleccionado && !reducirMovimiento && !voiceOverActivo && fase == .active
+        let diametro: CGFloat = seleccionado ? 40 : 36
         VStack(spacing: -2) {
             Image(systemName: negocio.categoria.simbolo)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(seleccionado ? Color.appSurface : Color.onSurface)
-                .frame(width: seleccionado ? 32 : 28, height: seleccionado ? 32 : 28)
+                .frame(width: diametro, height: diametro)
                 .background(seleccionado ? Color.onSurface : Color.appSurface, in: Circle())
                 .overlay(Circle().strokeBorder(destacado ? acento : Color.outlineVariant, lineWidth: 1))
                 .overlay(alignment: .topTrailing) {
-                    Image(systemName: "ticket.fill")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(acento)
-                        .padding(2)
-                        .background(Color.appSurface, in: Capsule())
-                        .offset(x: 4, y: -2)
+                    if cuponVigente != nil {
+                        Image(systemName: "ticket.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(acento)
+                            .padding(2)
+                            .background(Color.appSurface, in: Capsule())
+                            .offset(x: 3, y: -1)
+                    }
                 }
             Image(systemName: "arrowtriangle.down.fill")
                 .font(.system(size: 7))
                 .foregroundStyle(seleccionado ? Color.onSurface : Color.appSurface)
         }
         .shadow(color: .black.opacity(0.22), radius: 2, y: 1)
-        .frame(width: 44, height: 44, alignment: .bottom)
+        .keyframeAnimator(initialValue: 0.0, trigger: impulso) { burbuja, grados in
+            burbuja.rotationEffect(.degrees(balancear ? grados : 0), anchor: .bottom)
+        } keyframes: { _ in
+            CubicKeyframe(-7.0, duration: 0.16)
+            CubicKeyframe(6.0, duration: 0.24)
+            CubicKeyframe(-2.5, duration: 0.18)
+            CubicKeyframe(0.0, duration: 0.16)
+        }
+        .frame(width: 50, height: 50, alignment: .bottom)
         .contentShape(Rectangle())
+        .task(id: balancear) {
+            guard balancear else { return }
+            // Desfasa los locales cercanos para que no se balanceen en coro.
+            try? await Task.sleep(for: .milliseconds(450 + Int(negocio.id.hashValue.magnitude % 1_200)))
+            while !Task.isCancelled {
+                impulso.toggle()
+                try? await Task.sleep(for: .seconds(5))
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(negocio.nombre)
-        .accessibilityValue(negocio.cupon?.detalle.texto ?? negocio.categoria.etiqueta)
-        .accessibilityHint(L.t("Toca para ver la promoción de demostración", "Tap to view the demo offer"))
+        .accessibilityValue(cuponVigente?.detalle.texto ?? negocio.categoria.etiqueta)
+        .accessibilityHint(cuponVigente != nil ? L.t("Toca para ver la promoción de demostración", "Tap to view the demo offer")
+                                              : L.t("Ver detalles", "View details"))
     }
 }
 
@@ -70,22 +97,21 @@ struct LugarBubbleMarker: View {
     var seleccionado: Bool = false
 
     var body: some View {
+        let diametro: CGFloat = seleccionado ? 39 : 34
         VStack(spacing: 0) {
             Circle()
                 .fill(Color.appSurface)
-                .frame(width: 30, height: 30)
+                .frame(width: diametro, height: diametro)
                 .overlay(Circle().strokeBorder(Color.outlineVariant, lineWidth: 1))
-                .overlay(Image(systemName: lugar.categoria.simbolo).font(.system(size: 13))
+                .overlay(Image(systemName: lugar.categoria.simbolo).font(.system(size: 16, weight: .medium))
                     .foregroundStyle(Color.onSurfaceVariant))
                 .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
             Image(systemName: "arrowtriangle.down.fill")
                 .font(.system(size: 7)).foregroundStyle(lugar.categoria.color)
                 .offset(y: -2)
         }
-        // El toque admite 44 pt aunque el pin sea pequeño.
-        .frame(width: 44, height: 44, alignment: .bottom)
+        .frame(width: 50, height: 50, alignment: .bottom)
         .contentShape(Rectangle())
-        .scaleEffect(seleccionado ? 1.2 : 1, anchor: .bottom)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(lugar.nombre + ", " + lugar.tipo)
         .accessibilityHint(L.t("Muestra el lugar de Apple Maps", "Shows the Apple Maps place"))

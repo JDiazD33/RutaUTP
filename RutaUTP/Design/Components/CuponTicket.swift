@@ -329,7 +329,7 @@ struct CuponTicket<Acciones: View>: View {
                 .overlay {
                     if esRaspable, !accesoDirecto {
                         ConfetiCupon(avance: avanceFiesta, acento: paleta.acento)
-                            .frame(height: 190)
+                            .frame(height: 216)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                     }
@@ -394,7 +394,7 @@ struct CuponTicket<Acciones: View>: View {
         descubierto = true
         AppHaptics.success()
         if !accesoDirecto {
-            withAnimation(.linear(duration: 0.95)) { avanceFiesta = 1 }
+            withAnimation(.linear(duration: 1.2)) { avanceFiesta = 1 }
         }
     }
 
