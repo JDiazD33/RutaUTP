@@ -24,6 +24,10 @@ final class SeniasOverlayVentana {
 
     private var ventana: VentanaSenias?
 
+    /// Marco de la tarjeta visible, en coordenadas de la ventana. Lo informa
+    /// SeniasOverlay; fuera de él los toques pasan a la app de debajo.
+    fileprivate private(set) var zonaTactil: CGRect = .null
+
     private init() {}
 
     /// Sincroniza la ventana con el estado del presentador.
@@ -32,7 +36,14 @@ final class SeniasOverlayVentana {
             mostrar()
         } else {
             ventana?.isHidden = true
+            // La próxima tarjeta informa su propio marco al aparecer.
+            zonaTactil = .null
         }
+    }
+
+    /// La tarjeta informa dónde quedó tras cada cambio de tamaño o posición.
+    func actualizarZonaTactil(_ marco: CGRect) {
+        zonaTactil = marco
     }
 
     private func mostrar() {
@@ -74,9 +85,11 @@ final class SeniasOverlayVentana {
 /// no caen sobre la tarjeta pasan a la app de debajo sin bloquear nada.
 private final class VentanaSenias: UIWindow {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        guard let vista = super.hitTest(point, with: event) else { return nil }
-        // Si SwiftUI no reclama el toque, hitTest devuelve la vista raíz del
-        // hosting controller (o nil): en ambos casos se deja pasar.
-        return vista === rootViewController?.view ? nil : vista
+        // No basta con descartar la vista raíz del hosting controller: desde
+        // iOS 18 SwiftUI también la devuelve sobre sus botones, y la X de
+        // Cerrar dejaba pasar el toque a la app. Decide el marco que informa
+        // la tarjeta; dentro de él, SwiftUI resuelve qué control lo recibe.
+        guard SeniasOverlayVentana.shared.zonaTactil.contains(point) else { return nil }
+        return super.hitTest(point, with: event)
     }
 }

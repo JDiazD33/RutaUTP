@@ -84,6 +84,7 @@ struct SeniasOverlay: View {
                 .fill(Color(.systemBackground))
                 .shadow(color: .black.opacity(0.18), radius: 12, x: 0, y: 4)
         )
+        .zonaTactilSenias()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("senias.activacion")
     }
@@ -106,6 +107,7 @@ struct SeniasOverlay: View {
                 .fill(Color(.systemBackground))
                 .shadow(color: .black.opacity(0.18), radius: 12, x: 0, y: 4)
         )
+        .zonaTactilSenias()
         .accessibilityElement(children: .contain)
     }
 
@@ -205,5 +207,15 @@ struct SeniasOverlay: View {
         .buttonStyle(.plain)
         .accessibilityLabel(L.t("Cerrar", "Close"))
         .accessibilityHint(L.t("Continúa con la acción pendiente, si la hay", "Continues the pending action, if any"))
+    }
+}
+
+private extension View {
+    /// Informa a la ventana del Modo Señas el marco de la tarjeta: solo esa
+    /// zona recibe toques (incluida la X de Cerrar) y el resto pasa a la app.
+    func zonaTactilSenias() -> some View {
+        onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { marco in
+            SeniasOverlayVentana.shared.actualizarZonaTactil(marco)
+        }
     }
 }
