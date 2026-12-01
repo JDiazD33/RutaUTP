@@ -31,8 +31,13 @@ struct TripSelectionSheet: View {
     @State private var occupancy = ""
     @State private var boardingPlace = ""
     @State private var boardingPoint: BoardingPoint?
-    /// El punto vino de la ubicación actual, no de una elección en el mapa.
-    @State private var puntoEsUbicacionActual = false
+    /// De dónde salió un punto que la persona no eligió en el mapa.
+    private enum OrigenPuntoAutomatico { case ubicacionActual, paraderoDelViaje }
+    /// nil si la persona eligió el punto en el mapa o si todavía no hay punto.
+    @State private var origenPunto: OrigenPuntoAutomatico?
+    /// La ubicación actual quedó lejos de la línea: la sección explica por
+    /// qué no se marcó, en lugar de prometer que se usará.
+    @State private var distanciaUbicacionALinea: Double?
     /// La persona quitó el punto: no volver a poner su ubicación actual.
     @State private var puntoQuitado = false
     /// «Comenzar a ayudar» espera unos segundos una ubicación para la subida.
@@ -80,7 +85,8 @@ struct TripSelectionSheet: View {
         tareaDireccion?.cancel()
         boardingPoint = nil
         boardingPlace = ""
-        puntoEsUbicacionActual = false
+        origenPunto = nil
+        distanciaUbicacionALinea = nil
         puntoQuitado = false
         occupancy = ""
         selected = route
@@ -131,31 +137,75 @@ struct TripSelectionSheet: View {
     /// Guarda la ubicación actual como subida si la persona no eligió otra y
     /// la lectura queda junto a la línea: lejos de ella no se sube a este micro.
     private func usarUbicacionActual(_ lectura: CLLocation, en route: RutaGTFS,
-                                     escribirReferencia: Bool) {
-        guard necesitaPuntoAutomatico, selected?.id == route.id,
-              BoardingPointMap.distanciaExcesiva(de: lectura.coordinate, a: route) == nil,
-              let punto = BoardingPoint(coordinate: lectura.coordinate) else { return }
+                                     escribirReferencia: Bool) -> Bool {
+        guard necesitaPuntoAutomatico, selected?.id == route.id else { return false }
+        if let distancia = BoardingPointMap.distanciaExcesiva(de: lectura.coordinate, a: route) {
+            distanciaUbicacionALinea = distancia
+            return false
+        }
+        guard let punto = BoardingPoint(coordinate: lectura.coordinate) else { return false }
         boardingPoint = punto
-        puntoEsUbicacionActual = true
+        origenPunto = .ubicacionActual
+        distanciaUbicacionALinea = nil
         // Nunca reemplazar una referencia escrita por la persona.
         if escribirReferencia, BoardingPlaceStore.normalized(boardingPlace) == nil {
             escribirDireccion(para: punto)
         }
+        return true
     }
 
-    /// Al abrir el formulario la ubicación actual ya aparece como subida:
-    /// la persona la ve y puede cambiarla o quitarla antes de comenzar.
+    /// Paradero donde el viaje planificado sube a esta línea.
+    private func paraderoPlanificado(en route: RutaGTFS) -> ParaderoGTFS? {
+        guard let itinerary else { return nil }
+        if itinerary.route.id == route.id { return itinerary.board }
+        if let transfer = itinerary.transfer, transfer.route.id == route.id { return transfer.board }
+        return nil
+    }
+
+    /// Con un viaje planificado, su paradero queda como subida cuando la
+    /// ubicación actual no sirve: lejos de la línea, imprecisa o sin permiso.
+    /// Está sobre la línea y es donde la guía indicó subir.
+    private func usarParaderoPlanificado(en route: RutaGTFS, escribirReferencia: Bool) {
+        guard necesitaPuntoAutomatico, selected?.id == route.id,
+              let paradero = paraderoPlanificado(en: route),
+              let punto = BoardingPoint(coordinate: paradero.coordinate) else { return }
+        boardingPoint = punto
+        origenPunto = .paraderoDelViaje
+        // Nunca reemplazar una referencia escrita por la persona.
+        guard BoardingPlaceStore.normalized(boardingPlace) == nil else { return }
+        if let nombre = GTFSNombreParser.nombreRegistrado(paradero.nombre) {
+            tareaDireccion?.cancel()
+            boardingPlace = String(nombre.prefix(120))
+        } else if escribirReferencia {
+            escribirDireccion(para: punto)
+        }
+    }
+
+    /// La ubicación actual si sirve como subida; si no, el paradero del viaje.
+    private func usarPuntoAutomatico(_ lectura: CLLocation?, en route: RutaGTFS,
+                                     escribirReferencia: Bool) {
+        if let lectura, usarUbicacionActual(lectura, en: route, escribirReferencia: escribirReferencia) {
+            return
+        }
+        usarParaderoPlanificado(en: route, escribirReferencia: escribirReferencia)
+    }
+
+    /// Al abrir el formulario el punto de subida ya aparece marcado: la
+    /// ubicación actual o, si no sirve, el paradero del viaje planificado.
+    /// La persona lo ve y puede cambiarlo o quitarlo antes de comenzar.
     @MainActor
-    private func marcarUbicacionActual() async {
+    private func marcarPuntoAutomatico() async {
         guard let route = selected, necesitaPuntoAutomatico else { return }
         var lectura = ubicacionReciente
-        if lectura == nil, puedeBuscarUbicacion {
+        // Con viaje planificado no se espera al GPS: sin una lectura reciente,
+        // su paradero sirve de inmediato.
+        if lectura == nil, puedeBuscarUbicacion, paraderoPlanificado(en: route) == nil {
             lectura = await UbicacionPuntual.obtener(desde: locationService, timeout: 8,
                 antiguedadMaxima: Self.antiguedadUbicacionSubida,
                 precisionMaxima: Self.precisionUbicacionSubida)
         }
-        guard !Task.isCancelled, let lectura else { return }
-        usarUbicacionActual(lectura, en: route, escribirReferencia: true)
+        guard !Task.isCancelled else { return }
+        usarPuntoAutomatico(lectura, en: route, escribirReferencia: true)
     }
 
     private func comenzarViaje() {
@@ -170,13 +220,16 @@ struct TripSelectionSheet: View {
         }
         comenzarAlEstarListo = false
         referenciaEnfocada = false
-        // Sin otro lugar marcado, la ubicación actual queda como punto de subida.
+        // Sin otro lugar marcado, la ubicación actual queda como punto de subida;
+        // si no sirve y hay viaje planificado, su paradero.
         if necesitaPuntoAutomatico {
             if let lectura = ubicacionReciente {
-                usarUbicacionActual(lectura, en: route, escribirReferencia: false)
-            } else if puedeBuscarUbicacion {
+                usarPuntoAutomatico(lectura, en: route, escribirReferencia: false)
+            } else if puedeBuscarUbicacion, paraderoPlanificado(en: route) == nil {
                 esperarUbicacionYComenzar(route)
                 return
+            } else {
+                usarParaderoPlanificado(en: route, escribirReferencia: false)
             }
         }
         iniciarViaje(route)
@@ -192,7 +245,7 @@ struct TripSelectionSheet: View {
                 precisionMaxima: Self.precisionUbicacionSubida)
             esperandoUbicacion = false
             guard !Task.isCancelled else { return }
-            if let lectura { usarUbicacionActual(lectura, en: route, escribirReferencia: false) }
+            usarPuntoAutomatico(lectura, en: route, escribirReferencia: false)
             iniciarViaje(route)
         }
     }
@@ -265,7 +318,7 @@ struct TripSelectionSheet: View {
                                  currentLocation: coordinator.latestLocation,
                                  locationService: locationService) { nuevo in
                     boardingPoint = nuevo
-                    puntoEsUbicacionActual = false
+                    origenPunto = nil
                     escribirDireccion(para: nuevo)
                 }
                 .seguirTemaForzado()
@@ -292,7 +345,7 @@ struct TripSelectionSheet: View {
             Text(TextoConsentimientoContribucion.segundoPlanoConfirmacion)
         }
         .task(id: revisionCatalogo) { await cargarCatalogo() }
-        .task(id: selected?.id) { await marcarUbicacionActual() }
+        .task(id: selected?.id) { await marcarPuntoAutomatico() }
         .onChange(of: coordinator.isRunning) { _, listo in
             if listo, comenzarAlEstarListo { comenzarViaje() }
         }
@@ -411,8 +464,10 @@ struct TripSelectionSheet: View {
                             Text(boardingPoint == nil
                                  ? L.t("Marcar en el mapa", "Mark on the map")
                                  : L.t("Ver o cambiar el punto", "View or change point"))
-                            if puntoEsUbicacionActual {
-                                Text(L.t("Tu ubicación actual", "Your current location"))
+                            if let origenPunto {
+                                Text(origenPunto == .ubicacionActual
+                                     ? L.t("Tu ubicación actual", "Your current location")
+                                     : L.t("Paradero de tu viaje", "Your trip's stop"))
                                     .font(.subheadline).foregroundStyle(.secondary)
                             }
                         }
@@ -448,7 +503,7 @@ struct TripSelectionSheet: View {
                         tareaDireccion?.cancel()
                         boardingPoint = nil
                         boardingPlace = ""
-                        puntoEsUbicacionActual = false
+                        origenPunto = nil
                         puntoQuitado = true
                     } label: {
                         Label(L.t("Quitar punto", "Remove point"), systemImage: "mappin.slash")
@@ -460,13 +515,29 @@ struct TripSelectionSheet: View {
                 }
             }
             .background(superficie, in: RoundedRectangle(cornerRadius: 18))
-            Text(puntoEsUbicacionActual || (necesitaPuntoAutomatico && ubicacionPrecisaPosible)
-                 ? L.t("Si no marcas otro lugar, tu ubicación actual queda como punto de subida. Se guarda solo en tu teléfono.",
-                       "If you don't mark another place, your current location becomes your boarding point. It's saved only on your phone.")
-                 : L.t("La referencia de subida es opcional y se guarda solo en tu teléfono.",
-                       "Your boarding reference is optional and saved only on your phone."))
+            Text(notaPuntoDeSubida)
                 .font(.subheadline).foregroundStyle(.secondary)
         }
+    }
+
+    /// Explica qué punto se guardará; nunca promete la ubicación actual si
+    /// ya quedó descartada por estar lejos de la línea.
+    private var notaPuntoDeSubida: String {
+        if origenPunto == .paraderoDelViaje {
+            return L.t("Marcamos el paradero de tu viaje. Si subiste en otro lugar, cámbialo en el mapa. Se guarda solo en tu teléfono.",
+                       "We marked your trip's stop. If you boarded somewhere else, change it on the map. It's saved only on your phone.")
+        }
+        if necesitaPuntoAutomatico, let distancia = distanciaUbicacionALinea {
+            return L.f("Estás a {0} de esta línea, así que no marcamos tu ubicación. Marca en el mapa dónde subiste.",
+                       "You're {0} from this line, so we didn't mark your location. Mark on the map where you boarded.",
+                       [BoardingPointMap.distanciaLegible(distancia)])
+        }
+        if origenPunto == .ubicacionActual || (necesitaPuntoAutomatico && ubicacionPrecisaPosible) {
+            return L.t("Si no marcas otro lugar, tu ubicación actual queda como punto de subida. Se guarda solo en tu teléfono.",
+                       "If you don't mark another place, your current location becomes your boarding point. It's saved only on your phone.")
+        }
+        return L.t("La referencia de subida es opcional y se guarda solo en tu teléfono.",
+                   "Your boarding reference is optional and saved only on your phone.")
     }
 
     private var ocupacion: some View {

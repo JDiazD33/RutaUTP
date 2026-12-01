@@ -18779,5 +18779,26 @@
     "pt-BR": "Se o serviço estava em repouso, isso pode levar cerca de um minuto.",
     "de": "Wenn der Dienst im Ruhezustand war, kann es etwa eine Minute dauern.",
     "zh-Hans": "如果服务处于休眠状态，可能需要大约一分钟。"
+  },
+  "Paradero de tu viaje": {
+    "en": "Your trip's stop",
+    "fr": "Arrêt de votre trajet",
+    "pt-BR": "Ponto da sua viagem",
+    "de": "Haltestelle deiner Fahrt",
+    "zh-Hans": "你行程中的上车站"
+  },
+  "Marcamos el paradero de tu viaje. Si subiste en otro lugar, cámbialo en el mapa. Se guarda solo en tu teléfono.": {
+    "en": "We marked your trip's stop. If you boarded somewhere else, change it on the map. It's saved only on your phone.",
+    "fr": "Nous avons marqué l'arrêt de votre trajet. Si vous êtes monté ailleurs, modifiez-le sur la carte. Il est enregistré uniquement sur votre téléphone.",
+    "pt-BR": "Marcamos o ponto da sua viagem. Se você embarcou em outro lugar, altere no mapa. Ele fica salvo apenas no seu telefone.",
+    "de": "Wir haben die Haltestelle deiner Fahrt markiert. Wenn du woanders eingestiegen bist, ändere sie auf der Karte. Sie wird nur auf deinem Telefon gespeichert.",
+    "zh-Hans": "我们已标记你行程中的上车站。如果你在其他地点上车，请在地图上更改。仅保存在你的手机上。"
+  },
+  "Estás a {0} de esta línea, así que no marcamos tu ubicación. Marca en el mapa dónde subiste.": {
+    "en": "You're {0} from this line, so we didn't mark your location. Mark on the map where you boarded.",
+    "fr": "Vous êtes à {0} de cette ligne, nous n'avons donc pas marqué votre position. Indiquez sur la carte où vous êtes monté.",
+    "pt-BR": "Você está a {0} desta linha, então não marcamos sua localização. Marque no mapa onde você embarcou.",
+    "de": "Du bist {0} von dieser Linie entfernt, daher haben wir deinen Standort nicht markiert. Markiere auf der Karte, wo du eingestiegen bist.",
+    "zh-Hans": "你距离这条线路 {0}，因此我们没有标记你的位置。请在地图上标记你的上车地点。"
   }
 }

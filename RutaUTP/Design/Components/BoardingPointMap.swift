@@ -58,6 +58,13 @@ struct BoardingPointMap: View {
         return distancia
     }
 
+    /// Distancia a la línea en el idioma activo, para explicar un rechazo.
+    static func distanciaLegible(_ metros: Double) -> String {
+        Measurement(value: metros, unit: UnitLength.meters)
+            .formatted(.measurement(width: .abbreviated, usage: .road)
+                .locale(FormatoFecha.localeActivo))
+    }
+
     init(route: RutaGTFS, initialPoint: BoardingPoint?, currentLocation: CLLocation?,
          locationService: LocationServiceProtocol,
          onSelect: @escaping (BoardingPoint) -> Void) {
@@ -129,9 +136,7 @@ struct BoardingPointMap: View {
         if let distancia = Self.distanciaExcesiva(de: coordinate, a: route) {
             let texto = L.f("Ese punto está a {0} de la línea. Marca un lugar por donde pasa el micro.",
                             "That point is {0} from the line. Mark a place where the bus passes.",
-                            [Measurement(value: distancia, unit: UnitLength.meters)
-                                .formatted(.measurement(width: .abbreviated, usage: .road)
-                                    .locale(FormatoFecha.localeActivo))])
+                            [Self.distanciaLegible(distancia)])
             avisoDistancia = texto
             AccessibilityNotification.Announcement(texto).post()
             return
