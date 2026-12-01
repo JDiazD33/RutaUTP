@@ -38,6 +38,14 @@ final class SimulationPresentationIntegrationTests: XCTestCase {
             mapVehiclePreferences: preferences ?? MapVehiclePreferences(defaults: defaults), crearProveedorReal: { provider })
     }
 
+    /// «Todos» explícito: sin elección, el mapa muestra solo 10 micros.
+    private func todaLaFlota() -> MapVehiclePreferences {
+        let defaults = UserDefaults(suiteName: "RutaUTP.MapLimit.\(UUID().uuidString)")!
+        let preferences = MapVehiclePreferences(defaults: defaults)
+        preferences.setLimit(.all)
+        return preferences
+    }
+
     private func tracking(_ provider: PresentationProvider, preferences: MapVehiclePreferences? = nil) -> RouteTrackingViewModel {
         // Suite vacía exclusiva del test; no se escribe ningún valor persistente.
         let defaults = UserDefaults(suiteName: "RutaUTP.S08.\(UUID().uuidString)")!
@@ -295,7 +303,7 @@ final class SimulationPresentationIntegrationTests: XCTestCase {
                 simulationRunId: run, controlRevision: 3)
         }
         let provider = PresentationProvider(values)
-        let vm = map(provider); defer { vm.detener() }
+        let vm = map(provider, preferences: todaLaFlota()); defer { vm.detener() }
         XCTAssertNil(vm.encuadreDeMicros)
         vm.iniciarSimulacionBuses()
         await wait("quince micros") { vm.busesAnimados.count == 15 }
@@ -350,7 +358,7 @@ final class SimulationPresentationIntegrationTests: XCTestCase {
 
     func testTrackingQuinceRecibidosConservaTodaLaFlotaEnMapa() async {
         let provider = PresentationProvider((0..<15).map { position("sim:\(run):bus-\($0)") })
-        let vm = tracking(provider); defer { vm.stop() }
+        let vm = tracking(provider, preferences: todaLaFlota()); defer { vm.stop() }
         await vm.requestPermissionAndStart()
         await wait("quince") { vm.vehiculos.count == 15 }
         XCTAssertEqual(vm.vehiculosEnMapa.map(\.id), vm.vehiculos.map(\.id))

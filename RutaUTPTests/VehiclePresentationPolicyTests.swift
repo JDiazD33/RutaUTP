@@ -143,9 +143,11 @@ final class VehiclePresentationPolicyTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let preferences = MapVehiclePreferences(defaults: defaults)
-        XCTAssertEqual(preferences.limit, .all)
-        preferences.setLimit(.ten)
-        XCTAssertEqual(MapVehiclePreferences(defaults: defaults).limit, .ten)
+        XCTAssertEqual(MapVehiclePreferences.defaultLimit, .ten)
+        XCTAssertEqual(preferences.limit, .ten)
+        XCTAssertNil(defaults.object(forKey: MapVehiclePreferences.storageKey))
+        preferences.setLimit(.five)
+        XCTAssertEqual(MapVehiclePreferences(defaults: defaults).limit, .five)
         preferences.setLimit(.all)
         XCTAssertEqual(MapVehiclePreferences(defaults: defaults).limit, .all)
     }

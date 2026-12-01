@@ -34,13 +34,21 @@ enum MapVehicleLimit: Int, CaseIterable, Identifiable, Hashable {
 final class MapVehiclePreferences {
     static let shared = MapVehiclePreferences()
     static let storageKey = "mapa.micros-visibles.v1"
+    /// Límite mientras el usuario no elija otro en Ajustes. «Todos» llenaba el
+    /// mapa de micros en una instalación nueva. Quien ya guardó un valor lo
+    /// conserva.
+    static let defaultLimit: MapVehicleLimit = .ten
     @ObservationIgnored private let defaults: UserDefaults
     private(set) var limit: MapVehicleLimit
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        let stored = defaults.object(forKey: Self.storageKey) as? Int
-        limit = stored.flatMap(MapVehicleLimit.init(rawValue:)) ?? .all
+        if let stored = defaults.object(forKey: Self.storageKey) {
+            // Un valor ilegible no oculta micros ni se reescribe.
+            limit = (stored as? Int).flatMap(MapVehicleLimit.init(rawValue:)) ?? .all
+        } else {
+            limit = Self.defaultLimit
+        }
     }
 
     func setLimit(_ value: MapVehicleLimit) {
