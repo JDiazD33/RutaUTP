@@ -106,7 +106,7 @@ private struct MapaScreenContent: View {
         modoColocarMarcador || vm.buscandoItinerarioInicial || viajeActivo
     }
 
-    private var mostrandoRuta: Bool { vm.itinerario != nil }
+    private var mostrandoRuta: Bool { vm.mostrandoGuia }
     private var mostrarNavegacionPrincipal: Bool {
         vm.busquedaResultado == nil && !mostrandoRuta && !viajeActivo &&
         !modoColocarMarcador && !vm.buscandoItinerarioInicial
@@ -164,7 +164,7 @@ private struct MapaScreenContent: View {
                     // resuelto: a partir de ahí mandan la guía del viaje, el
                     // panel de transportes y los accesos al mapa. El buscador
                     // vuelve al limpiar la ruta (la X de la guía).
-                    if vm.itinerario == nil {
+                    if !vm.mostrandoGuia {
                         MapSearchPanel(vm: vm, mostrarBuscador: $mostrarBuscador)
                             .padding(.horizontal, 16)
                             .padding(.top, 12)
@@ -224,7 +224,7 @@ private struct MapaScreenContent: View {
             }
             .animation(animacionPaneles, value: panelesRetirados)
             // Entrada/salida del buscador según haya o no itinerario resuelto.
-            .animation(animacionPaneles, value: vm.itinerario != nil)
+            .animation(animacionPaneles, value: vm.mostrandoGuia)
             .accessibilityHidden(mostrarDrawer)
 
             if viajeActivo {
@@ -374,7 +374,7 @@ private struct MapaScreenContent: View {
             if !marcadorEsDestinoActual { marcadorUsuario = nil }
             // Una respuesta cacheada puede instalar la guía en el mismo render.
             // Conservar entonces el encuadre completo y su recordatorio nuevo.
-            guard vm.itinerario == nil else { return }
+            guard !vm.mostrandoGuia else { return }
             cancelarPreguntaDeViaje()
             moverCamara(.region(vm.region))
         }
@@ -392,7 +392,7 @@ private struct MapaScreenContent: View {
         }
         .onChange(of: encuadreRegion) { _, _ in
             // Los destinos tienen su propio evento; no repetirlo por cada eje.
-            guard !viajeActivo, vm.itinerario == nil, vm.busquedaResultado == nil else { return }
+            guard !viajeActivo, !vm.mostrandoGuia, vm.busquedaResultado == nil else { return }
             moverCamara(.region(vm.region))
         }
         .onChange(of: vm.recentrarToken) { _, _ in

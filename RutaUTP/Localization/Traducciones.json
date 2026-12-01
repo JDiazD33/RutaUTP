@@ -17870,20 +17870,6 @@
     "de": "Tippen Sie auf das Element, um sein Gebärdenzeichen zu sehen.",
     "zh-Hans": "轻点该项即可查看对应的手语。"
   },
-  "Tu ubicación actual": {
-    "en": "Your current location",
-    "fr": "Votre position actuelle",
-    "pt-BR": "Sua localização atual",
-    "de": "Dein aktueller Standort",
-    "zh-Hans": "你的当前位置"
-  },
-  "Si no marcas otro lugar, tu ubicación actual queda como punto de subida. Se guarda solo en tu teléfono.": {
-    "en": "If you don't mark another place, your current location becomes your boarding point. It's saved only on your phone.",
-    "fr": "Si vous ne marquez pas un autre lieu, votre position actuelle devient votre point de montée. Elle est enregistrée uniquement sur votre téléphone.",
-    "pt-BR": "Se você não marcar outro lugar, sua localização atual fica como ponto de embarque. Ela fica salva apenas no seu telefone.",
-    "de": "Wenn du keinen anderen Ort markierst, wird dein aktueller Standort zum Einstiegspunkt. Er wird nur auf deinem Telefon gespeichert.",
-    "zh-Hans": "如果你不标记其他地点，你的当前位置将作为上车地点，仅保存在你的手机上。"
-  },
   "Robo o arrebato": {
     "en": "Theft or snatching",
     "fr": "Vol ou vol à l'arraché",
@@ -18471,6 +18457,55 @@
     "pt-BR": "Escolha o que aconteceu para enviar.",
     "de": "Wählen Sie aus, was passiert ist, um zu senden.",
     "zh-Hans": "选择发生了什么后即可发送。"
+  },
+  "Ve caminando": {
+    "en": "Walk there",
+    "fr": "Allez-y à pied",
+    "pt-BR": "Vá a pé",
+    "de": "Gehen Sie zu Fuß",
+    "zh-Hans": "步行前往"
+  },
+  "Tu mejor opción es ir a pie: está tan cerca que no vale la pena tomar micro.": {
+    "en": "Your best option is to walk: it's so close a bus isn't worth it.",
+    "fr": "Le mieux est d'y aller à pied : c'est si proche que le bus n'en vaut pas la peine.",
+    "pt-BR": "Sua melhor opção é ir a pé: é tão perto que não vale a pena pegar ônibus.",
+    "de": "Am besten gehen Sie zu Fuß: Es ist so nah, dass sich der Bus nicht lohnt.",
+    "zh-Hans": "最好步行前往：距离很近，不值得乘车。"
+  },
+  "{0} m a pie · sin esperar micro ni pagar pasaje": {
+    "en": "{0} m on foot · no waiting, no fare",
+    "fr": "{0} m à pied · sans attendre ni payer de billet",
+    "pt-BR": "{0} m a pé · sem esperar ônibus nem pagar passagem",
+    "de": "{0} m zu Fuß · ohne Warten und ohne Fahrpreis",
+    "zh-Hans": "步行 {0} 米 · 无需等车，无需车费"
+  },
+  "Ningún micro te deja más cerca: ir a pie es tu mejor opción.": {
+    "en": "No bus gets you any closer: walking is your best option.",
+    "fr": "Aucun bus ne vous rapproche davantage : y aller à pied est la meilleure option.",
+    "pt-BR": "Nenhum ônibus deixa você mais perto: ir a pé é sua melhor opção.",
+    "de": "Kein Bus bringt Sie näher heran: Zu Fuß gehen ist die beste Option.",
+    "zh-Hans": "没有公交能让你更近：步行是最佳选择。"
+  },
+  "Puedes ir caminando": {
+    "en": "You can walk there",
+    "fr": "Vous pouvez y aller à pied",
+    "pt-BR": "Você pode ir a pé",
+    "de": "Sie können zu Fuß gehen",
+    "zh-Hans": "可步行前往"
+  },
+  "Tu ubicación actual": {
+    "en": "Your current location",
+    "fr": "Votre position actuelle",
+    "pt-BR": "Sua localização atual",
+    "de": "Dein aktueller Standort",
+    "zh-Hans": "你的当前位置"
+  },
+  "Si no marcas otro lugar, tu ubicación actual queda como punto de subida. Se guarda solo en tu teléfono.": {
+    "en": "If you don't mark another place, your current location becomes your boarding point. It's saved only on your phone.",
+    "fr": "Si vous ne marquez pas un autre lieu, votre position actuelle devient votre point de montée. Elle est enregistrée uniquement sur votre téléphone.",
+    "pt-BR": "Se você não marcar outro lugar, sua localização atual fica como ponto de embarque. Ela fica salva apenas no seu telefone.",
+    "de": "Wenn du keinen anderen Ort markierst, wird dein aktueller Standort zum Einstiegspunkt. Er wird nur auf deinem Telefon gespeichert.",
+    "zh-Hans": "如果你不标记其他地点，你的当前位置将作为上车地点，仅保存在你的手机上。"
   },
   "La descripción ya llegó al límite de caracteres.": {
     "en": "The description has already reached the character limit.",

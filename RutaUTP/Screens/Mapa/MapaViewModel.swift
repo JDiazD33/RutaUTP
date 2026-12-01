@@ -44,6 +44,10 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
     /// caminar. El panel avisa de la caminata larga.
     nonisolated static let radioSugerenciaRuta: Double = 3000
 
+    /// Destinos a esta distancia en línea recta o menos: ir a pie es la mejor
+    /// opción y la guía no propone micros (ver `CaminataDirecta`).
+    nonisolated static let radioCaminataDirecta: Double = 1000
+
     /// Opciones que se comprueban con la caminata real antes de quedarse con
     /// la de menos caminata como sugerencia.
     static let opcionesComprobadas = 6
@@ -92,6 +96,7 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
         buscando = false
         routePolyline = nil
         itinerarioInstalado = nil
+        caminataDirecta = nil
         alternativasItinerario = []
         rutasDestacadas = []
         catalogoAlternativas = nil
@@ -129,6 +134,17 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
         }
     }
     var itinerario: TransitItinerary? { itinerarioInstalado?.plan }
+    /// Destino tan cerca que conviene ir caminando: reemplaza a la guía en micro.
+    var caminataDirecta: CaminataDirecta? {
+        didSet {
+            guard oldValue != nil || caminataDirecta != nil else { return }
+            // Las ofertas siguen el camino a pie: puede encontrarse algo al paso.
+            claveCorredorNegocios = nil
+            prepararNegociosEnRuta(rutaViaje: rutaViajeNegocios)
+        }
+    }
+    /// Hay una guía a la vista: en micro o a pie.
+    var mostrandoGuia: Bool { itinerario != nil || caminataDirecta != nil }
     var alternativasItinerario: [TransitItinerary] = []
     var rutasDestacadas: [TransitRouteHighlight] = []
     /// Hasta tres tarjetas; una elección desde la lista ocupa una de ellas.

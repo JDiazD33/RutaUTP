@@ -36,7 +36,8 @@ extension MapaViewModel {
         let avisosViaje = rutaViaje.map { ruta in
             CatalogoVigente.queCambianRecorrido(cambiosRuta).filter { $0.routeId == ruta.id }
         } ?? []
-        let clave = [rutaViaje?.id ?? "", itinerario?.optionID.joined(separator: "|") ?? ""]
+        let clave = [rutaViaje?.id ?? "", itinerario?.optionID.joined(separator: "|") ?? "",
+                     caminataDirecta.map { "a-pie|\($0.coordenadas.count)|\(Int($0.metros))" } ?? ""]
             + avisosViaje.map { "\($0.id)|\($0.path ?? "")" }.sorted()
         guard clave != claveCorredorNegocios else { return }
         claveCorredorNegocios = clave
@@ -72,7 +73,7 @@ extension MapaViewModel {
             if let tramo = TramoViaje(plan: itinerario, rutaViaje: rutaViaje) { return tramo.recorrido }
             return PolylineMatching.decimate(viajeVigente ?? rutaViaje.shape, maxPoints: 400)
         }
-        guard let plan = itinerario else { return [] }
+        guard let plan = itinerario else { return caminataDirecta?.coordenadas ?? [] }
         var puntos = plan.walkToBoard + plan.busDibujo
         if let transfer = plan.transfer { puntos += transfer.walk + transfer.busDibujo }
         return puntos + plan.walkToDestination

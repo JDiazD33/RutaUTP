@@ -251,6 +251,14 @@ struct AyudaCercanaSheet: View {
                     Text(item.name ?? categoria.titulo)
                         .font(.bodyMdMedium).foregroundStyle(Color.onSurface)
                     Text(distancia(item)).font(.bodyXs).foregroundStyle(Color.onSurfaceVariant)
+                    // Misma regla que la guía del mapa: a un paso, mejor a pie.
+                    // Solo desde la ubicación real, no desde la referencia.
+                    if usaUbicacion,
+                       CaminataDirecta.convieneCaminar(desde: centro, hasta: item.placemark.coordinate) {
+                        Label(L.t("Puedes ir caminando", "You can walk there"), systemImage: "figure.walk")
+                            .font(.bodyXsMedium)
+                            .foregroundStyle(Color.appAccent)
+                    }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: seleccionada ? "checkmark.circle.fill" : "map")

@@ -52,6 +52,8 @@ struct TransitMapCanvas: View {
                 agregar("plan-linea-\(transfer.route.id)", transfer.busDibujo, transfer.route.color, linea)
             }
             agregar("plan-caminata-final", plan.walkToDestination, .secondary, caminata)
+        } else if let directa = vm.caminataDirecta {
+            agregar("caminata-directa", directa.coordenadas, .secondary, caminata)
         }
         return trazos
     }

@@ -30,6 +30,7 @@ struct RouteSummaryPanel: View {
 
     var body: some View {
         tarjeta
+            .modifier(TambaleoCaminata(activo: vm.caminataDirecta != nil))
     }
 
     /// Tarjeta compacta para que el recorrido se vea en el mapa: el resumen se
@@ -84,24 +85,15 @@ struct RouteSummaryPanel: View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 6) {
                 header
-                if !pages.isEmpty {
+                if let caminata = vm.caminataDirecta {
+                    // A un paso: ni micros ni acciones de viaje, solo las ofertas
+                    // por si algo queda de camino.
+                    CaminataDirectaResumen(caminata: caminata)
+                        .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                    if !vm.corredorNegocios.isEmpty { filaOfertas }
+                } else if !pages.isEmpty {
                     carousel
-                    if puedeConfirmarSubida, !vm.corredorNegocios.isEmpty {
-                        Button { vm.hojaNegocios = .lista } label: {
-                            HStack {
-                                Label(L.t("Ofertas en ruta", "Offers along the route"), systemImage: "ticket")
-                                Spacer()
-                                Text(vm.corredorNegocios.count.formatted()).monospacedDigit()
-                                Image(systemName: "chevron.right").font(.caption)
-                                    .accessibilityHidden(true)
-                            }
-                            .font(.subheadline)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Color.appAccent)
-                    }
+                    if puedeConfirmarSubida, !vm.corredorNegocios.isEmpty { filaOfertas }
                     avisoCambios
                     avisoCaminataLarga
                 } else if let mensaje = vm.mensajeRuta {
@@ -137,6 +129,23 @@ struct RouteSummaryPanel: View {
             let rounded = ceil(height)
             if rounded > 0, contentHeight != rounded { contentHeight = rounded }
         }
+    }
+
+    private var filaOfertas: some View {
+        Button { vm.hojaNegocios = .lista } label: {
+            HStack {
+                Label(L.t("Ofertas en ruta", "Offers along the route"), systemImage: "ticket")
+                Spacer()
+                Text(vm.corredorNegocios.count.formatted()).monospacedDigit()
+                Image(systemName: "chevron.right").font(.caption)
+                    .accessibilityHidden(true)
+            }
+            .font(.subheadline)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color.appAccent)
     }
 
     /// Ningún micro llega más cerca: la opción es una sugerencia y dice dónde

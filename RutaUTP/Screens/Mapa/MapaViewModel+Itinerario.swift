@@ -16,6 +16,7 @@ extension MapaViewModel {
         let revision = UUID()
         routeRevision = revision
         itinerarioInstalado = nil
+        caminataDirecta = nil
         alternativasItinerario = []
         rutasDestacadas = []
         catalogoAlternativas = nil
@@ -25,7 +26,10 @@ extension MapaViewModel {
         etaMinutos = nil
         mensajeRuta = nil
         calculandoItinerario = false
-        guard !TransporteApp.rutasUTPPendientes else {
+        // A un paso basta la ubicación: ir a pie no depende del feed de micros,
+        // ni siquiera mientras las rutas UTP están pendientes.
+        let aPie = userRealCoordinate.map { CaminataDirecta.convieneCaminar(desde: $0, hasta: destinoCoord) } ?? false
+        guard aPie || !TransporteApp.rutasUTPPendientes else {
             mensajeRuta = TransporteApp.mensajePendiente
             return
         }
@@ -38,11 +42,31 @@ extension MapaViewModel {
         calculandoItinerario = true
         let repositorioGTFS = repositorioGTFS
         routeTask = Task { @MainActor [weak self] in
+            /// Caminata con un rodeo largo: queda de respuesta si ningún micro sirve.
+            var caminataLarga: CaminataDirecta?
+            if aPie, let self {
+                let ruta = try? await self.routeService.calculateRoute(from: origen, to: destinoCoord,
+                                                                       transportType: .walking)
+                guard !Task.isCancelled, self.routeRevision == revision else { return }
+                let caminata = CaminataDirecta(origen: origen, destino: destinoCoord, ruta: ruta)
+                // Un río, una vía rápida o un muro largo pueden alargar mucho el
+                // camino. Si supera la caminata aceptada hasta un paradero, se
+                // comparan los micros como en cualquier otro destino.
+                guard caminata.metros > Self.radioBusquedaRuta, !TransporteApp.rutasUTPPendientes else {
+                    self.instalarCaminataDirecta(caminata)
+                    return
+                }
+                caminataLarga = caminata
+            }
             let catalog: GTFSRouteCatalog
             do {
                 catalog = try await repositorioGTFS.cargarCatalogo(reintentar: true)
             } catch {
                 guard !Task.isCancelled, let self, self.routeRevision == revision else { return }
+                if let caminataLarga {
+                    self.instalarCaminataDirecta(caminataLarga.sinMicroUtil())
+                    return
+                }
                 self.mensajeRuta = ((error as? FalloCargaGTFS)
                     ?? FalloCargaGTFS(detalle: error.localizedDescription)).mensajeUsuario
                 self.calculandoItinerario = false
@@ -118,9 +142,14 @@ extension MapaViewModel {
                 return
             }
             // Ninguna cumple el límite con la caminata real: mejor una sugerencia
-            // con el paradero y la caminata a la vista que ninguna ruta.
-            if let sugerencia {
+            // con el paradero y la caminata a la vista que ninguna ruta, salvo
+            // que ir a pie hasta el destino sea más corto.
+            if let sugerencia, caminataLarga.map({ sugerencia.caminata < $0.metros }) ?? true {
                 self.instalarRecomendada(sugerencia.installed)
+                return
+            }
+            if let caminataLarga {
+                self.instalarCaminataDirecta(caminataLarga.sinMicroUtil())
                 return
             }
             if !self.alternativasItinerario.isEmpty {
@@ -130,6 +159,19 @@ extension MapaViewModel {
                 self.mensajeRuta = L.f("No encontramos una ruta directa ni con un transbordo con paraderos a menos de {0} m de ambos extremos. Prueba otro destino.", "No direct or one-transfer route has stops within {0} m of both ends. Try another destination.", ["\(Int(limite))"])
             }
         }
+    }
+
+    /// Guía a pie: reemplaza a las opciones en micro y encuadra el camino.
+    private func instalarCaminataDirecta(_ caminata: CaminataDirecta) {
+        alternativasItinerario = []
+        rutasDestacadas = []
+        catalogoAlternativas = nil
+        calculandoItinerario = false
+        caminataDirecta = caminata
+        routePolyline = MKPolyline(coordinates: caminata.coordenadas, count: caminata.coordenadas.count)
+        etaMinutos = caminata.minutos
+        mensajeRuta = nil
+        itinerarioFocusTick += 1
     }
 
     /// Comprueba las caminatas de la línea elegida sin perder el plan anterior.
