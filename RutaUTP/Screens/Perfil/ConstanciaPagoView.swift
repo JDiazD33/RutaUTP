@@ -73,7 +73,11 @@ struct ConstanciaPagoView: View {
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) { botones }
         .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
-        .onAppear { enfocarTitulo = true }
+        // En `onAppear` el título aún no existe para VoiceOver (`FocoAccesible`).
+        .task {
+            guard await FocoAccesible.esperar() else { return }
+            enfocarTitulo = true
+        }
     }
 
     // MARK: - Encabezado

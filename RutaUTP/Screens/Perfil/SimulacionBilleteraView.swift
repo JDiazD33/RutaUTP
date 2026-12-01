@@ -77,7 +77,16 @@ struct SimulacionBilleteraView: View {
         .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
         .tint(billetera.colorBoton)
         .task { await esperarVencimiento() }
-        .onAppear { enfocarTitulo = true }
+        // En `onAppear` el título aún no existe para VoiceOver (`FocoAccesible`).
+        .task {
+            guard await FocoAccesible.esperar() else { return }
+            enfocarTitulo = true
+        }
+        // Pantalla completa: el gesto de escape equivale a volver sin responder.
+        .accessibilityAction(.escape) {
+            guard !aprobando else { return }
+            dismiss()
+        }
     }
 
     // MARK: - Barra superior

@@ -91,6 +91,9 @@ struct NavegacionRutaView: View {
                 )
                 .ignoresSafeArea()
                 .accessibilityHidden(llego)
+                // VoiceOver: el mapa empieza arriba y expone cada paradero; sin
+                // esto se leían todos antes que la cabecera y su botón de volver.
+                .accessibilitySortPriority(-1)
 
                 VStack(spacing: 12) {
                     cabecera
@@ -154,10 +157,17 @@ struct NavegacionRutaView: View {
             default: break
             }
             guard voiceOverOn, scenePhase == .active, pantallaVisible else { return }
-            enfocarLlegada = viewModel.estado == .finalizado
-            if !enfocarLlegada {
+            // La llegada no se anuncia: su alerta recibe el foco (abajo).
+            if viewModel.estado != .finalizado {
                 AccesibilidadIdioma.anunciar(instruccion + ". " + subtitulo)
             }
+        }
+        // La alerta de llegada se inserta en la misma actualización que cambia
+        // `llego`: el foco se pide cuando ya existe para VoiceOver.
+        .task(id: llego) {
+            enfocarLlegada = false
+            guard llego, voiceOverOn, await FocoAccesible.esperar() else { return }
+            enfocarLlegada = true
         }
         .sheet(isPresented: $eligiendoParadero) {
             SelectorParaderoBajada(viewModel: viewModel, linea: ruta.linea, finalDeLinea: ruta.paradaFinVisible)
@@ -652,6 +662,9 @@ struct NavegacionRutaView: View {
             .frame(maxWidth: 340)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(.horizontal, 24)
+            // Modal para VoiceOver: el mapa de UIKit queda fuera de su alcance.
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
         }
     }
 }

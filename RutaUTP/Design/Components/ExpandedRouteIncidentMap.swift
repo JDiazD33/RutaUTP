@@ -107,6 +107,8 @@ struct ExpandedRouteIncidentMap: View {
                 .background(Color.appBackground)
                 .navigationTitle(L.t("Línea ", "Line ") + route.lineaConLetra)
                 .navigationBarTitleDisplayMode(.inline)
+                // Pantalla completa: el gesto de escape de VoiceOver cancela.
+                .accessibilityAction(.escape) { dismiss() }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(L.t("Cancelar", "Cancel")) { dismiss() }

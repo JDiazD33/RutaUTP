@@ -383,6 +383,9 @@ struct ExploradorRutaView: View {
                     alFallarUbicacion: { mostrarErrorUbicacion = true }
                 )
                 .ignoresSafeArea()
+                // VoiceOver: el mapa empieza arriba y expone cada paradero; sin
+                // esto se leían todos antes que la cabecera y su botón de cerrar.
+                .accessibilitySortPriority(-1)
 
                 VStack(spacing: 12) {
                     cabecera

@@ -17,6 +17,9 @@ struct BusDetailPopup: View {
     @Environment(\.colorScheme) private var colorScheme
     /// El círculo de cierre crece con su símbolo cuando la letra es grande.
     @ScaledMetric(relativeTo: .footnote) private var ladoCierre: CGFloat = 30
+    /// VoiceOver: el micro se elige en el mapa, que se lee al final; sin mover
+    /// el foco, la ficha aparecía lejos del elemento activo y sin anunciarse.
+    @AccessibilityFocusState(for: .voiceOver) private var enfocarEncabezado: Bool
 
     private var forma: RoundedRectangle {
         RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -44,6 +47,12 @@ struct BusDetailPopup: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L.t("Detalle de la línea ", "Details for line ") + bus.linea)
         .accessibilityAction(.escape, onClose)
+        // Por identidad: la flota reasigna el micro con cada posición.
+        .task(id: bus.id) {
+            enfocarEncabezado = false
+            guard await FocoAccesible.esperar() else { return }
+            enfocarEncabezado = true
+        }
     }
 
     // MARK: Encabezado
@@ -67,6 +76,7 @@ struct BusDetailPopup: View {
             .accessibilityLabel([L.t("Línea ", "Line ") + bus.linea, bus.empresa, detalleVehiculo]
                 .filter { !$0.isEmpty }.joined(separator: ", "))
             .accessibilityAddTraits(.isHeader)
+            .accessibilityFocused($enfocarEncabezado)
 
             botonCerrar
         }

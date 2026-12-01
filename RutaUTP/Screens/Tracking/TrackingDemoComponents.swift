@@ -277,6 +277,8 @@ struct VehiclePopupCard: View {
 /// locales con cupón junto al destino.
 struct ResumenLlegadaCard: View {
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
+    @AccessibilityFocusState(for: .voiceOver) private var enfocarTitulo: Bool
 
     private var apilarContenido: Bool { textSize >= .xxxLarge }
     let resumen: RouteTrackingViewModel.ResumenViaje
@@ -306,6 +308,13 @@ struct ResumenLlegadaCard: View {
                     .foregroundStyle(Color.appAccent)
             }
             .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            // VoiceOver: la tarjeta aparece sobre el viaje y el foco seguía detrás.
+            .accessibilityFocused($enfocarTitulo)
+            .task {
+                guard voiceOverOn, await FocoAccesible.esperar() else { return }
+                enfocarTitulo = true
+            }
 
             (apilarContenido ? AnyLayout(VStackLayout(spacing: 8))
                               : AnyLayout(HStackLayout(spacing: 8))) {

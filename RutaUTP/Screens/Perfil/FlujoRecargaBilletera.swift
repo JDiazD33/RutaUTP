@@ -761,7 +761,11 @@ struct ConstanciaRecargaView: View {
         .navigationBarTitleDisplayMode(.inline)
         // Volver atrás llevaría a una solicitud ya cobrada.
         .navigationBarBackButtonHidden(true)
-        .onAppear { enfocarTitulo = true }
+        // En `onAppear` el título aún no existe para VoiceOver (`FocoAccesible`).
+        .task {
+            guard await FocoAccesible.esperar() else { return }
+            enfocarTitulo = true
+        }
     }
 
     private var encabezado: some View {

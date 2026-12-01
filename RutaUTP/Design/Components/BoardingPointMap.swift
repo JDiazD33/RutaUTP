@@ -343,6 +343,8 @@ struct BoardingPointMap: View {
                     solicitarUbicacion(marcarPunto: false)
                 }
             }
+            // Pantalla completa: el gesto de escape de VoiceOver la cierra.
+            .accessibilityAction(.escape) { dismiss() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L.t("Listo", "Done")) { dismiss() }

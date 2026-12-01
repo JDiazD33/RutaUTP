@@ -67,6 +67,9 @@ private struct TrackingScreenContent: View {
         destinoElegido ?? vm.destinoSeleccionado ?? vm.destinos[0]
     }
 
+    /// El resumen de llegada cubre la pantalla: lo de detrás sale de VoiceOver.
+    private var mostrandoResumen: Bool { vm.estado == .finalizado && vm.resumen != nil }
+
     var body: some View {
         ZStack {
             Color.appBackground.ignoresSafeArea()
@@ -74,6 +77,10 @@ private struct TrackingScreenContent: View {
             TrackingMapCanvas(vm: vm, cameraPosition: $cameraPosition,
                               vehiculoSeleccionadoID: $vm.vehiculoSeleccionadoID,
                               destinoActual: destinoActual)
+                .accessibilityHidden(mostrandoResumen)
+                // VoiceOver: los controles van antes que los micros, paraderos y
+                // locales del mapa, que ocupa toda la pantalla desde arriba.
+                .accessibilitySortPriority(-1)
 
             VStack(spacing: 0) {
                 topBar
@@ -131,6 +138,7 @@ private struct TrackingScreenContent: View {
                 .frame(maxHeight: vm.tripInProgress ? 430 : 400)
                 .scrollBounceBehavior(.basedOnSize)
             }
+            .accessibilityHidden(mostrandoResumen)
 
             // Resumen de llegada con dim que enfoca la card.
             if vm.estado == .finalizado, let resumen = vm.resumen {
@@ -147,6 +155,11 @@ private struct TrackingScreenContent: View {
                     .padding(16)
                     .transition(.scale(scale: 0.92).combined(with: .opacity))
                 }
+                // VoiceOver: el resumen es modal; el gesto de escape lo cierra
+                // igual que su botón.
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(.isModal)
+                .accessibilityAction(.escape) { vm.cancelTrip() }
             }
         }
         .navigationBarTitleDisplayMode(.inline)

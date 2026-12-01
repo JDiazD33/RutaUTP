@@ -118,6 +118,8 @@ struct EncuadreFotoView: View {
             }
             .navigationTitle(esPerfil ? L.t("Encuadrar foto de perfil", "Frame profile photo") : L.t("Encuadrar carné", "Frame card"))
             .navigationBarTitleDisplayMode(.inline)
+            // Pantalla completa: el gesto de escape de VoiceOver cancela.
+            .accessibilityAction(.escape) { dismiss() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L.t("Cancelar", "Cancel")) { dismiss() }

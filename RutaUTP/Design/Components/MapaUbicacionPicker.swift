@@ -47,6 +47,9 @@ struct MapaUbicacionPicker: View {
             let punto = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
             MapReader { proxy in
                 Map(position: $posicion)
+                    // VoiceOver: la barra, «Mi ubicación» y «Confirmar» van antes
+                    // que los lugares del mapa, que ocupa toda la pantalla.
+                    .accessibilitySortPriority(-1)
                     .overlay {
                         // El anillo es el mismo punto que se convierte a coordenada.
                         PinEnColocacion().position(punto)
@@ -69,6 +72,8 @@ struct MapaUbicacionPicker: View {
         .ignoresSafeArea()
         .safeAreaInset(edge: .top, spacing: 0) { barraSuperior }
         .safeAreaInset(edge: .bottom, spacing: 0) { panelConfirmar }
+        // Pantalla completa: el gesto de escape de VoiceOver la cierra.
+        .accessibilityAction(.escape) { dismiss() }
         .task { iniciarGPS(autoCentrar: !teniaUbicacionPrevia) }
         .onDisappear {
             locationTask?.cancel()

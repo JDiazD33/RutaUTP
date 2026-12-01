@@ -95,6 +95,11 @@ struct CarnetScannerView: View {
             .background(Color.appSurface)
             .navigationTitle(CarnetPerfil.foto.titulo(para: empresa))
             .navigationBarTitleDisplayMode(.inline)
+            // Pantalla completa: el gesto de escape de VoiceOver equivale a «Listo».
+            .accessibilityAction(.escape) {
+                guard !guardando else { return }
+                dismiss()
+            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L.t("Listo", "Done")) { dismiss() }.disabled(guardando)

@@ -93,9 +93,14 @@ struct ParaderosIluminadosView: View {
         }
         .mapStyle(satellite ? .hybrid(elevation: .realistic) : .standard(elevation: .flat, pointsOfInterest: .excludingAll))
         .mapControls { MapCompass() }
+        // VoiceOver: la cabecera, el panel y los controles van antes que los
+        // paraderos del mapa, que ocupa toda la pantalla desde arriba.
+        .accessibilitySortPriority(-1)
         .safeAreaInset(edge: .top, spacing: 0) { header }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomPanel }
         .overlay(alignment: .trailing) { mapControls.padding(.trailing, 16) }
+        // Pantalla completa: el gesto de escape de VoiceOver vuelve atrás.
+        .accessibilityAction(.escape) { dismiss() }
         .preferredColorScheme(dark ? .dark : .light)
         .task(id: revisionCatalogo) {
             loading = true

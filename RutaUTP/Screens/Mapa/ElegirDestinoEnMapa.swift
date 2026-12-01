@@ -33,6 +33,8 @@ struct ElegirDestinoEnMapa: View {
                 pie
             }
         }
+        // Pantalla completa: el gesto de escape de VoiceOver la cierra.
+        .accessibilityAction(.escape) { onCerrar() }
     }
 
     private var barraSuperior: some View {

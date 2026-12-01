@@ -81,8 +81,12 @@ struct EscanerQRView: View {
         .animation(.easeInOut(duration: 0.25), value: modelo.constancia?.id)
         .task { await modelo.comenzar() }
         .onDisappear { modelo.detener() }
-        .onChange(of: modelo.resultado?.id) { _, id in
-            enfocarResultado = id != nil
+        // El resultado se inserta en la misma actualización que lo publica: el
+        // foco de VoiceOver se pide cuando ya existe (`FocoAccesible`).
+        .task(id: modelo.resultado?.id) {
+            enfocarResultado = false
+            guard modelo.resultado != nil, await FocoAccesible.esperar() else { return }
+            enfocarResultado = true
         }
         .onChange(of: mensajePago) { _, mensaje in
             guard voiceOverOn, scenePhase == .active, let mensaje else { return }
