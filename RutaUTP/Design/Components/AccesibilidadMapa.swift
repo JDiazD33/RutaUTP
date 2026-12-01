@@ -13,6 +13,31 @@ enum AccesibilidadIdioma {
     }
 }
 
+/// Espera común antes de mover el foco de VoiceOver con `AccessibilityFocusState`.
+///
+/// VoiceOver solo enfoca elementos que ya están en el árbol de accesibilidad.
+/// Una vista que aparece, o deja de estar oculta, en la misma actualización en
+/// que se pide su foco (`onAppear`, `onChange`) todavía no está publicada: la
+/// petición puede perderse y el foco queda en un elemento que ya no existe.
+/// La espera cubre además las transiciones de la app (0,25–0,3 s).
+///
+/// Un valor que ya era `true` tampoco mueve el foco: quien lo pide lo pone
+/// antes en `false`.
+@MainActor
+enum FocoAccesible {
+    static let espera: Duration = .milliseconds(350)
+
+    /// `false` si la espera se canceló: la vista ya no debe tomar el foco.
+    static func esperar() async -> Bool {
+        do {
+            try await Task.sleep(for: espera)
+            return true
+        } catch {
+            return false
+        }
+    }
+}
+
 /// Alternativa a tocar una coordenada: elegir explícitamente un paradero del feed.
 /// No confirma un abordaje ni publica un reporte por sí misma.
 struct SelectorParaderoAccesible: View {

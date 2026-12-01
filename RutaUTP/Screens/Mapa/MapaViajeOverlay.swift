@@ -15,16 +15,11 @@ struct MapaViajeOverlay<ReportButton: View, LocationButton: View>: View {
     let locationButton: LocationButton
     /// El usuario quiere reportar el desvío que grabó el viaje.
     var onReportarDesvio: (TrazadorDesvio.Desvio) -> Void = { _ in }
-    @AccessibilityFocusState private var menuFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 10) {
-                BotonMenuMapa {
-                    AppHaptics.impact(.light)
-                    mostrarDrawer = true
-                }
-                .accessibilityFocused($menuFocused)
+                BotonMenuMapa(menuAbierto: $mostrarDrawer)
 
                 Group {
                     if mostrarAviso, let inicio = coordinator.tripStartedAt {
@@ -72,9 +67,6 @@ struct MapaViajeOverlay<ReportButton: View, LocationButton: View>: View {
             .padding(.bottom, 34)
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: coordinator.desvioDetectado?.id)
-        .onChange(of: mostrarDrawer) { _, open in
-            if !open { menuFocused = true }
-        }
     }
 }
 

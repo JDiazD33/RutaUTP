@@ -5,18 +5,13 @@ struct MapHeaderView: View {
     @Environment(\.colorScheme) private var colorScheme
     let vm: MapaViewModel
     @Binding var mostrarDrawer: Bool
-    @AccessibilityFocusState(for: .voiceOver) private var enfocarMenu: Bool
 
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
 
     // MARK: - Header
     var body: some View {
         HStack(spacing: 12) {
-            BotonMenuMapa {
-                AppHaptics.impact(.light)
-                mostrarDrawer = true
-            }
-            .accessibilityFocused($enfocarMenu)
+            BotonMenuMapa(menuAbierto: $mostrarDrawer)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(vm.busesUTPActivos ? L.t("Buses UTP", "UTP buses") : L.t("Mapa", "Map"))
@@ -60,21 +55,29 @@ struct MapHeaderView: View {
                 .frame(height: 1),
             alignment: .bottom
         )
-        .onChange(of: mostrarDrawer) { _, abierto in
-            if !abierto { enfocarMenu = true }
-        }
     }
 }
 
 /// Mismo acceso al menú en la vista inicial y durante un viaje.
+///
+/// VoiceOver: al cerrarse el menú, el foco vuelve a este botón. El menú vive
+/// fuera de las pestañas y el botón deja de estar oculto en la misma
+/// actualización que lo cierra; pedir el foco en ese instante no es fiable, por
+/// eso se espera a que termine la salida del panel (`FocoAccesible`).
 struct BotonMenuMapa: View {
     @Environment(\.colorScheme) private var colorScheme
-    let action: () -> Void
+    @Binding var menuAbierto: Bool
+    @AccessibilityFocusState(for: .voiceOver) private var enfocado: Bool
+    @State private var visible = false
+    @State private var tareaFoco: Task<Void, Never>?
 
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            AppHaptics.impact(.light)
+            menuAbierto = true
+        } label: {
             Image(systemName: "line.3.horizontal")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(acento)
@@ -89,5 +92,25 @@ struct BotonMenuMapa: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L.t("Abrir menú", "Open menu"))
+        .accessibilityFocused($enfocado)
+        .onChange(of: menuAbierto) { _, abierto in
+            tareaFoco?.cancel()
+            // Un valor que ya era verdadero no mueve el foco: se reinicia al
+            // abrir para que el regreso sea siempre un cambio.
+            guard !abierto else {
+                enfocado = false
+                return
+            }
+            tareaFoco = Task { @MainActor in
+                // Otra pestaña o pantalla pudo ocupar el lugar del mapa.
+                guard await FocoAccesible.esperar(), visible, !menuAbierto else { return }
+                enfocado = true
+            }
+        }
+        .onAppear { visible = true }
+        .onDisappear {
+            visible = false
+            tareaFoco?.cancel()
+        }
     }
 }

@@ -145,6 +145,11 @@ private struct MapaScreenContent: View {
                 mapaAcercado: mapaAcercado
             )
             .accessibilityHidden(mostrarDrawer || (vm.calculandoItinerario && !viajeActivo))
+            // VoiceOver: el mapa ocupa toda la pantalla desde arriba y se leía
+            // antes que el encabezado, con cada micro, paradero, negocio y lugar
+            // de Apple. Va después de los controles: el primer elemento es el
+            // botón del menú, como en una barra de navegación.
+            .accessibilitySortPriority(-1)
 
             // ── UI FLOTANTE ──
             VStack(spacing: 0) {
