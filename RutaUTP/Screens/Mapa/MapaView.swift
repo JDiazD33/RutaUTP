@@ -428,7 +428,9 @@ private struct MapaScreenContent: View {
             // un paso que soloServía para equivocarse.
             ReportarSheet(initialRouteID: trackingCoordinator.selectedTripRoute?.id ?? vm.itinerario?.route.id,
                           locationService: vm.sharedLocationService)
-                .presentationDetents([.medium, .large])
+                // Alto completo: la alerta pide qué pasó, dónde y cuándo.
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
         }
         // Buscar destino desde el historial o las sugerencias disponibles.
         .sheet(isPresented: $mostrarBuscador) {

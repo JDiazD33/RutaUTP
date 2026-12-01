@@ -3,3 +3,5 @@
 "NSLocalNetworkUsageDescription" = "RutaUTP necesita la red local para hablar con el broker MQTT durante las pruebas.";
 "NSLocationWhenInUseUsageDescription" = "RutaUTP necesita tu ubicación para mostrarte el mapa, calcular rutas hacia el campus UTP y seguir tu progreso durante el viaje.";
 "NSMotionUsageDescription" = "RutaUTP usa la actividad física para distinguir cuándo caminas y cuándo viajas en transporte público.";
+"NSMicrophoneUsageDescription" = "RutaUTP usa el micrófono solo mientras dictas la descripción de un reporte.";
+"NSSpeechRecognitionUsageDescription" = "RutaUTP convierte tu voz en texto para escribir la descripción de un reporte.";

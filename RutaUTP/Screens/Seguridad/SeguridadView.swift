@@ -193,7 +193,9 @@ struct SeguridadView: View {
         }
         .sheet(isPresented: $showReportarSheet) {
             ReportarSheet(locationService: locationService)
-                .presentationDetents([.medium, .large])
+                // Alto completo: la alerta pide qué pasó, dónde y cuándo.
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
         }
         // AÑADIR (Comunidad): sheet propio, distinto al de reportar, con foto
         // (cámara/galería) y ubicación en Apple Maps.

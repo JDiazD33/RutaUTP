@@ -67,6 +67,8 @@ struct PublicarComunidadSheet: View {
             }
         }
         .presentationDragIndicator(.visible)
+        // Misma descripción que Reportar: un toque fuera cierra el teclado.
+        .cerrarTecladoAlTocarFuera()
         .onDisappear { geocodificacion.cancelar() }
         .confirmationDialog(L.t("Foto del aporte", "Post photo"),
                             isPresented: $showFuenteFoto,

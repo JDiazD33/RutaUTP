@@ -17883,5 +17883,691 @@
     "pt-BR": "Se você não marcar outro lugar, sua localização atual fica como ponto de embarque. Ela fica salva apenas no seu telefone.",
     "de": "Wenn du keinen anderen Ort markierst, wird dein aktueller Standort zum Einstiegspunkt. Er wird nur auf deinem Telefon gespeichert.",
     "zh-Hans": "如果你不标记其他地点，你的当前位置将作为上车地点，仅保存在你的手机上。"
+  },
+  "Robo o arrebato": {
+    "en": "Theft or snatching",
+    "fr": "Vol ou vol à l'arraché",
+    "pt-BR": "Roubo ou furto",
+    "de": "Raub oder Diebstahl",
+    "zh-Hans": "抢劫或抢夺"
+  },
+  "Agresión o pelea": {
+    "en": "Assault or fight",
+    "fr": "Agression ou bagarre",
+    "pt-BR": "Agressão ou briga",
+    "de": "Angriff oder Schlägerei",
+    "zh-Hans": "袭击或斗殴"
+  },
+  "Zona oscura o insegura": {
+    "en": "Dark or unsafe area",
+    "fr": "Zone sombre ou dangereuse",
+    "pt-BR": "Área escura ou perigosa",
+    "de": "Dunkler oder unsicherer Ort",
+    "zh-Hans": "昏暗或不安全的区域"
+  },
+  "Otro peligro": {
+    "en": "Other danger",
+    "fr": "Autre danger",
+    "pt-BR": "Outro perigo",
+    "de": "Andere Gefahr",
+    "zh-Hans": "其他危险"
+  },
+  "Te quitaron algo o lo intentaron": {
+    "en": "Someone took something from you or tried to",
+    "fr": "On vous a pris quelque chose ou on a essayé",
+    "pt-BR": "Levaram algo seu ou tentaram",
+    "de": "Ihnen wurde etwas weggenommen oder es wurde versucht",
+    "zh-Hans": "有人抢走或试图抢走您的东西"
+  },
+  "Comentarios, tocamientos o te siguieron": {
+    "en": "Comments, groping or being followed",
+    "fr": "Remarques, attouchements ou filature",
+    "pt-BR": "Comentários, toques ou perseguição",
+    "de": "Bemerkungen, Berührungen oder Verfolgung",
+    "zh-Hans": "言语骚扰、触碰或跟踪"
+  },
+  "Alguien vigila o sigue a la gente": {
+    "en": "Someone is watching or following people",
+    "fr": "Quelqu'un observe ou suit les gens",
+    "pt-BR": "Alguém observa ou segue as pessoas",
+    "de": "Jemand beobachtet oder verfolgt Menschen",
+    "zh-Hans": "有人在监视或跟踪他人"
+  },
+  "Golpes, amenazas o violencia": {
+    "en": "Blows, threats or violence",
+    "fr": "Coups, menaces ou violence",
+    "pt-BR": "Golpes, ameaças ou violência",
+    "de": "Schläge, Drohungen oder Gewalt",
+    "zh-Hans": "殴打、威胁或暴力"
+  },
+  "Paradero sin luz o calle peligrosa": {
+    "en": "Unlit stop or dangerous street",
+    "fr": "Arrêt non éclairé ou rue dangereuse",
+    "pt-BR": "Parada sem luz ou rua perigosa",
+    "de": "Unbeleuchtete Haltestelle oder gefährliche Straße",
+    "zh-Hans": "车站没有照明或街道危险"
+  },
+  "Algo que pone en riesgo a otros": {
+    "en": "Something that puts others at risk",
+    "fr": "Quelque chose qui met les autres en danger",
+    "pt-BR": "Algo que coloca outras pessoas em risco",
+    "de": "Etwas, das andere gefährdet",
+    "zh-Hans": "会让他人陷入危险的情况"
+  },
+  "Ej. Dos personas en moto me arrancharon el celular y huyeron hacia la avenida…": {
+    "en": "e.g. Two people on a motorbike snatched my phone and fled towards the avenue…",
+    "fr": "par ex. Deux personnes à moto m'ont arraché mon téléphone et ont fui vers l'avenue…",
+    "pt-BR": "Ex.: Duas pessoas de moto levaram meu celular e fugiram para a avenida…",
+    "de": "z.B. Zwei Personen auf einem Motorrad haben mir das Handy entrissen und sind zur Hauptstraße geflohen…",
+    "zh-Hans": "例如：两个人骑摩托车抢走了我的手机，朝大街方向逃跑了……"
+  },
+  "Ej. Una persona me siguió desde el paradero y me hizo comentarios…": {
+    "en": "e.g. Someone followed me from the stop and made comments…",
+    "fr": "par ex. Une personne m'a suivi depuis l'arrêt et m'a fait des remarques…",
+    "pt-BR": "Ex.: Uma pessoa me seguiu desde a parada e fez comentários…",
+    "de": "z.B. Eine Person ist mir von der Haltestelle aus gefolgt und hat Bemerkungen gemacht…",
+    "zh-Hans": "例如：有人从车站一路跟着我，还对我说了些话……"
+  },
+  "Ej. Alguien lleva rato mirando los celulares de la gente en el paradero…": {
+    "en": "e.g. Someone has been watching people's phones at the stop for a while…",
+    "fr": "par ex. Quelqu'un observe depuis un moment les téléphones des gens à l'arrêt…",
+    "pt-BR": "Ex.: Alguém está há um tempo olhando os celulares das pessoas na parada…",
+    "de": "z.B. Jemand beobachtet an der Haltestelle schon länger die Handys der Leute…",
+    "zh-Hans": "例如：有人在车站盯着别人的手机看了很久……"
+  },
+  "Ej. Hubo una pelea dentro del micro y golpearon a un pasajero…": {
+    "en": "e.g. There was a fight on the bus and a passenger was hit…",
+    "fr": "par ex. Il y a eu une bagarre dans le bus et un passager a été frappé…",
+    "pt-BR": "Ex.: Houve uma briga dentro do ônibus e um passageiro foi agredido…",
+    "de": "z.B. Im Bus gab es eine Schlägerei und ein Fahrgast wurde geschlagen…",
+    "zh-Hans": "例如：公交车上有人打架，一名乘客被打了……"
+  },
+  "Ej. El paradero no tiene luz y de noche queda vacío…": {
+    "en": "e.g. The stop has no lights and is empty at night…",
+    "fr": "par ex. L'arrêt n'est pas éclairé et il est désert la nuit…",
+    "pt-BR": "Ex.: A parada não tem luz e fica vazia à noite…",
+    "de": "z.B. Die Haltestelle ist unbeleuchtet und nachts menschenleer…",
+    "zh-Hans": "例如：这个车站没有照明，晚上空无一人……"
+  },
+  "Si puedes, describe a la persona (ropa, rasgos) y hacia dónde se fue.": {
+    "en": "If you can, describe the person (clothes, features) and where they went.",
+    "fr": "Si possible, décrivez la personne (vêtements, traits) et la direction qu'elle a prise.",
+    "pt-BR": "Se puder, descreva a pessoa (roupa, características) e para onde ela foi.",
+    "de": "Beschreiben Sie wenn möglich die Person (Kleidung, Merkmale) und wohin sie gegangen ist.",
+    "zh-Hans": "如果可以，请描述此人的特征（衣着、外貌）以及去向。"
+  },
+  "Cuenta qué hace inseguro el lugar y a qué hora lo notaste.": {
+    "en": "Explain what makes the place unsafe and when you noticed it.",
+    "fr": "Expliquez ce qui rend l'endroit dangereux et à quelle heure vous l'avez remarqué.",
+    "pt-BR": "Conte o que torna o lugar perigoso e a que horas você percebeu.",
+    "de": "Erklären Sie, was den Ort unsicher macht und wann es Ihnen aufgefallen ist.",
+    "zh-Hans": "请说明该地点为何不安全，以及您是什么时候注意到的。"
+  },
+  "Cuenta qué pasa para que otros estudiantes puedan evitarlo.": {
+    "en": "Explain what's happening so other students can avoid it.",
+    "fr": "Expliquez ce qui se passe pour que d'autres étudiants puissent l'éviter.",
+    "pt-BR": "Conte o que está acontecendo para que outros estudantes possam evitar.",
+    "de": "Erklären Sie, was los ist, damit andere Studierende es meiden können.",
+    "zh-Hans": "请说明发生了什么，让其他同学可以避开。"
+  },
+  "Billetera o dinero": {
+    "en": "Wallet or cash",
+    "fr": "Portefeuille ou argent",
+    "pt-BR": "Carteira ou dinheiro",
+    "de": "Geldbörse oder Bargeld",
+    "zh-Hans": "钱包或现金"
+  },
+  "Mochila o bolso": {
+    "en": "Backpack or bag",
+    "fr": "Sac à dos ou sac",
+    "pt-BR": "Mochila ou bolsa",
+    "de": "Rucksack oder Tasche",
+    "zh-Hans": "背包或手提包"
+  },
+  "Laptop o tablet": {
+    "en": "Laptop or tablet",
+    "fr": "Ordinateur portable ou tablette",
+    "pt-BR": "Notebook ou tablet",
+    "de": "Laptop oder Tablet",
+    "zh-Hans": "笔记本电脑或平板"
+  },
+  "DNI o carné": {
+    "en": "ID or student card",
+    "fr": "Pièce d'identité ou carte étudiante",
+    "pt-BR": "DNI ou carteirinha",
+    "de": "Ausweis oder Studierendenausweis",
+    "zh-Hans": "身份证或学生证"
+  },
+  "Otra cosa": {
+    "en": "Something else",
+    "fr": "Autre chose",
+    "pt-BR": "Outra coisa",
+    "de": "Etwas anderes",
+    "zh-Hans": "其他物品"
+  },
+  "En el paradero": {
+    "en": "At the stop",
+    "fr": "À l'arrêt",
+    "pt-BR": "Na parada",
+    "de": "An der Haltestelle",
+    "zh-Hans": "在车站"
+  },
+  "Dentro del micro": {
+    "en": "On the bus",
+    "fr": "Dans le bus",
+    "pt-BR": "Dentro do ônibus",
+    "de": "Im Bus",
+    "zh-Hans": "在公交车上"
+  },
+  "En la calle": {
+    "en": "On the street",
+    "fr": "Dans la rue",
+    "pt-BR": "Na rua",
+    "de": "Auf der Straße",
+    "zh-Hans": "在街上"
+  },
+  "Ahora mismo": {
+    "en": "Right now",
+    "fr": "À l'instant",
+    "pt-BR": "Agora mesmo",
+    "de": "Gerade eben",
+    "zh-Hans": "刚刚"
+  },
+  "Hace menos de una hora": {
+    "en": "Less than an hour ago",
+    "fr": "Il y a moins d'une heure",
+    "pt-BR": "Há menos de uma hora",
+    "de": "Vor weniger als einer Stunde",
+    "zh-Hans": "不到一小时前"
+  },
+  "Hoy, más temprano": {
+    "en": "Earlier today",
+    "fr": "Plus tôt aujourd'hui",
+    "pt-BR": "Hoje, mais cedo",
+    "de": "Heute, etwas früher",
+    "zh-Hans": "今天早些时候"
+  },
+  "Otro día": {
+    "en": "Another day",
+    "fr": "Un autre jour",
+    "pt-BR": "Outro dia",
+    "de": "An einem anderen Tag",
+    "zh-Hans": "其他日子"
+  },
+  "Llamar al 106": {
+    "en": "Call 106",
+    "fr": "Appelez le 106",
+    "pt-BR": "Ligue para 106",
+    "de": "Rufen Sie 106 an",
+    "zh-Hans": "拨打106"
+  },
+  "Llamar a la Línea 100": {
+    "en": "Call Línea 100",
+    "fr": "Appelez la Línea 100",
+    "pt-BR": "Ligue para a Línea 100",
+    "de": "Rufen Sie die Línea 100 an",
+    "zh-Hans": "拨打 Línea 100"
+  },
+  "Se abrirá la aplicación de teléfono para pedir una ambulancia al SAMU.": {
+    "en": "The Phone app will open to request an ambulance from SAMU.",
+    "fr": "L'application Téléphone s'ouvrira pour demander une ambulance au SAMU.",
+    "pt-BR": "O aplicativo Telefone será aberto para pedir uma ambulância ao SAMU.",
+    "de": "Die Telefon-App wird geöffnet, um beim SAMU einen Krankenwagen anzufordern.",
+    "zh-Hans": "电话应用程序将打开，向 SAMU 呼叫救护车。"
+  },
+  "Se abrirá la aplicación de teléfono para llamar a la Línea 100.": {
+    "en": "The Phone app will open to call Línea 100.",
+    "fr": "L'application Téléphone s'ouvrira pour appeler la Línea 100.",
+    "pt-BR": "O aplicativo Telefone será aberto para ligar para a Línea 100.",
+    "de": "Die Telefon-App wird geöffnet, um die Línea 100 anzurufen.",
+    "zh-Hans": "电话应用程序将打开以拨打 Línea 100。"
+  },
+  "Ponte a salvo": {
+    "en": "Get to safety",
+    "fr": "Mettez-vous en sécurité",
+    "pt-BR": "Fique em segurança",
+    "de": "Bringen Sie sich in Sicherheit",
+    "zh-Hans": "先确保自身安全"
+  },
+  "Busca un lugar con gente y luz. Si sigues en peligro, llama a la Policía al 105.": {
+    "en": "Find a busy, well-lit place. If you're still in danger, call the police at 105.",
+    "fr": "Rejoignez un endroit éclairé et fréquenté. Si vous êtes toujours en danger, appelez la police au 105.",
+    "pt-BR": "Procure um lugar iluminado e com gente. Se ainda estiver em perigo, ligue para a polícia no 105.",
+    "de": "Gehen Sie an einen belebten, beleuchteten Ort. Wenn Sie weiter in Gefahr sind, rufen Sie die Polizei unter 105 an.",
+    "zh-Hans": "前往人多且明亮的地方。如果仍有危险，请拨打 105 报警。"
+  },
+  "Si alguien está herido": {
+    "en": "If someone is hurt",
+    "fr": "Si quelqu'un est blessé",
+    "pt-BR": "Se alguém estiver ferido",
+    "de": "Wenn jemand verletzt ist",
+    "zh-Hans": "如果有人受伤"
+  },
+  "Llama al SAMU al 106 para pedir una ambulancia.": {
+    "en": "Call SAMU at 106 for an ambulance.",
+    "fr": "Appelez le SAMU au 106 pour demander une ambulance.",
+    "pt-BR": "Ligue para o SAMU no 106 para pedir uma ambulância.",
+    "de": "Rufen Sie den SAMU unter 106 an, um einen Krankenwagen anzufordern.",
+    "zh-Hans": "请拨打 106 联系 SAMU 呼叫救护车。"
+  },
+  "Pide orientación": {
+    "en": "Get support",
+    "fr": "Demandez de l'aide",
+    "pt-BR": "Peça orientação",
+    "de": "Holen Sie sich Unterstützung",
+    "zh-Hans": "寻求帮助"
+  },
+  "La Línea 100 atiende gratis casos de violencia y acoso sexual, las 24 horas.": {
+    "en": "Línea 100 offers free 24-hour support for violence and sexual harassment.",
+    "fr": "La Línea 100 traite gratuitement les cas de violence et de harcèlement sexuel, 24 h/24.",
+    "pt-BR": "A Línea 100 atende gratuitamente casos de violência e assédio sexual, 24 horas por dia.",
+    "de": "Die Línea 100 hilft kostenlos und rund um die Uhr bei Gewalt und sexueller Belästigung.",
+    "zh-Hans": "Línea 100 全天 24 小时免费处理暴力和性骚扰事件。"
+  },
+  "Bloquea tu celular": {
+    "en": "Block your phone",
+    "fr": "Bloquez votre téléphone",
+    "pt-BR": "Bloqueie seu celular",
+    "de": "Sperren Sie Ihr Handy",
+    "zh-Hans": "锁定您的手机"
+  },
+  "Pide a tu operador bloquear la línea y el equipo (IMEI). Si es un iPhone, márcalo como perdido en icloud.com/find.": {
+    "en": "Ask your carrier to block the line and the device (IMEI). If it's an iPhone, mark it as lost at icloud.com/find.",
+    "fr": "Demandez à votre opérateur de bloquer la ligne et l'appareil (IMEI). Si c'est un iPhone, signalez-le comme perdu sur icloud.com/find.",
+    "pt-BR": "Peça à sua operadora para bloquear a linha e o aparelho (IMEI). Se for um iPhone, marque-o como perdido em icloud.com/find.",
+    "de": "Bitten Sie Ihren Mobilfunkanbieter, die Leitung und das Gerät (IMEI) zu sperren. Ein iPhone markieren Sie auf icloud.com/find als verloren.",
+    "zh-Hans": "请运营商停用您的号码并锁定设备（IMEI）。如果是 iPhone，请在 icloud.com/find 将其标记为丢失。"
+  },
+  "Bloquea tus tarjetas": {
+    "en": "Block your cards",
+    "fr": "Faites opposition sur vos cartes",
+    "pt-BR": "Bloqueie seus cartões",
+    "de": "Sperren Sie Ihre Karten",
+    "zh-Hans": "冻结您的银行卡"
+  },
+  "Hazlo desde la app o la central telefónica de tu banco.": {
+    "en": "Do it from your bank's app or phone line.",
+    "fr": "Depuis l'application ou le service téléphonique de votre banque.",
+    "pt-BR": "Faça isso pelo aplicativo ou pela central de atendimento do seu banco.",
+    "de": "Über die App oder die Telefonhotline Ihrer Bank.",
+    "zh-Hans": "可通过银行 App 或客服电话办理。"
+  },
+  "Avisa a tu contacto": {
+    "en": "Tell your contact",
+    "fr": "Prévenez votre contact",
+    "pt-BR": "Avise seu contato",
+    "de": "Informieren Sie Ihren Kontakt",
+    "zh-Hans": "告知您的联系人"
+  },
+  "Avisa a {0}": {
+    "en": "Tell {0}",
+    "fr": "Prévenez {0}",
+    "pt-BR": "Avise {0}",
+    "de": "Informieren Sie {0}",
+    "zh-Hans": "告知{0}"
+  },
+  "Cuéntale dónde estás y cómo te encuentras.": {
+    "en": "Tell them where you are and how you're doing.",
+    "fr": "Dites-lui où vous êtes et comment vous allez.",
+    "pt-BR": "Conte onde você está e como se sente.",
+    "de": "Sagen Sie, wo Sie sind und wie es Ihnen geht.",
+    "zh-Hans": "告诉对方您在哪里、情况如何。"
+  },
+  "Haz la denuncia": {
+    "en": "File a police report",
+    "fr": "Portez plainte",
+    "pt-BR": "Registre um boletim de ocorrência",
+    "de": "Erstatten Sie Anzeige",
+    "zh-Hans": "报案"
+  },
+  "Acércate a la comisaría más cercana. La denuncia te servirá para seguros y trámites.": {
+    "en": "Go to the nearest police station. You'll need the report for insurance and paperwork.",
+    "fr": "Rendez-vous au commissariat le plus proche. La plainte vous servira pour l'assurance et les démarches.",
+    "pt-BR": "Vá até a delegacia mais próxima. O boletim servirá para seguros e trâmites.",
+    "de": "Gehen Sie zur nächsten Polizeiwache. Die Anzeige brauchen Sie für Versicherungen und Behördengänge.",
+    "zh-Hans": "前往最近的警察局。报案记录可用于保险理赔和补办手续。"
+  },
+  "Acércate a la comisaría más cercana; puedes ir con alguien de confianza.": {
+    "en": "Go to the nearest police station; you can bring someone you trust.",
+    "fr": "Rendez-vous au commissariat le plus proche ; vous pouvez y aller avec une personne de confiance.",
+    "pt-BR": "Vá até a delegacia mais próxima; você pode ir com alguém de confiança.",
+    "de": "Gehen Sie zur nächsten Polizeiwache; Sie können eine Vertrauensperson mitnehmen.",
+    "zh-Hans": "前往最近的警察局，可以请您信任的人陪同。"
+  },
+  "Recupera tus documentos": {
+    "en": "Replace your documents",
+    "fr": "Remplacez vos papiers",
+    "pt-BR": "Recupere seus documentos",
+    "de": "Ersetzen Sie Ihre Dokumente",
+    "zh-Hans": "补办证件"
+  },
+  "Pide un duplicado del DNI en RENIEC. Si era tu carné de la UTP, avisa en tu campus.": {
+    "en": "Request a duplicate ID from RENIEC. If it was your UTP card, let your campus know.",
+    "fr": "Demandez un duplicata de votre DNI au RENIEC. S'il s'agissait de votre carte UTP, prévenez votre campus.",
+    "pt-BR": "Peça a segunda via do DNI no RENIEC. Se era sua carteirinha da UTP, avise no seu campus.",
+    "de": "Beantragen Sie beim RENIEC einen Ersatz-DNI. War es Ihr UTP-Ausweis, melden Sie es auf Ihrem Campus.",
+    "zh-Hans": "请向 RENIEC 申请补办 DNI。如果丢失的是 UTP 学生证，请告知您的校区。"
+  },
+  "Busca compañía": {
+    "en": "Stay with others",
+    "fr": "Restez près d'autres personnes",
+    "pt-BR": "Fique perto de outras pessoas",
+    "de": "Bleiben Sie bei anderen",
+    "zh-Hans": "找人结伴"
+  },
+  "Espera el micro cerca de otras personas y guarda el celular mientras esperas.": {
+    "en": "Wait for the bus near other people and keep your phone out of sight.",
+    "fr": "Attendez le bus près d'autres personnes et rangez votre téléphone.",
+    "pt-BR": "Espere o ônibus perto de outras pessoas e guarde o celular enquanto espera.",
+    "de": "Warten Sie in der Nähe anderer Menschen auf den Bus und stecken Sie Ihr Handy weg.",
+    "zh-Hans": "在其他人附近等车，等车时把手机收好。"
+  },
+  "Prefiere un paradero con luz": {
+    "en": "Choose a well-lit stop",
+    "fr": "Choisissez un arrêt éclairé",
+    "pt-BR": "Prefira uma parada iluminada",
+    "de": "Wählen Sie eine beleuchtete Haltestelle",
+    "zh-Hans": "选择有照明的车站"
+  },
+  "De noche, espera en paraderos iluminados y con gente.": {
+    "en": "At night, wait at well-lit, busy stops.",
+    "fr": "La nuit, attendez à des arrêts éclairés et fréquentés.",
+    "pt-BR": "À noite, espere em paradas iluminadas e movimentadas.",
+    "de": "Warten Sie nachts an beleuchteten, belebten Haltestellen.",
+    "zh-Hans": "夜间请在有照明、人多的车站等车。"
+  },
+  "Reporte de seguridad": {
+    "en": "Safety report",
+    "fr": "Rapport de sécurité",
+    "pt-BR": "Relatório de segurança",
+    "de": "Sicherheitsbericht",
+    "zh-Hans": "安全报告"
+  },
+  "Qué pasó: {0}": {
+    "en": "What happened: {0}",
+    "fr": "Ce qui s'est passé : {0}",
+    "pt-BR": "O que aconteceu: {0}",
+    "de": "Was passiert ist: {0}",
+    "zh-Hans": "事件：{0}"
+  },
+  "Se llevaron: {0}": {
+    "en": "Taken: {0}",
+    "fr": "Objets pris : {0}",
+    "pt-BR": "Levaram: {0}",
+    "de": "Weggenommen: {0}",
+    "zh-Hans": "被抢物品：{0}"
+  },
+  "Lugar: {0}": {
+    "en": "Place: {0}",
+    "fr": "Lieu : {0}",
+    "pt-BR": "Local: {0}",
+    "de": "Ort: {0}",
+    "zh-Hans": "地点：{0}"
+  },
+  "Cuándo: {0}": {
+    "en": "When: {0}",
+    "fr": "Quand : {0}",
+    "pt-BR": "Quando: {0}",
+    "de": "Wann: {0}",
+    "zh-Hans": "时间：{0}"
+  },
+  "Ubicación: {0}": {
+    "en": "Location: {0}",
+    "fr": "Position : {0}",
+    "pt-BR": "Localização: {0}",
+    "de": "Standort: {0}",
+    "zh-Hans": "位置：{0}"
+  },
+  "Reportado: {0}": {
+    "en": "Reported: {0}",
+    "fr": "Signalé le : {0}",
+    "pt-BR": "Relatado em: {0}",
+    "de": "Gemeldet: {0}",
+    "zh-Hans": "报告时间：{0}"
+  },
+  "¿Estás en peligro ahora?": {
+    "en": "Are you in danger right now?",
+    "fr": "Êtes-vous en danger maintenant ?",
+    "pt-BR": "Você está em perigo agora?",
+    "de": "Sind Sie gerade in Gefahr?",
+    "zh-Hans": "您现在有危险吗？"
+  },
+  "Llama a la Policía al 105.": {
+    "en": "Call the police at 105.",
+    "fr": "Appelez la police au 105.",
+    "pt-BR": "Ligue para a polícia no 105.",
+    "de": "Rufen Sie die Polizei unter 105 an.",
+    "zh-Hans": "请拨打 105 报警。"
+  },
+  "¿Qué pasó?": {
+    "en": "What happened?",
+    "fr": "Que s'est-il passé ?",
+    "pt-BR": "O que aconteceu?",
+    "de": "Was ist passiert?",
+    "zh-Hans": "发生了什么？"
+  },
+  "¿Qué te quitaron?": {
+    "en": "What was taken?",
+    "fr": "Qu'est-ce qu'on vous a pris ?",
+    "pt-BR": "O que levaram?",
+    "de": "Was wurde Ihnen weggenommen?",
+    "zh-Hans": "被抢走了什么？"
+  },
+  "¿Dónde y cuándo?": {
+    "en": "Where and when?",
+    "fr": "Où et quand ?",
+    "pt-BR": "Onde e quando?",
+    "de": "Wo und wann?",
+    "zh-Hans": "地点和时间"
+  },
+  "Lugar": {
+    "en": "Place",
+    "fr": "Lieu",
+    "pt-BR": "Local",
+    "de": "Ort",
+    "zh-Hans": "地点"
+  },
+  "Cuándo": {
+    "en": "When",
+    "fr": "Quand",
+    "pt-BR": "Quando",
+    "de": "Wann",
+    "zh-Hans": "时间"
+  },
+  "Línea o placa del micro (opcional)": {
+    "en": "Bus line or plate (optional)",
+    "fr": "Ligne ou plaque du bus (facultatif)",
+    "pt-BR": "Linha ou placa do ônibus (opcional)",
+    "de": "Buslinie oder Kennzeichen (optional)",
+    "zh-Hans": "公交线路或车牌（可选）"
+  },
+  "Usar mi ubicación actual": {
+    "en": "Use my current location",
+    "fr": "Utiliser ma position actuelle",
+    "pt-BR": "Usar minha localização atual",
+    "de": "Meinen aktuellen Standort verwenden",
+    "zh-Hans": "使用我的当前位置"
+  },
+  "No pudimos obtener tu ubicación. Márcala en el mapa.": {
+    "en": "We couldn't get your location. Mark it on the map.",
+    "fr": "Impossible d'obtenir votre position. Indiquez-la sur la carte.",
+    "pt-BR": "Não foi possível obter sua localização. Marque-a no mapa.",
+    "de": "Ihr Standort konnte nicht ermittelt werden. Markieren Sie ihn auf der Karte.",
+    "zh-Hans": "无法获取您的位置，请在地图上标记。"
+  },
+  "Permite el acceso a tu ubicación en Ajustes o marca el lugar en el mapa.": {
+    "en": "Allow location access in Settings or mark the place on the map.",
+    "fr": "Autorisez l'accès à votre position dans Réglages ou indiquez le lieu sur la carte.",
+    "pt-BR": "Permita o acesso à sua localização em Ajustes ou marque o local no mapa.",
+    "de": "Erlauben Sie den Standortzugriff in den Einstellungen oder markieren Sie den Ort auf der Karte.",
+    "zh-Hans": "请在“设置”中允许访问位置，或在地图上标记地点。"
+  },
+  "Opcional": {
+    "en": "Optional",
+    "fr": "Facultatif",
+    "pt-BR": "Opcional",
+    "de": "Optional",
+    "zh-Hans": "可选"
+  },
+  "Reportar de forma anónima": {
+    "en": "Report anonymously",
+    "fr": "Signaler anonymement",
+    "pt-BR": "Relatar anonimamente",
+    "de": "Anonym melden",
+    "zh-Hans": "匿名报告"
+  },
+  "Otros estudiantes no verán tu nombre.": {
+    "en": "Other students won't see your name.",
+    "fr": "Les autres étudiants ne verront pas votre nom.",
+    "pt-BR": "Outros estudantes não verão seu nome.",
+    "de": "Andere Studierende sehen Ihren Namen nicht.",
+    "zh-Hans": "其他同学不会看到您的名字。"
+  },
+  "Tu reporte": {
+    "en": "Your report",
+    "fr": "Votre rapport",
+    "pt-BR": "Seu relatório",
+    "de": "Ihr Bericht",
+    "zh-Hans": "您的报告"
+  },
+  "Compartir reporte": {
+    "en": "Share report",
+    "fr": "Partager le rapport",
+    "pt-BR": "Compartilhar relatório",
+    "de": "Bericht teilen",
+    "zh-Hans": "分享报告"
+  },
+  "Sirve para la denuncia o para avisar a alguien de confianza.": {
+    "en": "Useful for a police report or to tell someone you trust.",
+    "fr": "Utile pour porter plainte ou prévenir une personne de confiance.",
+    "pt-BR": "Útil para o boletim de ocorrência ou para avisar alguém de confiança.",
+    "de": "Hilfreich für die Anzeige oder um eine Vertrauensperson zu informieren.",
+    "zh-Hans": "可用于报案，或告知您信任的人。"
+  },
+  "Qué hacer ahora": {
+    "en": "What to do now",
+    "fr": "Que faire maintenant",
+    "pt-BR": "O que fazer agora",
+    "de": "Was Sie jetzt tun können",
+    "zh-Hans": "接下来怎么做"
+  },
+  "Cuenta qué pasó con tus palabras…": {
+    "en": "Tell us what happened in your own words…",
+    "fr": "Racontez ce qui s'est passé avec vos mots…",
+    "pt-BR": "Conte o que aconteceu com suas palavras…",
+    "de": "Beschreiben Sie mit Ihren Worten, was passiert ist…",
+    "zh-Hans": "用您自己的话描述发生了什么……"
+  },
+  "Reporte anónimo": {
+    "en": "Anonymous report",
+    "fr": "Rapport anonyme",
+    "pt-BR": "Relatório anônimo",
+    "de": "Anonymer Bericht",
+    "zh-Hans": "匿名报告"
+  },
+  "Elige qué pasó para enviar.": {
+    "en": "Choose what happened to send.",
+    "fr": "Choisissez ce qui s'est passé pour envoyer.",
+    "pt-BR": "Escolha o que aconteceu para enviar.",
+    "de": "Wählen Sie aus, was passiert ist, um zu senden.",
+    "zh-Hans": "选择发生了什么后即可发送。"
+  },
+  "La descripción ya llegó al límite de caracteres.": {
+    "en": "The description has already reached the character limit.",
+    "fr": "La description a déjà atteint la limite de caractères.",
+    "pt-BR": "A descrição já atingiu o limite de caracteres.",
+    "de": "Die Beschreibung hat das Zeichenlimit bereits erreicht.",
+    "zh-Hans": "描述已达到字数上限。"
+  },
+  "Permite el micrófono y el reconocimiento de voz en Ajustes para dictar.": {
+    "en": "Allow the microphone and speech recognition in Settings to dictate.",
+    "fr": "Autorisez le micro et la reconnaissance vocale dans Réglages pour dicter.",
+    "pt-BR": "Permita o microfone e o reconhecimento de fala em Ajustes para ditar.",
+    "de": "Erlauben Sie Mikrofon und Spracherkennung in den Einstellungen, um zu diktieren.",
+    "zh-Hans": "请在“设置”中允许使用麦克风和语音识别，以便口述。"
+  },
+  "El dictado no está disponible ahora. Inténtalo más tarde o escribe la descripción.": {
+    "en": "Dictation isn't available right now. Try again later or type the description.",
+    "fr": "La dictée n'est pas disponible pour le moment. Réessayez plus tard ou saisissez la description.",
+    "pt-BR": "O ditado não está disponível agora. Tente mais tarde ou digite a descrição.",
+    "de": "Diktieren ist gerade nicht verfügbar. Versuchen Sie es später erneut oder tippen Sie die Beschreibung.",
+    "zh-Hans": "口述功能暂时不可用。请稍后再试，或直接输入描述。"
+  },
+  "Llegaste al límite de caracteres.": {
+    "en": "You reached the character limit.",
+    "fr": "Vous avez atteint la limite de caractères.",
+    "pt-BR": "Você atingiu o limite de caracteres.",
+    "de": "Sie haben das Zeichenlimit erreicht.",
+    "zh-Hans": "已达到字数上限。"
+  },
+  "No se entendió el audio. Vuelve a intentarlo.": {
+    "en": "The audio wasn't clear. Try again.",
+    "fr": "L'audio n'a pas été compris. Réessayez.",
+    "pt-BR": "Não foi possível entender o áudio. Tente novamente.",
+    "de": "Die Aufnahme war nicht verständlich. Versuchen Sie es erneut.",
+    "zh-Hans": "未能识别语音，请重试。"
+  },
+  "Dictar": {
+    "en": "Dictate",
+    "fr": "Dicter",
+    "pt-BR": "Ditar",
+    "de": "Diktieren",
+    "zh-Hans": "口述"
+  },
+  "Detener dictado": {
+    "en": "Stop dictation",
+    "fr": "Arrêter la dictée",
+    "pt-BR": "Parar ditado",
+    "de": "Diktat beenden",
+    "zh-Hans": "停止口述"
+  },
+  "Dictar descripción": {
+    "en": "Dictate description",
+    "fr": "Dicter la description",
+    "pt-BR": "Ditar descrição",
+    "de": "Beschreibung diktieren",
+    "zh-Hans": "口述描述"
+  },
+  "Escuchando…": {
+    "en": "Listening…",
+    "fr": "Écoute…",
+    "pt-BR": "Ouvindo…",
+    "de": "Hört zu…",
+    "zh-Hans": "正在聆听…"
+  },
+  "Habla y lo escribimos por ti. Para escribir, toca el campo.": {
+    "en": "Speak and we'll type it for you. To type, tap the field.",
+    "fr": "Parlez et nous l'écrivons pour vous. Pour saisir du texte, touchez le champ.",
+    "pt-BR": "Fale e nós escrevemos para você. Para digitar, toque no campo.",
+    "de": "Sprechen Sie, wir schreiben mit. Zum Schreiben tippen Sie auf das Feld.",
+    "zh-Hans": "说话即可自动转成文字。要打字，请轻点输入框。"
+  },
+  "Propón mejoras (frecuencias, limpieza, nuevos paraderos o precios justos) o cuéntanos otra cosa que debamos saber.": {
+    "en": "Suggest improvements (frequency, cleanliness, new stops or fair fares) or tell us anything else we should know.",
+    "fr": "Proposez des améliorations (fréquences, propreté, nouveaux arrêts ou tarifs justes) ou dites-nous autre chose que nous devrions savoir.",
+    "pt-BR": "Sugira melhorias (frequência, limpeza, novas paradas ou tarifas justas) ou conte outra coisa que devamos saber.",
+    "de": "Schlagen Sie Verbesserungen vor (Takt, Sauberkeit, neue Haltestellen oder faire Preise) oder teilen Sie uns etwas anderes mit.",
+    "zh-Hans": "提出改进建议（班次、清洁、新车站或合理票价），或告诉我们其他需要了解的事情。"
+  },
+  "Enviar sugerencia": {
+    "en": "Send suggestion",
+    "fr": "Envoyer la suggestion",
+    "pt-BR": "Enviar sugestão",
+    "de": "Vorschlag senden",
+    "zh-Hans": "发送建议"
+  },
+  "Escribe o dicta tu sugerencia para enviar.": {
+    "en": "Type or dictate your suggestion to send.",
+    "fr": "Saisissez ou dictez votre suggestion pour envoyer.",
+    "pt-BR": "Digite ou dite sua sugestão para enviar.",
+    "de": "Schreiben oder diktieren Sie Ihren Vorschlag, um zu senden.",
+    "zh-Hans": "输入或口述您的建议后即可发送。"
+  },
+  "Sugerencia o comentario": {
+    "en": "Suggestion or comment",
+    "fr": "Suggestion ou commentaire",
+    "pt-BR": "Sugestão ou comentário",
+    "de": "Vorschlag oder Kommentar",
+    "zh-Hans": "建议或意见"
   }
 }
