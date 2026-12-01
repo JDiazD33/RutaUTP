@@ -17869,5 +17869,19 @@
     "pt-BR": "Toque no item para ver o sinal.",
     "de": "Tippen Sie auf das Element, um sein Gebärdenzeichen zu sehen.",
     "zh-Hans": "轻点该项即可查看对应的手语。"
+  },
+  "Tu ubicación actual": {
+    "en": "Your current location",
+    "fr": "Votre position actuelle",
+    "pt-BR": "Sua localização atual",
+    "de": "Dein aktueller Standort",
+    "zh-Hans": "你的当前位置"
+  },
+  "Si no marcas otro lugar, tu ubicación actual queda como punto de subida. Se guarda solo en tu teléfono.": {
+    "en": "If you don't mark another place, your current location becomes your boarding point. It's saved only on your phone.",
+    "fr": "Si vous ne marquez pas un autre lieu, votre position actuelle devient votre point de montée. Elle est enregistrée uniquement sur votre téléphone.",
+    "pt-BR": "Se você não marcar outro lugar, sua localização atual fica como ponto de embarque. Ela fica salva apenas no seu telefone.",
+    "de": "Wenn du keinen anderen Ort markierst, wird dein aktueller Standort zum Einstiegspunkt. Er wird nur auf deinem Telefon gespeichert.",
+    "zh-Hans": "如果你不标记其他地点，你的当前位置将作为上车地点，仅保存在你的手机上。"
   }
 }

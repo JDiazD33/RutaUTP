@@ -55,6 +55,9 @@ final class LocationService: NSObject, LocationServiceProtocol, ObservableObject
     private let esperasPermiso = EsperasPermisoUbicacion()
     private var lectores = RegistroLectoresUbicacion()
     private(set) var lastKnownLocation: CLLocation?
+    /// Con la ubicación aproximada de iOS no llegan lecturas precisas: no
+    /// vale la pena esperarlas para marcar un punto.
+    var precisionReducida: Bool { manager.accuracyAuthorization == .reducedAccuracy }
 
     private var appliedRequirement: LocationRequirement = .navigation
 

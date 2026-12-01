@@ -49,6 +49,15 @@ struct BoardingPointMap: View {
     // precisión exigida por navegación, detección ni los demás consumidores.
     private static let precisionMaximaUbicacion: CLLocationAccuracy = 3_000
 
+    /// Distancia a la línea cuando el punto queda demasiado lejos para
+    /// describir una subida; nil si el punto sirve.
+    static func distanciaExcesiva(de coordinate: CLLocationCoordinate2D, a route: RutaGTFS) -> Double? {
+        guard let distancia = PolylineMatching.match(point: coordinate, on: route.shape,
+                                                     thresholdMeters: distanciaMaximaSubida)?.distanceToRoute,
+              distancia > distanciaMaximaSubida else { return nil }
+        return distancia
+    }
+
     init(route: RutaGTFS, initialPoint: BoardingPoint?, currentLocation: CLLocation?,
          locationService: LocationServiceProtocol,
          onSelect: @escaping (BoardingPoint) -> Void) {
@@ -117,9 +126,7 @@ struct BoardingPointMap: View {
     @MainActor
     private func seleccionar(_ coordinate: CLLocationCoordinate2D) {
         // Solo se acepta un punto por donde pasa la línea o muy cerca de ella.
-        if let distancia = PolylineMatching.match(point: coordinate, on: route.shape,
-                                                  thresholdMeters: Self.distanciaMaximaSubida)?.distanceToRoute,
-           distancia > Self.distanciaMaximaSubida {
+        if let distancia = Self.distanciaExcesiva(de: coordinate, a: route) {
             let texto = L.f("Ese punto está a {0} de la línea. Marca un lugar por donde pasa el micro.",
                             "That point is {0} from the line. Mark a place where the bus passes.",
                             [Measurement(value: distancia, unit: UnitLength.meters)

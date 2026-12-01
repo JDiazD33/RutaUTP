@@ -31,6 +31,13 @@ struct TripSelectionSheet: View {
     @State private var occupancy = ""
     @State private var boardingPlace = ""
     @State private var boardingPoint: BoardingPoint?
+    /// El punto vino de la ubicación actual, no de una elección en el mapa.
+    @State private var puntoEsUbicacionActual = false
+    /// La persona quitó el punto: no volver a poner su ubicación actual.
+    @State private var puntoQuitado = false
+    /// «Comenzar a ayudar» espera unos segundos una ubicación para la subida.
+    @State private var esperandoUbicacion = false
+    @State private var tareaInicio: Task<Void, Never>?
     @State private var showBoardingMap = false
     @State private var loading = true
     @State private var errorCargaRutas: String?
@@ -54,6 +61,11 @@ struct TripSelectionSheet: View {
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
     private var superficie: Color { Color(uiColor: .secondarySystemGroupedBackground) }
 
+    /// La ubicación actual cuenta como subida solo si es reciente y precisa:
+    /// una lectura aproximada no dice dónde subió la persona.
+    private static let antiguedadUbicacionSubida: TimeInterval = 30
+    private static let precisionUbicacionSubida: CLLocationAccuracy = 100
+
     private var filtered: [RutaGTFS] {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
         return routes.filter {
@@ -68,6 +80,8 @@ struct TripSelectionSheet: View {
         tareaDireccion?.cancel()
         boardingPoint = nil
         boardingPlace = ""
+        puntoEsUbicacionActual = false
+        puntoQuitado = false
         occupancy = ""
         selected = route
         AppHaptics.selection()
@@ -90,8 +104,62 @@ struct TripSelectionSheet: View {
         }
     }
 
+    private var necesitaPuntoAutomatico: Bool { boardingPoint == nil && !puntoQuitado }
+
+    /// iOS puede dar una ubicación precisa ahora o al conceder el permiso.
+    private var ubicacionPrecisaPosible: Bool {
+        !locationService.authorizationStatus.isDenied
+            && (locationService as? LocationService)?.precisionReducida != true
+    }
+
+    private var puedeBuscarUbicacion: Bool {
+        locationService.authorizationStatus.isAuthorized && ubicacionPrecisaPosible
+    }
+
+    /// Lectura reciente y precisa que el teléfono ya tiene; no enciende el GPS.
+    private var ubicacionReciente: CLLocation? {
+        guard locationService.authorizationStatus.isAuthorized else { return nil }
+        let ahora = Date()
+        return [coordinator.latestLocation, (locationService as? LocationService)?.lastKnownLocation]
+            .compactMap { $0 }
+            .filter { UbicacionPuntual.esValida($0, ahora: ahora,
+                                                antiguedadMaxima: Self.antiguedadUbicacionSubida,
+                                                precisionMaxima: Self.precisionUbicacionSubida) }
+            .max { $0.timestamp < $1.timestamp }
+    }
+
+    /// Guarda la ubicación actual como subida si la persona no eligió otra y
+    /// la lectura queda junto a la línea: lejos de ella no se sube a este micro.
+    private func usarUbicacionActual(_ lectura: CLLocation, en route: RutaGTFS,
+                                     escribirReferencia: Bool) {
+        guard necesitaPuntoAutomatico, selected?.id == route.id,
+              BoardingPointMap.distanciaExcesiva(de: lectura.coordinate, a: route) == nil,
+              let punto = BoardingPoint(coordinate: lectura.coordinate) else { return }
+        boardingPoint = punto
+        puntoEsUbicacionActual = true
+        // Nunca reemplazar una referencia escrita por la persona.
+        if escribirReferencia, BoardingPlaceStore.normalized(boardingPlace) == nil {
+            escribirDireccion(para: punto)
+        }
+    }
+
+    /// Al abrir el formulario la ubicación actual ya aparece como subida:
+    /// la persona la ve y puede cambiarla o quitarla antes de comenzar.
+    @MainActor
+    private func marcarUbicacionActual() async {
+        guard let route = selected, necesitaPuntoAutomatico else { return }
+        var lectura = ubicacionReciente
+        if lectura == nil, puedeBuscarUbicacion {
+            lectura = await UbicacionPuntual.obtener(desde: locationService, timeout: 8,
+                antiguedadMaxima: Self.antiguedadUbicacionSubida,
+                precisionMaxima: Self.precisionUbicacionSubida)
+        }
+        guard !Task.isCancelled, let lectura else { return }
+        usarUbicacionActual(lectura, en: route, escribirReferencia: true)
+    }
+
     private func comenzarViaje() {
-        guard let route = selected, coordinator.isPublisherConfigured else { return }
+        guard let route = selected, coordinator.isPublisherConfigured, !esperandoUbicacion else { return }
         guard coordinator.isEnabled else { showConsent = true; return }
         // Activar pide permisos y carga GTFS de forma asíncrona. No declarar
         // el viaje antes de que termine: una denegación dejaría una selección huérfana.
@@ -102,6 +170,36 @@ struct TripSelectionSheet: View {
         }
         comenzarAlEstarListo = false
         referenciaEnfocada = false
+        // Sin otro lugar marcado, la ubicación actual queda como punto de subida.
+        if necesitaPuntoAutomatico {
+            if let lectura = ubicacionReciente {
+                usarUbicacionActual(lectura, en: route, escribirReferencia: false)
+            } else if puedeBuscarUbicacion {
+                esperarUbicacionYComenzar(route)
+                return
+            }
+        }
+        iniciarViaje(route)
+    }
+
+    /// Con el GPS ya encendido, un fix llega en segundos. Si no llega, el
+    /// viaje empieza igual: la subida nunca bloquea la contribución.
+    private func esperarUbicacionYComenzar(_ route: RutaGTFS) {
+        esperandoUbicacion = true
+        tareaInicio = Task { @MainActor in
+            let lectura = await UbicacionPuntual.obtener(desde: locationService, timeout: 4,
+                antiguedadMaxima: Self.antiguedadUbicacionSubida,
+                precisionMaxima: Self.precisionUbicacionSubida)
+            esperandoUbicacion = false
+            guard !Task.isCancelled else { return }
+            if let lectura { usarUbicacionActual(lectura, en: route, escribirReferencia: false) }
+            iniciarViaje(route)
+        }
+    }
+
+    private func iniciarViaje(_ route: RutaGTFS) {
+        // Mientras llegaba la ubicación pudieron cambiar la línea o la contribución.
+        guard selected?.id == route.id, coordinator.isEnabled, coordinator.isRunning else { return }
         // El viaje declarado se mide con más detalle del recorrido: así una
         // curva recortada no parece un desvío al grabar la calle nueva.
         coordinator.beginTrip(route: DetectionRouteGeometry(route: route, maximumShapePoints: 1_000),
@@ -167,6 +265,7 @@ struct TripSelectionSheet: View {
                                  currentLocation: coordinator.latestLocation,
                                  locationService: locationService) { nuevo in
                     boardingPoint = nuevo
+                    puntoEsUbicacionActual = false
                     escribirDireccion(para: nuevo)
                 }
                 .seguirTemaForzado()
@@ -193,6 +292,7 @@ struct TripSelectionSheet: View {
             Text(TextoConsentimientoContribucion.segundoPlanoConfirmacion)
         }
         .task(id: revisionCatalogo) { await cargarCatalogo() }
+        .task(id: selected?.id) { await marcarUbicacionActual() }
         .onChange(of: coordinator.isRunning) { _, listo in
             if listo, comenzarAlEstarListo { comenzarViaje() }
         }
@@ -202,6 +302,7 @@ struct TripSelectionSheet: View {
         .onDisappear {
             // El mapa actualiza el formulario aunque lo cubra por completo.
             if !showBoardingMap { tareaDireccion?.cancel() }
+            tareaInicio?.cancel()
             comenzarAlEstarListo = false
         }
     }
@@ -306,11 +407,17 @@ struct TripSelectionSheet: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "map").foregroundStyle(acento).frame(width: 24)
-                        Text(boardingPoint == nil
-                             ? L.t("Marcar en el mapa", "Mark on the map")
-                             : L.t("Ver o cambiar el punto", "View or change point"))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(boardingPoint == nil
+                                 ? L.t("Marcar en el mapa", "Mark on the map")
+                                 : L.t("Ver o cambiar el punto", "View or change point"))
+                            if puntoEsUbicacionActual {
+                                Text(L.t("Tu ubicación actual", "Your current location"))
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
                         Image(systemName: "chevron.right")
                             .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                             .accessibilityHidden(true)
@@ -318,6 +425,7 @@ struct TripSelectionSheet: View {
                     .frame(minHeight: 44).padding(16).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .disabled(esperandoUbicacion)
                 Divider().padding(.leading, 16)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L.t("Calle o referencia", "Street or landmark"))
@@ -340,6 +448,8 @@ struct TripSelectionSheet: View {
                         tareaDireccion?.cancel()
                         boardingPoint = nil
                         boardingPlace = ""
+                        puntoEsUbicacionActual = false
+                        puntoQuitado = true
                     } label: {
                         Label(L.t("Quitar punto", "Remove point"), systemImage: "mappin.slash")
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -350,8 +460,11 @@ struct TripSelectionSheet: View {
                 }
             }
             .background(superficie, in: RoundedRectangle(cornerRadius: 18))
-            Text(L.t("La referencia de subida es opcional y se guarda solo en tu teléfono.",
-                     "Your boarding reference is optional and saved only on your phone."))
+            Text(puntoEsUbicacionActual || (necesitaPuntoAutomatico && ubicacionPrecisaPosible)
+                 ? L.t("Si no marcas otro lugar, tu ubicación actual queda como punto de subida. Se guarda solo en tu teléfono.",
+                       "If you don't mark another place, your current location becomes your boarding point. It's saved only on your phone.")
+                 : L.t("La referencia de subida es opcional y se guarda solo en tu teléfono.",
+                       "Your boarding reference is optional and saved only on your phone."))
                 .font(.subheadline).foregroundStyle(.secondary)
         }
     }
@@ -466,20 +579,27 @@ struct TripSelectionSheet: View {
 
     private var accionPrincipal: some View {
         Button(action: comenzarViaje) {
-            Text(coordinator.isEnabled
-                 ? L.t("Comenzar a ayudar", "Start helping")
-                 : L.t("Activar y continuar", "Enable and continue"))
-                .font(.headline)
-                .fixedSize(horizontal: false, vertical: true)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(coordinator.isPublisherConfigured ? Color.onPrimaryFill : Color(uiColor: .secondaryLabel))
-                .padding(.horizontal, 16).padding(.vertical, 14)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .background(coordinator.isPublisherConfigured ? Color.primaryFill : Color.surfaceContainerHigh,
-                            in: RoundedRectangle(cornerRadius: 16))
+            HStack(spacing: 10) {
+                if esperandoUbicacion {
+                    ProgressView().tint(Color.onPrimaryFill)
+                }
+                Text(esperandoUbicacion
+                     ? L.t("Buscando tu ubicación…", "Finding your location…")
+                     : (coordinator.isEnabled
+                        ? L.t("Comenzar a ayudar", "Start helping")
+                        : L.t("Activar y continuar", "Enable and continue")))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.center)
+            }
+            .font(.headline)
+            .foregroundStyle(coordinator.isPublisherConfigured ? Color.onPrimaryFill : Color(uiColor: .secondaryLabel))
+            .padding(.horizontal, 16).padding(.vertical, 14)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(coordinator.isPublisherConfigured ? Color.primaryFill : Color.surfaceContainerHigh,
+                        in: RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
-        .disabled(!coordinator.isPublisherConfigured)
+        .disabled(!coordinator.isPublisherConfigured || esperandoUbicacion)
         .accessibilityHint(coordinator.isEnabled ? "" : TextoConsentimientoContribucion.pistaAccesibilidad)
         .padding(.horizontal, 20).padding(.vertical, 12)
         .background(Color.appSurface)

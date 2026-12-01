@@ -8,8 +8,9 @@
 import Foundation
 import CoreLocation
 
-/// Referencias declaradas, no paraderos verificados. No se infiere que la
-/// ubicación actual del teléfono sea donde el pasajero subió anteriormente.
+/// Referencias declaradas, no paraderos verificados. Si la persona no marca
+/// otro lugar al declarar el viaje, se guarda la ubicación del teléfono en
+/// ese momento como punto de subida.
 struct BoardingPoint: Codable, Equatable {
     let latitude: Double
     let longitude: Double
