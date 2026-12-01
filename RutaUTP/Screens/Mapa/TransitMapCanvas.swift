@@ -72,6 +72,27 @@ struct TransitMapCanvas: View {
         avisoConLineas(cambio) || mapaAcercado
     }
 
+    /// Tramos y calles nuevas de los avisos que se dibujan con sus líneas,
+    /// cada trazo una sola vez. Las líneas de una incidencia comparten la calle
+    /// nueva y a menudo el tramo: tocar un cierre que afecta a doce líneas
+    /// agregaba de golpe decenas de trazos idénticos al mapa.
+    private var lineasCambios: [LineaCambio] {
+        var vistas = Set<LineaCambio.Firma>()
+        var lineas: [LineaCambio] = []
+        for cambio in vm.cambiosEnMapa where avisoConLineas(cambio) {
+            for (coordenadas, punteada) in [(cambio.tramo, true), (cambio.calleNueva, false)]
+            where coordenadas.count >= 2 {
+                let firma = LineaCambio.Firma(motivo: cambio.aviso.motivo, punteada: punteada,
+                                              puntos: coordenadas.flatMap { [$0.latitude, $0.longitude] })
+                guard vistas.insert(firma).inserted else { continue }
+                lineas.append(LineaCambio(id: cambio.id + (punteada ? "-tramo" : "-calle"),
+                                          coordenadas: coordenadas, tinta: cambio.aviso.motivo.tinta,
+                                          punteada: punteada))
+            }
+        }
+        return lineas
+    }
+
     private var destinoCoincideConReferencia: Bool {
         guard let destino = vm.busquedaResultado else { return false }
         let referencia = vm.utpComoReferencia ? GTFSRepository.coordenadaUTP : vm.sedeTrabajo?.coordinate
@@ -199,26 +220,19 @@ struct TransitMapCanvas: View {
 
             // 3b. Cambios confirmados por la comunidad. El tramo que la línea
             // deja de recorrer se pinta punteado SOBRE su trazo continuo: el
-            // contorno claro lo borra y el punteado indica que ya no pasa.
+            // contorno claro lo borra y el punteado indica que ya no pasa. La
+            // calle nueva va en línea continua del mismo color: punteado es «ya
+            // no pasa»; continuo es «ahora pasa por aquí».
             // Mapa libre: un punto pequeño por aviso. El icono aparece al acercar
             // el mapa; las líneas, al tocarlo o cuando afecta a la ruta o al viaje.
+            ForEach(lineasCambios) { linea in
+                MapPolyline(coordinates: linea.coordenadas)
+                    .stroke(Color.appSurface, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: linea.coordenadas)
+                    .stroke(linea.tinta, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round,
+                                                            dash: linea.punteada ? [2, 9] : []))
+            }
             ForEach(vm.cambiosEnMapa) { cambio in
-                if avisoConLineas(cambio), cambio.tramo.count >= 2 {
-                    MapPolyline(coordinates: cambio.tramo)
-                        .stroke(Color.appSurface, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
-                    MapPolyline(coordinates: cambio.tramo)
-                        .stroke(cambio.aviso.motivo.tinta,
-                                style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round, dash: [2, 9]))
-                }
-                // Calle nueva: línea continua del mismo color. Punteado es «ya
-                // no pasa»; continuo es «ahora pasa por aquí».
-                if avisoConLineas(cambio), cambio.calleNueva.count >= 2 {
-                    MapPolyline(coordinates: cambio.calleNueva)
-                        .stroke(Color.appSurface, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
-                    MapPolyline(coordinates: cambio.calleNueva)
-                        .stroke(cambio.aviso.motivo.tinta,
-                                style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
-                }
                 Annotation(cambio.aviso.motivo.tituloAviso, coordinate: cambio.aviso.coordenada) {
                     Button {
                         vm.abrirCambios(vm.cambiosJuntoA(cambio.aviso))
@@ -316,6 +330,23 @@ struct TransitMapCanvas: View {
 /// coordenadas, conserva el estilo anterior: al empezar un viaje, la línea del
 /// viaje heredaba el contorno blanco de la guía y no se veía el color. Con un
 /// id por papel (guía o viaje) y línea, cada cambio crea una línea nueva.
+private struct LineaCambio: Identifiable {
+    /// Coordenadas, motivo y estilo: dos avisos con la misma firma dibujan
+    /// exactamente la misma línea.
+    struct Firma: Hashable {
+        let motivo: MotivoCambioRuta
+        let punteada: Bool
+        let puntos: [Double]
+    }
+
+    /// Aviso del primero que la trae y papel: tramo o calle nueva.
+    let id: String
+    let coordenadas: [CLLocationCoordinate2D]
+    let tinta: Color
+    /// Tramo que la línea deja de recorrer; si no, la calle por la que va.
+    let punteada: Bool
+}
+
 private struct TrazoMapa: Identifiable {
     let id: String
     let coordenadas: [CLLocationCoordinate2D]
