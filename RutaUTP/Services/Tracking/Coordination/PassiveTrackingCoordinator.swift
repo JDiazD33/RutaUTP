@@ -47,7 +47,10 @@ final class PassiveTrackingCoordinator: ObservableObject {
     @Published private(set) var selectedTripRoute: DetectionRouteGeometry? {
         didSet { actualizarUbicacionEnSegundoPlano() }
     }
-    @Published private(set) var tripStartedAt: Date?
+    let ubicacionEnVivo: UbicacionEnVivo
+    @Published private(set) var tripStartedAt: Date? {
+        didSet { ubicacionEnVivo.detener() }
+    }
     @Published private(set) var boardingPlace: String?
     @Published private(set) var falloAlGuardarSubida = false
     @Published private(set) var boardingPoint: BoardingPoint?
@@ -232,6 +235,7 @@ let isForcedOnboardForMQTTTest =
         preserveStoredConsentWhenUnconfigured: Bool = MQTTConfiguration.isReadOnlyTrial
             || MQTTConfiguration.fromEnvironment()?.isReadOnly == true
     ) {
+        self.ubicacionEnVivo = UbicacionEnVivo(gps: locationService)
         self.locationService = locationService
         self.motionService = motionService ?? CoreMotionActivityService()
         self.repository = repository

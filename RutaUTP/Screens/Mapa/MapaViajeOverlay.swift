@@ -64,6 +64,8 @@ struct MapaViajeOverlay<ReportButton: View, LocationButton: View>: View {
                 // Llamadas a mano durante el viaje: reportar puede tardar
                 // demasiado ante un choque o un robo.
                 VStack(spacing: 12) {
+                    BotonCompartirUbicacion(modelo: coordinator.ubicacionEnVivo, gps: locationService)
+                        .id(coordinator.tripStartedAt)
                     BotonesEmergenciaViaje()
                     locationButton
                 }

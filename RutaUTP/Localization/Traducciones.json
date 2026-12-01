@@ -18604,5 +18604,180 @@
     "pt-BR": "Sugestão ou comentário",
     "de": "Vorschlag oder Kommentar",
     "zh-Hans": "建议或意见"
+  },
+  "Gestionar ubicación en vivo": {
+    "en": "Manage live location",
+    "fr": "Gérer le partage en direct",
+    "pt-BR": "Gerenciar localização em tempo real",
+    "de": "Live-Standort verwalten",
+    "zh-Hans": "管理实时位置"
+  },
+  "Compartir mi ubicación": {
+    "en": "Share my location",
+    "fr": "Partager ma position",
+    "pt-BR": "Compartilhar minha localização",
+    "de": "Meinen Standort teilen",
+    "zh-Hans": "共享我的位置"
+  },
+  "Ubicación actual": {
+    "en": "Current location",
+    "fr": "Position actuelle",
+    "pt-BR": "Localização atual",
+    "de": "Aktueller Standort",
+    "zh-Hans": "当前位置"
+  },
+  "Lectura de las {0}": {
+    "en": "Location at {0}",
+    "fr": "Position relevée à {0}",
+    "pt-BR": "Posição obtida às {0}",
+    "de": "Standort von {0}",
+    "zh-Hans": "定位时间 {0}"
+  },
+  "Aún no hay una ubicación reciente.": {
+    "en": "A recent location is not available yet.",
+    "fr": "Aucune position récente pour le moment.",
+    "pt-BR": "Ainda não há uma localização recente.",
+    "de": "Noch kein aktueller Standort verfügbar.",
+    "zh-Hans": "暂无最近的定位。"
+  },
+  "Ubicación en vivo": {
+    "en": "Live location",
+    "fr": "Position en direct",
+    "pt-BR": "Localização em tempo real",
+    "de": "Live-Standort",
+    "zh-Hans": "实时位置"
+  },
+  "Quien tenga el enlace podrá seguirte incluso con la pantalla bloqueada. Se cierra al terminar el viaje o el tiempo elegido.": {
+    "en": "Anyone with the link can follow you even when your screen is locked. Sharing ends when the trip or the selected time ends.",
+    "fr": "Toute personne disposant du lien pourra suivre ta position, même si ton écran est verrouillé. Le partage cesse à la fin du trajet ou de la durée choisie.",
+    "pt-BR": "Quem tiver o link poderá acompanhar você mesmo com a tela bloqueada. O compartilhamento termina ao fim da viagem ou do tempo escolhido.",
+    "de": "Alle mit dem Link können deinen Standort auch bei gesperrtem Bildschirm sehen. Die Freigabe endet mit der Fahrt oder nach der gewählten Dauer.",
+    "zh-Hans": "拥有链接的人可以查看你的位置，即使屏幕已锁定。行程结束或所选时间到后，共享会自动停止。"
+  },
+  "15 minutos": {
+    "en": "15 minutes",
+    "fr": "15 minutes",
+    "pt-BR": "15 minutos",
+    "de": "15 Minuten",
+    "zh-Hans": "15 分钟"
+  },
+  "1 hora": {
+    "en": "1 hour",
+    "fr": "1 heure",
+    "pt-BR": "1 hora",
+    "de": "1 Stunde",
+    "zh-Hans": "1 小时"
+  },
+  "Compartir en vivo": {
+    "en": "Share live location",
+    "fr": "Partager en direct",
+    "pt-BR": "Compartilhar em tempo real",
+    "de": "Live-Standort teilen",
+    "zh-Hans": "共享实时位置"
+  },
+  "Enviar ubicación actual": {
+    "en": "Send current location",
+    "fr": "Envoyer ma position actuelle",
+    "pt-BR": "Enviar localização atual",
+    "de": "Aktuellen Standort senden",
+    "zh-Hans": "发送当前位置"
+  },
+  "Envía un punto de Apple Maps. El seguimiento en vivo aún no está disponible.": {
+    "en": "Send a pin in Apple Maps. Live sharing isn’t available yet.",
+    "fr": "Envoie un repère Plans. Le suivi en direct n’est pas encore disponible.",
+    "pt-BR": "Envie um ponto do Mapas da Apple. O acompanhamento em tempo real ainda não está disponível.",
+    "de": "Sende einen Punkt aus Apple Karten. Die Live-Freigabe ist noch nicht verfügbar.",
+    "zh-Hans": "发送 Apple 地图上的定位点。实时共享暂不可用。"
+  },
+  "Envía un punto fijo de Apple Maps.": {
+    "en": "Send a fixed pin in Apple Maps.",
+    "fr": "Envoie un repère fixe dans Plans.",
+    "pt-BR": "Envie um ponto fixo do Mapas da Apple.",
+    "de": "Sende einen festen Punkt aus Apple Karten.",
+    "zh-Hans": "发送 Apple 地图上的固定位置。"
+  },
+  "Compartiendo hasta las {0}": {
+    "en": "Sharing until {0}",
+    "fr": "Partage actif jusqu’à {0}",
+    "pt-BR": "Compartilhando até {0}",
+    "de": "Freigabe bis {0}",
+    "zh-Hans": "共享至 {0}"
+  },
+  "Conexión interrumpida. Reintentando…": {
+    "en": "Connection interrupted. Retrying…",
+    "fr": "Connexion interrompue. Nouvelle tentative…",
+    "pt-BR": "Conexão interrompida. Tentando novamente…",
+    "de": "Verbindung unterbrochen. Erneuter Versuch…",
+    "zh-Hans": "连接中断，正在重试…"
+  },
+  "Compartir enlace": {
+    "en": "Share link",
+    "fr": "Partager le lien",
+    "pt-BR": "Compartilhar link",
+    "de": "Link teilen",
+    "zh-Hans": "分享链接"
+  },
+  "Enlace copiado": {
+    "en": "Link copied",
+    "fr": "Lien copié",
+    "pt-BR": "Link copiado",
+    "de": "Link kopiert",
+    "zh-Hans": "链接已复制"
+  },
+  "Copiar enlace": {
+    "en": "Copy link",
+    "fr": "Copier le lien",
+    "pt-BR": "Copiar link",
+    "de": "Link kopieren",
+    "zh-Hans": "复制链接"
+  },
+  "Dejar de compartir": {
+    "en": "Stop sharing",
+    "fr": "Arrêter le partage",
+    "pt-BR": "Parar de compartilhar",
+    "de": "Freigabe beenden",
+    "zh-Hans": "停止共享"
+  },
+  "Te comparto mi ubicación en vivo": {
+    "en": "Follow my live location",
+    "fr": "Je partage ma position en direct",
+    "pt-BR": "Estou compartilhando minha localização em tempo real",
+    "de": "Ich teile meinen Live-Standort",
+    "zh-Hans": "我正在与你共享实时位置"
+  },
+  "No se pudo crear el enlace. Revisa tu conexión y vuelve a intentar.": {
+    "en": "Couldn’t create the link. Check your connection and try again.",
+    "fr": "Impossible de créer le lien. Vérifie ta connexion et réessaie.",
+    "pt-BR": "Não foi possível criar o link. Verifique a conexão e tente novamente.",
+    "de": "Der Link konnte nicht erstellt werden. Prüfe deine Verbindung und versuche es erneut.",
+    "zh-Hans": "未能创建链接。请检查连接并重试。"
+  },
+  "Este enlace ha finalizado.": {
+    "en": "This link has ended.",
+    "fr": "Ce lien a expiré.",
+    "pt-BR": "Este link expirou.",
+    "de": "Dieser Link ist abgelaufen.",
+    "zh-Hans": "此链接已失效。"
+  },
+  "Ubicación aproximada": {
+    "en": "Approximate location",
+    "fr": "Position approximative",
+    "pt-BR": "Localização aproximada",
+    "de": "Ungefährer Standort",
+    "zh-Hans": "大致位置"
+  },
+  "Preparando enlace…": {
+    "en": "Preparing link…",
+    "fr": "Préparation du lien…",
+    "pt-BR": "Preparando o link…",
+    "de": "Link wird vorbereitet…",
+    "zh-Hans": "正在准备链接…"
+  },
+  "Si el servicio estaba en reposo, puede tardar alrededor de un minuto.": {
+    "en": "If the service was asleep, this can take about a minute.",
+    "fr": "Si le service était en veille, cela peut prendre environ une minute.",
+    "pt-BR": "Se o serviço estava em repouso, isso pode levar cerca de um minuto.",
+    "de": "Wenn der Dienst im Ruhezustand war, kann es etwa eine Minute dauern.",
+    "zh-Hans": "如果服务处于休眠状态，可能需要大约一分钟。"
   }
 }

@@ -1,7 +1,7 @@
 /* Textos de permisos de iOS. El sistema elige su idioma. */
 "NSCameraUsageDescription" = "RutaUTP 需要访问相机，以拍摄个人资料照片并扫描二维码。";
 "NSLocalNetworkUsageDescription" = "RutaUTP 需要访问本地网络，以便在测试期间与 MQTT 代理通信。";
-"NSLocationWhenInUseUsageDescription" = "RutaUTP 需要您的位置信息，以显示地图、计算前往 UTP 校园的路线，并跟踪您的行程进度。";
+"NSLocationWhenInUseUsageDescription" = "RutaUTP 使用你的位置来显示地图、规划路线、跟踪行程，并在你选择时共享位置。";
 "NSMotionUsageDescription" = "RutaUTP 通过身体活动数据，区分您是在步行还是乘坐公共交通工具。";
 "NSMicrophoneUsageDescription" = "RutaUTP 仅在您口述报告描述时使用麦克风。";
 "NSSpeechRecognitionUsageDescription" = "RutaUTP 会将您的语音转换为文字，用于填写报告描述。";

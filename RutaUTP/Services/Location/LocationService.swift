@@ -13,8 +13,8 @@
 //   - El AsyncStream se crea perezosamente por llamada a currentLocation():
 //     si alguien pide el stream antes de startUpdating, queda esperando sin
 //     emitir nada hasta que llegue la primera fix.
-//   - Segundo plano: `permitirActualizacionesEnSegundoPlano` lo activa solo el
-//     rastreo pasivo durante un viaje con permiso explícito de la persona
+//   - Segundo plano: el aporte al transporte y el enlace personal mantienen
+//     permisos independientes durante un viaje autorizado
 //     (Info.plist declara UIBackgroundModes → location).
 //   - TODO (cuando se defina rol conductor): añadir startMonitoringSignificantLocationChanges().
 //
@@ -200,14 +200,26 @@ final class LocationService: NSObject, LocationServiceProtocol, ObservableObject
         return modos?.contains("location") == true
     }()
 
+    private var segundoPlanoAporte = false
+    private var segundoPlanoEnlace = false
+
     /// Permite que el GPS siga entregando lecturas con la pantalla bloqueada o
-    /// en otra app. Solo lo pide `PassiveTrackingCoordinator` durante un viaje
-    /// que la persona autorizó; al terminar, iOS suspende la app como antes.
+    /// en otra app mientras al menos un consumidor autorizado lo necesita.
     ///
     /// Con permiso «Al usar la app», iOS continúa las actualizaciones iniciadas
     /// en primer plano y lo indica en la barra de estado.
     func permitirActualizacionesEnSegundoPlano(_ permitir: Bool) {
-        let activar = permitir && Self.modoUbicacionEnSegundoPlanoDeclarado
+        segundoPlanoAporte = permitir
+        aplicarSegundoPlano()
+    }
+
+    func permitirSegundoPlanoAlCompartir(_ permitir: Bool) {
+        segundoPlanoEnlace = permitir
+        aplicarSegundoPlano()
+    }
+
+    private func aplicarSegundoPlano() {
+        let activar = (segundoPlanoAporte || segundoPlanoEnlace) && Self.modoUbicacionEnSegundoPlanoDeclarado
         guard manager.allowsBackgroundLocationUpdates != activar else { return }
         manager.allowsBackgroundLocationUpdates = activar
         manager.showsBackgroundLocationIndicator = activar

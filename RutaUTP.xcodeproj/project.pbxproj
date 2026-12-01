@@ -26,6 +26,7 @@
 		BD6000000000000000000002 /* Transportes3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD6000000000000000000001 /* Transportes3DView.swift */; };
 		BD6000000000000000000004 /* VisorTransporte3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD6000000000000000000003 /* VisorTransporte3D.swift */; };
 		BD6000000000000000000006 /* Transportes3D in Resources */ = {isa = PBXBuildFile; fileRef = BD6000000000000000000005 /* Transportes3D */; };
+		BF7611C00000000000000001 /* ubicacion-en-vivo.png in Resources */ = {isa = PBXBuildFile; fileRef = BF7611C00000000000000002 /* ubicacion-en-vivo.png */; };
 		A1B65AFB1B8141A1AFC201B8 /* AvisosDiarios.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB21F36F1AC047BD94BC3115 /* AvisosDiarios.swift */; };
 		ECF34513F945499ABD8EB439 /* PushRutasService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE808E3026E54669B06DFE24 /* PushRutasService.swift */; };
 		F85E73B8B914408A9E7CA49E /* NotificacionesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2972779301B74337A0930235 /* NotificacionesView.swift */; };
@@ -58,6 +59,7 @@
 		BC1900000000000000000002 /* CarnetImageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1900000000000000000001 /* CarnetImageStore.swift */; };
 		BC1800000000000000000002 /* TripRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1800000000000000000001 /* TripRecorder.swift */; };
 		BC1300000000000000000002 /* LocationRequirement.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1300000000000000000001 /* LocationRequirement.swift */; };
+		BF7611B00000000000000001 /* UbicacionEnVivo.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF7611B00000000000000002 /* UbicacionEnVivo.swift */; };
 		BC1200000000000000000002 /* ServiceDeadlineScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1200000000000000000001 /* ServiceDeadlineScheduler.swift */; };
 		BC1100000000000000000002 /* GTFSRouteCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1100000000000000000001 /* GTFSRouteCatalog.swift */; };
 		BC1000000000000000000002 /* GTFSNearbyRouteIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1000000000000000000001 /* GTFSNearbyRouteIndex.swift */; };
@@ -70,6 +72,7 @@
 		BA9900000000000000000042 /* RouteSummaryComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9900000000000000000041 /* RouteSummaryComponents.swift */; };
 		3A7F0E1B5C594AA8AE8A1002 /* RouteAlternativesSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7F0E1B5C594AA8AE8A1001 /* RouteAlternativesSheet.swift */; };
 		BD5000000000000000000002 /* MapaViajeOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD5000000000000000000001 /* MapaViajeOverlay.swift */; };
+		BF7611A00000000000000001 /* CompartirUbicacionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF7611A00000000000000002 /* CompartirUbicacionView.swift */; };
 		BD5100000000000000000002 /* DestinosGuardadosSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD5100000000000000000001 /* DestinosGuardadosSheet.swift */; };
 		BC0300000000000000000006 /* TransitMapCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0300000000000000000005 /* TransitMapCanvas.swift */; };
 		BC0300000000000000000008 /* MapHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC0300000000000000000007 /* MapHeaderView.swift */; };
@@ -336,6 +339,7 @@
 		BD6000000000000000000001 /* Transportes3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transportes3DView.swift; sourceTree = "<group>"; };
 		BD6000000000000000000003 /* VisorTransporte3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisorTransporte3D.swift; sourceTree = "<group>"; };
 		BD6000000000000000000005 /* Transportes3D */ = {isa = PBXFileReference; lastKnownFileType = folder; path = RutaUTP/Resources/Transportes3D; sourceTree = SOURCE_ROOT; };
+		BF7611C00000000000000002 /* ubicacion-en-vivo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "ubicacion-en-vivo.png"; path = "RutaUTP/Resources/ubicacion-en-vivo.png"; sourceTree = SOURCE_ROOT; };
 		EB21F36F1AC047BD94BC3115 /* AvisosDiarios.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvisosDiarios.swift; sourceTree = "<group>"; };
 		AE808E3026E54669B06DFE24 /* PushRutasService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushRutasService.swift; sourceTree = "<group>"; };
 		C193FD90B1EF4256AB1FBEDF /* RutaUTP-Push.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "RutaUTP-Push.entitlements"; sourceTree = "<group>"; };
@@ -369,6 +373,7 @@
 		BC1900000000000000000001 /* CarnetImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarnetImageStore.swift; sourceTree = "<group>"; };
 		BC1800000000000000000001 /* TripRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripRecorder.swift; sourceTree = "<group>"; };
 		BC1300000000000000000001 /* LocationRequirement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationRequirement.swift; sourceTree = "<group>"; };
+		BF7611B00000000000000002 /* UbicacionEnVivo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UbicacionEnVivo.swift; sourceTree = "<group>"; };
 		BC1200000000000000000001 /* ServiceDeadlineScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceDeadlineScheduler.swift; sourceTree = "<group>"; };
 		BC1100000000000000000001 /* GTFSRouteCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GTFSRouteCatalog.swift; sourceTree = "<group>"; };
 		BC1000000000000000000001 /* GTFSNearbyRouteIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GTFSNearbyRouteIndex.swift; sourceTree = "<group>"; };
@@ -381,6 +386,7 @@
 		BA9900000000000000000041 /* RouteSummaryComponents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RouteSummaryComponents.swift; sourceTree = "<group>"; };
 		3A7F0E1B5C594AA8AE8A1001 /* RouteAlternativesSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteAlternativesSheet.swift; sourceTree = "<group>"; };
 		BD5000000000000000000001 /* MapaViajeOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapaViajeOverlay.swift; sourceTree = "<group>"; };
+		BF7611A00000000000000002 /* CompartirUbicacionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompartirUbicacionView.swift; sourceTree = "<group>"; };
 		BD5100000000000000000001 /* DestinosGuardadosSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinosGuardadosSheet.swift; sourceTree = "<group>"; };
 		BC0300000000000000000005 /* TransitMapCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransitMapCanvas.swift; sourceTree = "<group>"; };
 		BC0300000000000000000007 /* MapHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapHeaderView.swift; sourceTree = "<group>"; };
@@ -906,6 +912,7 @@
 				BA9900000000000000000041 /* RouteSummaryComponents.swift */,
 				3A7F0E1B5C594AA8AE8A1001 /* RouteAlternativesSheet.swift */,
 				BD5000000000000000000001 /* MapaViajeOverlay.swift */,
+				BF7611A00000000000000002 /* CompartirUbicacionView.swift */,
 				BD5100000000000000000001 /* DestinosGuardadosSheet.swift */,
 				BC0300000000000000000005 /* TransitMapCanvas.swift */,
 				BC0300000000000000000007 /* MapHeaderView.swift */,
@@ -985,6 +992,7 @@
 				BD6000000000000000000001 /* Transportes3DView.swift */,
 				BD6000000000000000000003 /* VisorTransporte3D.swift */,
 				BD6000000000000000000005 /* Transportes3D */,
+				BF7611C00000000000000002 /* ubicacion-en-vivo.png */,
 				BC0200000000000000000009 /* RutasViewModel.swift */,
 				BD5200000000000000000001 /* IndiceBusquedaRuta.swift */,
 				BC020000000000000000000B /* RutaOpcionCard.swift */,
@@ -1053,6 +1061,7 @@
 			children = (
 				9058D0AE1CE448A195DBA526 /* UbicacionPuntual.swift */,
 				BC1300000000000000000001 /* LocationRequirement.swift */,
+				BF7611B00000000000000002 /* UbicacionEnVivo.swift */,
 				0A8004E1300AD9FE004E1676 /* LocationService.swift */,
 				0A8004E2300AD9FE004E1676 /* LocationServiceProtocol.swift */,
 			);
@@ -1356,6 +1365,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BD6000000000000000000006 /* Transportes3D in Resources */,
+				BF7611C00000000000000001 /* ubicacion-en-vivo.png in Resources */,
 				011AA33A80B14650A13C1445 /* Traducciones.json in Resources */,
 				E60A8B46C22E426A9D19981D /* InfoPlist.strings in Resources */,
 				BD3000000000000000000004 /* sedes-empresas-trujillo.json in Resources */,
@@ -1432,6 +1442,7 @@
 				BC1900000000000000000002 /* CarnetImageStore.swift in Sources */,
 				BC1800000000000000000002 /* TripRecorder.swift in Sources */,
 				BC1300000000000000000002 /* LocationRequirement.swift in Sources */,
+				BF7611B00000000000000001 /* UbicacionEnVivo.swift in Sources */,
 				BC1200000000000000000002 /* ServiceDeadlineScheduler.swift in Sources */,
 				BC1100000000000000000002 /* GTFSRouteCatalog.swift in Sources */,
 				BC1000000000000000000002 /* GTFSNearbyRouteIndex.swift in Sources */,
@@ -1444,6 +1455,7 @@
 				BA9900000000000000000042 /* RouteSummaryComponents.swift in Sources */,
 				3A7F0E1B5C594AA8AE8A1002 /* RouteAlternativesSheet.swift in Sources */,
 				BD5000000000000000000002 /* MapaViajeOverlay.swift in Sources */,
+				BF7611A00000000000000001 /* CompartirUbicacionView.swift in Sources */,
 				BD5100000000000000000002 /* DestinosGuardadosSheet.swift in Sources */,
 				BC0300000000000000000006 /* TransitMapCanvas.swift in Sources */,
 				BC0300000000000000000008 /* MapHeaderView.swift in Sources */,
@@ -1836,6 +1848,7 @@
 				CODE_SIGN_ENTITLEMENTS = "$(RUTA_PUSH_ENTITLEMENTS)";
 				RUTA_PUSH_ENTITLEMENTS = "";
 				RUTA_PUSH_HABILITADO = NO;
+				RUTA_UBICACION_URL = "https://rutautp-ubicacion.onrender.com";
 				RUTA_APNS_ENVIRONMENT = development;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"RutaUTP/Preview Content\"";
@@ -1847,7 +1860,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Ruta UTP";
 				INFOPLIST_KEY_NSCameraUsageDescription = "RutaUTP necesita acceso a la cámara para tomar tu foto de perfil y escanear códigos QR.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "RutaUTP necesita la red local para hablar con el broker MQTT durante las pruebas.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RutaUTP necesita tu ubicación para mostrarte el mapa, calcular rutas hacia el campus UTP y seguir tu progreso durante el viaje.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RutaUTP usa tu ubicación para mostrar el mapa, calcular rutas, seguir tu viaje y compartir tu ubicación cuando tú lo elijas.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "RutaUTP usa el micrófono solo mientras dictas la descripción de un reporte.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "RutaUTP usa la actividad física para distinguir cuándo caminas y cuándo viajas en transporte público.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "RutaUTP convierte tu voz en texto para escribir la descripción de un reporte.";
@@ -1881,6 +1894,7 @@
 				CODE_SIGN_ENTITLEMENTS = "$(RUTA_PUSH_ENTITLEMENTS)";
 				RUTA_PUSH_ENTITLEMENTS = "";
 				RUTA_PUSH_HABILITADO = NO;
+				RUTA_UBICACION_URL = "https://rutautp-ubicacion.onrender.com";
 				RUTA_APNS_ENVIRONMENT = production;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"RutaUTP/Preview Content\"";
@@ -1891,7 +1905,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Ruta UTP";
 				INFOPLIST_KEY_NSCameraUsageDescription = "RutaUTP necesita acceso a la cámara para tomar tu foto de perfil y escanear códigos QR.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "RutaUTP necesita la red local para hablar con el broker MQTT durante las pruebas.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RutaUTP necesita tu ubicación para mostrarte el mapa, calcular rutas hacia el campus UTP y seguir tu progreso durante el viaje.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RutaUTP usa tu ubicación para mostrar el mapa, calcular rutas, seguir tu viaje y compartir tu ubicación cuando tú lo elijas.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "RutaUTP usa el micrófono solo mientras dictas la descripción de un reporte.";
 				INFOPLIST_KEY_NSMotionUsageDescription = "RutaUTP usa la actividad física para distinguir cuándo caminas y cuándo viajas en transporte público.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "RutaUTP convierte tu voz en texto para escribir la descripción de un reporte.";

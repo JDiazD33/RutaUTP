@@ -1,7 +1,7 @@
 /* Textos de permisos de iOS. El sistema elige su idioma. */
 "NSCameraUsageDescription" = "RutaUTP needs camera access to take your profile photo and scan QR codes.";
 "NSLocalNetworkUsageDescription" = "RutaUTP needs local network access to communicate with the MQTT broker during testing.";
-"NSLocationWhenInUseUsageDescription" = "RutaUTP needs your location to show the map, calculate routes to the UTP campus and follow your progress during your trip.";
+"NSLocationWhenInUseUsageDescription" = "RutaUTP uses your location to show the map, plan routes, follow your trip and share your location when you choose.";
 "NSMotionUsageDescription" = "RutaUTP uses physical activity to distinguish walking from travelling on public transport.";
 "NSMicrophoneUsageDescription" = "RutaUTP uses the microphone only while you dictate a report description.";
 "NSSpeechRecognitionUsageDescription" = "RutaUTP turns your voice into text to write a report description.";
