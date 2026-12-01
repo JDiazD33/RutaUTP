@@ -221,7 +221,7 @@ def aggregate_budget(workspace, current, day):
         'otherControlEnabled':any(row['enabled'] and not row['current'] for row in rows),'controls':rows}
 
 
-def required_calls(seconds, actor_count=30, max_seconds=900):
+def required_calls(seconds, actor_count=30, max_seconds=1800):
     if type(seconds) is not int or not 60<=seconds<=max_seconds:
         raise ValueError(f'duración entre 60 y {max_seconds} segundos')
     if type(actor_count) is not int or actor_count not in (30,50):raise ValueError('cantidad de actores no preparada')

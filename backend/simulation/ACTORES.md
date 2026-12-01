@@ -53,7 +53,8 @@ dejar un paquete en tránsito; S03 vuelve a comprobar la autoridad y lo rechaza.
 El PUBACK sigue sin demostrar que un iPhone retiró su marcador.
 
 SIGINT/SIGTERM, suspensión >15 s, salto/retroceso civil relevante, cierre, duración
-máxima de 900 s o presupuesto agotado detienen esta instancia y solicitan disable
+máxima del perfil (1800 s en presentación desde el 01/12/2026) o presupuesto
+agotado detienen esta instancia y solicitan disable
 persistente con CAS de su revisión. No pueden apagar una generación posterior.
 Si el control no puede escribirse, corta localmente y los consumidores aplican
 caducidad. No procesa atraso, rejuvenece timestamps ni reanuda ese mismo run.

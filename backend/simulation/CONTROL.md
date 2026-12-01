@@ -113,7 +113,8 @@ retransmisiones QoS tardías. No se promete retirar mensajes ya en vuelo.
   ese perfil; no se modifica un booleano ni una tabla en uso manualmente.
 - El permiso se corta en el límite exacto del servicio. Al salir de horario queda
   intención armada para otro día si no hubo disable/fallo/presupuesto agotado.
-- El perfil inicial limita cada run a **900 s**. Al agotarlos se desarma y no crea
+- El perfil inicial limitaba cada run a **900 s**; desde el 01/12/2026 los perfiles
+  de presentación llegan a **1800 s**. Al agotarlos se desarma y no crea
   otro automáticamente. No es todavía una operación de micros durante todo el
   día; presupuestos diarios, actores y supervisor se completan en S06/S09.
 - Reloj civil para horario y timestamps; monotónico para cadencia y detección de

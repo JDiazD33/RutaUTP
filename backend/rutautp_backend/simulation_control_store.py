@@ -324,10 +324,10 @@ class ControlStore:
 
     def reserve_publish(self, run_id: str, revision: int, owner: str, instance: str,
                         service_date: str, *, max_run: int, max_day: int) -> tuple[int, int]:
-        if (type(max_run) is not int or not 1 <= max_run <= 10000
+        if (type(max_run) is not int or not 1 <= max_run <= 20000
                 or type(max_day) is not int or max_day < 1):
-            raise ValueError("presupuesto inicial inválido; máximo por run 10000")
-        # Tope por run propio de cada perfil: solo los de 50 cuentas llegan a 10000.
+            raise ValueError("presupuesto inicial inválido; máximo por run 20000")
+        # Tope por run propio de cada perfil: solo los de 50 cuentas llegan a 20000.
         profile_name = (self.read().get("profile") or {}).get("name")
         if max_run > PROFILE_SPECS.get(profile_name, (0, 0, 0, 0))[3]:
             raise ValueError("presupuesto inicial inválido; excede el máximo por run del perfil")

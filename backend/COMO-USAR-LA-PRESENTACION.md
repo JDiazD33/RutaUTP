@@ -6,7 +6,9 @@ La Mac ejecuta backend y 30 balizas; EMQX transporta; el iPhone recibe diez mode
 con Vacío / Con espacio / Lleno. La nueva vista dibuja la flota vigente completa;
 si no se ve entera, aleja el mapa con dos dedos. El panel de líneas mantiene su filtro.
 En Ajustes → Micros en el mapa se puede limitar la cantidad visible; la opción
-predeterminada es Todos. El límite no elimina posiciones del receptor ni recorta
+predeterminada es 10 desde el 01/12/2026 y quien ya eligió otra la conserva. Con
+más de 10 micros (`--profile pasajeros-50` o `--micros`), elegir **Todos** para
+verlos todos. El límite no elimina posiciones del receptor ni recorta
 la información disponible para rutas y fichas. El micro seleccionado se mantiene
 entre los visibles sin superar la cantidad elegida.
 La Mac y el iPhone necesitan Internet; pueden compartir Wi-Fi como has previsto.
@@ -123,8 +125,9 @@ estado vigente al volver a Mapa. Al pasar a segundo plano retira la conexión;
 al regresar abre otra y espera control y posiciones vigentes, sin exigir cerrar
 la app. Las pruebas manuales y su resultado se registran en `metricas`.
 
-La sesión normal tiene un máximo de **15 minutos**, incluidos los preparativos
-después de habilitar el run. Para un ensayo breve explícito:
+La sesión normal tiene un máximo de **30 minutos** (desde el 01/12/2026; antes
+15), incluidos los preparativos después de habilitar el run. Para un ensayo
+breve explícito:
 
 ```sh
 backend/.venv/bin/python backend/tools/presentacion.py iniciar --seconds 180
@@ -133,9 +136,11 @@ backend/.venv/bin/python backend/tools/presentacion.py iniciar --seconds 180
 El servicio comprueba horario y cuota agregada antes de habilitar. Una sesión
 de 180 s reserva como máximo 1110. La cuota efectiva se vuelve a leer al iniciar,
 incluyendo S10 y estos ensayos; el saldo de cierre queda en `metricas`.
-Una sesión de 900 s reserva 5430
+Una sesión de 1800 s reserva 10830
 bajo este límite temporal; no inicia si no caben. No se borran contadores para
-permitir otro ensayo. El perfil conserva los topes 6000/run y 10000/día.
+permitir otro ensayo. El perfil fija los topes 12000/run y 30000/día: caben dos
+sesiones completas de 30 minutos al día. Con 50 cuentas (`--profile pasajeros-50`
+o `--micros`) el tope es 20000/run y una sesión completa reserva 18050.
 Si no alcanza hoy, el consumo diario corresponde a la nueva fecha de Lima desde
 medianoche, y el horario permite iniciar de nuevo desde las 07:00. El histórico
 de días anteriores permanece guardado.

@@ -35,8 +35,8 @@
   "limits": {
     "maxConcurrentActors": 30,
     "nominalVehicleCount": 10,
-    "maxRunDurationSeconds": 900,
-    "maxObservationPublishCallsPerRun": 6000,
+    "maxRunDurationSeconds": 1800,
+    "maxObservationPublishCallsPerRun": 12000,
     "maxObservationPublishCallsPerDay": 30000
   },
   "publication": {

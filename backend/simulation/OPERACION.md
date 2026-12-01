@@ -117,8 +117,11 @@ que el backend lo publicó ni que los iPhones lo aplicaron.
 
 ## Presupuestos y retención
 
-El perfil `pasajeros-30` v2 conserva **900 s por run y 6.000 reservas/run**, con
-**10.000 reservas/día** desde la revisión explícita del 26 de octubre de 2026.
+Desde el 01/12/2026 las sesiones de presentación duran hasta **1800 s por run**:
+`pasajeros-30` admite **12.000 reservas/run** y los perfiles de 50 cuentas
+(`pasajeros-50`, `micros-N`) **20.000/run**, todos con **30.000 reservas/día**.
+Antes, `pasajeros-30` v2 conservaba 900 s por run y 6.000 reservas/run, con
+10.000 reservas/día desde la revisión explícita del 26 de octubre de 2026.
 Los perfiles `ensayo-2` y `ensayo-6` conservan 6.000/día. La fecha es America/Lima. S06 reserva antes de intentar publicar; fallar
 después no devuelve la reserva. Cambiar run o reiniciar el productor no reinicia
 el total diario. No borrar/restaurar el ledger de control para recuperar cuota.

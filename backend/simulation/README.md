@@ -215,9 +215,13 @@ sin jitter, rampas ni reconexiones. Los contadores incluyen llamadas iniciales y
 reintentos de la aplicación; las retransmisiones internas QoS 1 y las entregas a
 suscriptores también pueden contar para la cuota del broker, por lo que este
 presupuesto no promete un límite de facturación MQTT. No conservar cola caducada.
+Desde el 01/12/2026 las sesiones de presentación llegan a **1800 s** con
+**12.000 llamadas por run** (30 cuentas) o **20.000** (50 cuentas) y **30.000 por
+día**.
 
 La ventana **07:00–22:30** es la propuesta inicial del arquitecto, configurable a
-22:00 antes de activar. El límite de 15 minutos sigue aplicándose dentro de ella.
+22:00 antes de activar. El límite por sesión (hoy 30 minutos) sigue aplicándose
+dentro de ella.
 La curva horaria diaria, retención 7/30 días y operación sostenida quedan por
 concretar con S09 y el ensayo; no están autorizadas ni programadas por este archivo.
 

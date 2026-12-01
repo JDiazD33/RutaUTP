@@ -222,7 +222,7 @@ def test_version_two_store_accepts_exact_daily_ceiling(tmp_path,name,ceiling):
 def test_version_two_store_rejects_invalid_limits_without_changing_ledger(tmp_path,name,ceiling,violation):
     store,state,instance = quota_claimed_store(tmp_path,name)
     limits = {'max_run':PROFILE_SPECS[name][3],'max_day':ceiling}
-    key,value = {'day_over':('max_day',ceiling+1),'run_over':('max_run',6001),
+    key,value = {'day_over':('max_day',ceiling+1),'run_over':('max_run',PROFILE_SPECS[name][3]+1),
                  'boolean':('max_day',True),'zero':('max_day',0)}[violation]
     limits[key] = value
     before = store.runtime()

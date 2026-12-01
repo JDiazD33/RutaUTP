@@ -74,7 +74,7 @@ def test_status_uses_persisted_daily_budget_and_separate_counts(rig):
     current = status(rig.control, rig.clock.now)
     assert current['budget']['reservedPublishCallsRun'] == 20
     assert current['budget']['reservedPublishCallsDay'] == 40
-    assert current['budget']['maxRunSeconds'] == 900
+    assert current['budget']['maxRunSeconds'] == 1800
     assert current['budget']['maxPublishCallsDay'] == 30000
     assert current['counts']['expectedActors'] == 30
     assert current['counts']['nominalVehicles'] == 10
@@ -195,7 +195,7 @@ def test_invalid_budget_is_exposed_and_guard_can_revoke(rig):
 @pytest.mark.parametrize('kind', ['duration', 'service', 'budget', 'producer'])
 def test_supervisor_deadlines_budget_and_producer_freshness(rig, kind):
     health = ready(rig); state = rig.control.read(); now = rig.clock.now
-    if kind == 'duration': now += 900
+    if kind == 'duration': now += 1800
     elif kind == 'service': now = state['serviceEndsAt']
     elif kind == 'producer': now += 16
     else: rig.control.runtime(publishBudget={'runs': {state['runId']: 6000}, 'days': {state['serviceDate']: 30000}})

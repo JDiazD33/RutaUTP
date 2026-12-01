@@ -103,7 +103,8 @@ para la red. Una lectura usa el UNIX actual del frame.
 Un retroceso civil/monotónico, una divergencia civil frente al monotónico mayor de
 2 s o un intervalo monotónico mayor de 15 s pausa el motor, cierra las sesiones y
 descarta eventos pendientes. No reanuda ni reproduce observaciones atrasadas.
-También corta fuera del horario del perfil o al agotar los 900 s del run. Los
+También corta fuera del horario del perfil o al agotar la duración máxima del run
+(1800 s en los perfiles de presentación desde el 01/12/2026). Los
 eventos de referencia guardan el instante monotónico del modelo y la fecha de
 procesamiento del frame; no se convierten en publicaciones de posiciones antiguas.
 

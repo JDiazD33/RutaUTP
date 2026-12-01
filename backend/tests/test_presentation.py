@@ -44,12 +44,12 @@ def test_prepare_refuses_overwrite(prepared,tmp_path):
     assert (prepared/'actors-credentials.json').read_bytes()==before
 
 
-@pytest.mark.parametrize('seconds,calls',[(60,390),(180,1110),(900,5430)])
+@pytest.mark.parametrize('seconds,calls',[(60,390),(180,1110),(900,5430),(1800,10830)])
 def test_bounded_duration_reserves_conservative_publication_calls(seconds,calls):
     assert p.required_calls(seconds)==calls
 
 
-@pytest.mark.parametrize('seconds',[True,0,59,901,180.0,'180'])
+@pytest.mark.parametrize('seconds',[True,0,59,1801,180.0,'180'])
 def test_unbounded_or_invalid_duration_rejected(seconds):
     with pytest.raises(ValueError):p.required_calls(seconds)
 
