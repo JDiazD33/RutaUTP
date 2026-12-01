@@ -27,6 +27,8 @@ struct SeguridadView: View {
     @AppStorage(ContactoEmergencia.claveNumero) private var contactoNumero = ""
     @AppStorage(ContactoEmergencia.claveParentesco) private var contactoParentesco = ""
     @AppStorage(ContactoEmergencia.claveAlternativo) private var contactoAlternativo = ""
+    /// Contactos 2 y 3; el principal sigue en las claves de arriba.
+    private var contactos = ContactosEmergenciaGuardados()
     @State private var selectedReporte: ReporteComunidad?
     @State private var comentarAlAbrir = false
     /// Likes/dislikes de la sección Comunidad (compartido entre las cards
@@ -223,6 +225,13 @@ struct SeguridadView: View {
             if let alternativo = ContactoEmergencia.telefonoValido(contactoAlternativo), alternativo != numeroContacto {
                 Button(L.t("Llamar al otro número", "Call the alternate number")) {
                     if let url = URL(string: "tel://" + alternativo) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+            }
+            ForEach(contactos.llamables.filter { $0.ranura > 0 }) { otro in
+                Button(L.t("Llamar a ", "Call ") + otro.nombreVisible) {
+                    if let numero = otro.numero, let url = URL(string: "tel://" + numero) {
                         UIApplication.shared.open(url)
                     }
                 }

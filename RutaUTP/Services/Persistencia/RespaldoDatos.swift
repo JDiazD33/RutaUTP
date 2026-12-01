@@ -85,6 +85,14 @@ enum RespaldoDatos {
         ClaveRespaldo(clave: "emergencia_parentesco", tipo: .texto, categoria: .contacto),
         ClaveRespaldo(clave: "emergencia_numero", tipo: .texto, categoria: .contacto),
         ClaveRespaldo(clave: "emergencia_numeroAlternativo", tipo: .texto, categoria: .contacto),
+        ClaveRespaldo(clave: "emergencia_nombre_2", tipo: .texto, categoria: .contacto),   // Contactos 2 y 3
+        ClaveRespaldo(clave: "emergencia_parentesco_2", tipo: .texto, categoria: .contacto),
+        ClaveRespaldo(clave: "emergencia_numero_2", tipo: .texto, categoria: .contacto),
+        ClaveRespaldo(clave: "emergencia_numeroAlternativo_2", tipo: .texto, categoria: .contacto),
+        ClaveRespaldo(clave: "emergencia_nombre_3", tipo: .texto, categoria: .contacto),
+        ClaveRespaldo(clave: "emergencia_parentesco_3", tipo: .texto, categoria: .contacto),
+        ClaveRespaldo(clave: "emergencia_numero_3", tipo: .texto, categoria: .contacto),
+        ClaveRespaldo(clave: "emergencia_numeroAlternativo_3", tipo: .texto, categoria: .contacto),
         ClaveRespaldo(clave: "perfil_telefono", tipo: .texto, categoria: .datosPersonales),          // DatosPersonalesSheet
         ClaveRespaldo(clave: "perfil_correoPersonal", tipo: .texto, categoria: .datosPersonales),
         ClaveRespaldo(clave: "idioma.app", tipo: .texto, categoria: .preferencias),                   // IdiomaManager

@@ -58,15 +58,103 @@ struct MapaViajeOverlay<ReportButton: View, LocationButton: View>: View {
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
 
-            HStack {
+            HStack(alignment: .bottom) {
                 reportButton
                 Spacer(minLength: 12)
-                locationButton
+                // Llamadas a mano durante el viaje: reportar puede tardar
+                // demasiado ante un choque o un robo.
+                VStack(spacing: 12) {
+                    BotonesEmergenciaViaje()
+                    locationButton
+                }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 34)
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: coordinator.desvioDetectado?.id)
+    }
+}
+
+/// Círculos sobre «Mi ubicación»: el 105 en rojo y los contactos de emergencia.
+/// Ambos abren la app Teléfono; iOS pide confirmar antes de marcar.
+private struct BotonesEmergenciaViaje: View {
+    @Environment(\.openURL) private var openURL
+    private var contactos = ContactosEmergenciaGuardados()
+    @State private var elegirContacto = false
+    @State private var contactoEditado: RanuraEditable?
+
+    /// Cada número que se puede marcar, con el texto de su botón.
+    private var llamadas: [(titulo: String, numero: String)] {
+        contactos.llamables.flatMap { contacto -> [(titulo: String, numero: String)] in
+            guard let numero = contacto.numero else { return [] }
+            var opciones = [(titulo: L.t("Llamar a ", "Call ") + contacto.nombreVisible, numero: numero)]
+            if let otro = contacto.alternativo {
+                opciones.append((titulo: L.t("Llamar a ", "Call ") + contacto.nombreVisible
+                                    + L.t(" (otro número)", " (other number)"), numero: otro))
+            }
+            return opciones
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Button {
+                AppHaptics.impact(.medium)
+                llamar("105")
+            } label: {
+                Image(systemName: "phone.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Color(uiColor: .systemRed)))
+                    .shadow(color: .black.opacity(0.15), radius: 6, x: 0, y: 3)
+            }
+            .buttonStyle(PressableCapsuleStyle())
+            .accessibilityLabel(L.t("Llamar al 105, emergencias", "Call 105, emergency services"))
+            .accessibilityHint(L.t("Abre la app Teléfono para llamar a la Policía",
+                                   "Opens the Phone app to call the police"))
+
+            Button {
+                AppHaptics.impact(.light)
+                let opciones = llamadas
+                if opciones.isEmpty {
+                    contactoEditado = RanuraEditable(ranura: 0)
+                } else if opciones.count == 1 {
+                    llamar(opciones[0].numero)
+                } else {
+                    elegirContacto = true
+                }
+            } label: {
+                Image(systemName: "person.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Color.appAccent)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Color.surfaceContainerLowest))
+                    .shadow(color: .black.opacity(0.15), radius: 6, x: 0, y: 3)
+            }
+            .buttonStyle(PressableCapsuleStyle())
+            .accessibilityLabel(llamadas.isEmpty
+                ? L.t("Añadir contacto de emergencia", "Add emergency contact")
+                : L.t("Llamar a mi contacto de emergencia", "Call my emergency contact"))
+            .accessibilityHint(llamadas.count == 1 ? contactos.llamables.first?.nombreVisible ?? "" : "")
+            .confirmationDialog(L.t("Llamar a un contacto", "Call a contact"),
+                                isPresented: $elegirContacto, titleVisibility: .visible) {
+                ForEach(Array(llamadas.enumerated()), id: \.offset) { _, opcion in
+                    Button(opcion.titulo) { llamar(opcion.numero) }
+                }
+                Button(L.t("Cancelar", "Cancel"), role: .cancel) {}
+            }
+        }
+        .sheet(item: $contactoEditado) { editado in
+            ContactoEmergenciaSheet(ranura: editado.ranura)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    private func llamar(_ numero: String) {
+        guard let url = URL(string: "tel://" + numero) else { return }
+        openURL(url)
     }
 }
 

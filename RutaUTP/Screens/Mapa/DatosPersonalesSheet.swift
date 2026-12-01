@@ -7,13 +7,10 @@ struct DatosPersonalesSheet: View {
 
     @AppStorage("perfil_telefono") private var telefono = "999888777"
     @AppStorage("perfil_correoPersonal") private var correoPersonal = ""
-    @AppStorage(ContactoEmergencia.claveNombre) private var emergenciaNombre = ""
-    @AppStorage(ContactoEmergencia.claveParentesco) private var emergenciaParentesco = ""
-    @AppStorage(ContactoEmergencia.claveNumero) private var emergenciaNumero = ""
-    @AppStorage(ContactoEmergencia.claveAlternativo) private var emergenciaAlternativo = ""
+    private var contactos = ContactosEmergenciaGuardados()
 
     @State private var editandoDatos = false
-    @State private var mostrarContacto = false
+    @State private var contactoEditado: RanuraEditable?
     @State private var perfilImage: UIImage?
     @State private var showFuenteFoto = false
     @State private var showGaleria = false
@@ -25,10 +22,6 @@ struct DatosPersonalesSheet: View {
     @Environment(\.dynamicTypeSize) private var textSize
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
     private var correoUTP: String? { empresa == .utp ? cuenta.correoUTP : nil }
-    private var hayContacto: Bool {
-        !emergenciaNombre.isEmpty || !emergenciaParentesco.isEmpty
-            || !emergenciaNumero.isEmpty || !emergenciaAlternativo.isEmpty
-    }
 
     var body: some View {
         NavigationStack {
@@ -94,8 +87,8 @@ struct DatosPersonalesSheet: View {
             .presentationDragIndicator(.visible)
             .seguirTemaForzado()
         }
-        .sheet(isPresented: $mostrarContacto) {
-            ContactoEmergenciaSheet()
+        .sheet(item: $contactoEditado) { editado in
+            ContactoEmergenciaSheet(ranura: editado.ranura)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
@@ -183,34 +176,51 @@ struct DatosPersonalesSheet: View {
     }
 
     private var contactoEmergencia: some View {
-        Section {
-            if hayContacto {
-                if !emergenciaNombre.isEmpty {
-                    fila(L.t("Nombre", "Name"), valor: emergenciaNombre, icono: "person")
+        let lista = contactos.lista
+        return Section {
+            ForEach(lista) { contacto in
+                Button {
+                    AppHaptics.impact(.light)
+                    contactoEditado = RanuraEditable(ranura: contacto.ranura)
+                } label: {
+                    HStack(spacing: 12) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(contacto.nombreVisible).font(.body).foregroundStyle(Color.onSurface)
+                                Text([contacto.relacion, contacto.numeroGuardado.isEmpty ? nil : contacto.numeroGuardado]
+                                        .compactMap { $0 }.joined(separator: " · "))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                        } icon: {
+                            Image(systemName: "person.crop.circle").foregroundStyle(acento)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(.vertical, 3)
+                    .contentShape(Rectangle())
                 }
-                if !emergenciaParentesco.isEmpty {
-                    fila(L.t("Parentesco", "Relationship"),
-                         valor: Parentesco(rawValue: emergenciaParentesco)?.label ?? emergenciaParentesco,
-                         icono: "person.2")
-                }
-                if !emergenciaNumero.isEmpty {
-                    fila(L.t("Teléfono principal", "Primary phone"), valor: emergenciaNumero, icono: "phone")
-                }
-                if !emergenciaAlternativo.isEmpty {
-                    fila(L.t("Teléfono alternativo", "Alternate phone"), valor: emergenciaAlternativo, icono: "phone.badge.plus")
-                }
+                .buttonStyle(.plain)
+                .accessibilityHint(L.t("Editar contacto", "Edit contact"))
             }
-            Button {
-                AppHaptics.impact(.light)
-                mostrarContacto = true
-            } label: {
-                Label(hayContacto ? L.t("Editar contacto", "Edit contact") : L.t("Añadir contacto", "Add contact"),
-                      systemImage: hayContacto ? "pencil" : "person.crop.circle.badge.plus")
+            if let libre = ContactoEmergencia.siguienteRanuraLibre() {
+                Button {
+                    AppHaptics.impact(.light)
+                    contactoEditado = RanuraEditable(ranura: libre)
+                } label: {
+                    Label(lista.isEmpty ? L.t("Añadir contacto", "Add contact")
+                                        : L.t("Añadir otro contacto", "Add another contact"),
+                          systemImage: "person.crop.circle.badge.plus")
+                }
             }
         } header: {
-            Text(L.t("Contacto de emergencia", "Emergency contact"))
+            Text(L.t("Contactos de emergencia", "Emergency contacts"))
         } footer: {
-            Text(L.t("El mismo contacto en Perfil y Seguridad", "The same contact in Profile and Safety"))
+            Text(L.t("Hasta 3 contactos. Los mismos en Perfil, Seguridad y durante el viaje.",
+                     "Up to 3 contacts. The same in Profile, Safety and during your trip."))
         }
     }
 
