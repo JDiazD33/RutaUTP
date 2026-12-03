@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import Observation
 
 struct TransitMapCanvas: View {
     let vm: MapaViewModel
@@ -14,6 +15,7 @@ struct TransitMapCanvas: View {
     let onClearMarker: () -> Void
     /// La cámara está lo bastante cerca para mostrar los avisos con su icono.
     var mapaAcercado: Bool = false
+    @State private var proyeccionUsuario = ProyeccionUsuario()
 
     /// Caminatas punteadas y recorrido del transporte en línea continua, en
     /// orden de dibujo. En viaje, solo el tramo del pasajero: desde donde sube
@@ -106,22 +108,29 @@ struct TransitMapCanvas: View {
     var body: some View {
         GeometryReader { geometry in
             let punto = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
+            let area = CGRect(origin: .zero, size: geometry.size)
             MapReader { proxy in
                 mapa
                     .overlay {
+                        MarcadorUsuarioProyectado(proyeccion: proyeccionUsuario)
                         if modoColocarMarcador {
                             PinEnColocacion().position(punto)
                         }
                     }
                     .onMapCameraChange(frequency: .continuous) { context in
+                        proyectarUbicacion(en: proxy, area: area)
                         onCameraChange(context)
                         onPlacementPointChange(proxy.convert(punto, from: .local))
                     }
                     .onMapCameraChange(frequency: .onEnd) { context in
+                        proyectarUbicacion(en: proxy, area: area)
                         onCameraChange(context)
                         onPlacementPointChange(proxy.convert(punto, from: .local))
                         onCameraEnd()
                         vm.actualizarAreaNegocios(context.region)
+                    }
+                    .onChange(of: vm.userRealCoordinate.map { [$0.latitude, $0.longitude] }, initial: true) { _, _ in
+                        proyectarUbicacion(en: proxy, area: area)
                     }
                     .onChange(of: modoColocarMarcador) { _, colocando in
                         if colocando {
@@ -130,6 +139,7 @@ struct TransitMapCanvas: View {
                         }
                     }
                     .onChange(of: geometry.size) { _, _ in
+                        proyectarUbicacion(en: proxy, area: area)
                         onPlacementPointChange(proxy.convert(punto, from: .local))
                         onCameraEnd()
                     }
@@ -144,15 +154,16 @@ struct TransitMapCanvas: View {
         .ignoresSafeArea()
     }
 
+    private func proyectarUbicacion(en proxy: MapProxy, area: CGRect) {
+        let puntoVisible = vm.userRealCoordinate
+            .flatMap { proxy.convert($0, to: .local) }
+            .flatMap { area.contains($0) ? $0 : nil }
+        guard proyeccionUsuario.punto != puntoVisible else { return }
+        proyeccionUsuario.punto = puntoVisible
+    }
+
     private var mapa: some View {
         Map(position: $cameraPosition) {
-
-            // 2. Marcador del Usuario (GPS Real o Peatón)
-            if let userCoord = vm.userRealCoordinate {
-                Annotation(L.t("Mi Ubicación", "My Location"), coordinate: userCoord) {
-                    PulsingUserMarker()
-                }
-            }
 
             // Caminatas punteadas y recorrido del transporte en línea continua.
             ForEach(trazosRuta) { trazo in
@@ -273,9 +284,8 @@ struct TransitMapCanvas: View {
                 }
             }
 
-            // 4b. Marcador dejado por el usuario. Va POR ENCIMA del
-            // marcador pulsante de su posición, que es decorativo: si
-            // coinciden, el pin es el que informa.
+            // 4b. Marcador dejado por el usuario. Sigue aceptando toques
+            // aunque el punto GPS se dibuje sobre su punta.
             if let marcador = marcadorUsuario {
                 Annotation(L.t("Mi punto", "My point"),
                            coordinate: marcador,
@@ -324,6 +334,31 @@ struct TransitMapCanvas: View {
         }
         // Las anotaciones gestionan sus toques; la ficha se cierra con su X.
         // Un gesto en el Map padre competía con la selección del micro.
+    }
+}
+
+/// Solo la capa del punto observa esta proyección, que cambia al mover la cámara.
+@MainActor
+@Observable
+private final class ProyeccionUsuario {
+    var punto: CGPoint?
+}
+
+/// Dibuja el GPS por encima de las anotaciones que pueden solaparlo.
+private struct MarcadorUsuarioProyectado: View {
+    let proyeccion: ProyeccionUsuario
+
+    var body: some View {
+        Group {
+            if let punto = proyeccion.punto {
+                PulsingUserMarker()
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(L.t("Mi Ubicación", "My Location"))
+                    .position(punto)
+            }
+        }
+        .animation(nil, value: proyeccion.punto)
+        .allowsHitTesting(false)
     }
 }
 
