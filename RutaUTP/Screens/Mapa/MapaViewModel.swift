@@ -49,7 +49,9 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
     nonisolated static let radioCaminataDirecta: Double = 1000
 
     /// Opciones que se comprueban con la caminata real antes de quedarse con
-    /// la de menos caminata como sugerencia.
+    /// la de menos caminata como sugerencia. Las tarjetas del resumen que no
+    /// entren entre ellas se comprueban después: antes de recurrir a esa
+    /// sugerencia o, con la guía ya instalada, en segundo plano.
     static let opcionesComprobadas = 6
 
     let busesUTPActivos = TransporteApp.busesUTPActivos
@@ -98,6 +100,7 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
         itinerarioInstalado = nil
         caminataDirecta = nil
         alternativasItinerario = []
+        alternativasAceptadas = []
         rutasDestacadas = []
         catalogoAlternativas = nil
         seleccionandoAlternativa = nil
@@ -159,6 +162,16 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
     }
     var seleccionandoAlternativa: [String]?
     var mensajeAlternativa: String?
+    /// Opciones con su caminata real ya comprobada: instaladas o tarjetas que
+    /// cumplieron el límite. Elegir una la instala sin repetir Directions ni
+    /// rechazarla, aunque sea la sugerencia que excede el límite porque ninguna
+    /// otra lo cumplía.
+    var alternativasAceptadas: Set<[String]> = []
+    /// «Comprobando caminatas…» solo cuando de verdad se consulta Directions:
+    /// volver a una opción aceptada no lo hace.
+    func comprobandoCaminatas(de plan: TransitItinerary) -> Bool {
+        seleccionandoAlternativa == plan.optionID && !alternativasAceptadas.contains(plan.optionID)
+    }
     @ObservationIgnored var catalogoAlternativas: GTFSRouteCatalog?
     /// Caminata máxima de la búsqueda que dio las alternativas: la normal o la
     /// ampliada para sugerir al menos una ruta.

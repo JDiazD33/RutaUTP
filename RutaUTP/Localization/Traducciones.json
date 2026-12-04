@@ -6201,12 +6201,12 @@
     "pt-BR": "As pesquisas e rotas de locais usam os serviços do Apple Maps. Essas solicitações enviam à Apple o texto, endereços ou coordenadas de pesquisa necessárias, que podem incluir sua localização como ponto de partida.",
     "zh-Hans": "地点搜索和路线导航使用 Apple 地图服务。这些请求会向 Apple 发送必要的搜索文本、地址或坐标，其中可能包括您的位置作为起点。"
   },
-  "La caminata de esta opción supera el límite permitido. Elige otra ruta.": {
-    "de": "Die Gehstrecke dieser Option überschreitet die zulässige Grenze. Wähle eine andere Route.",
-    "en": "This option's walking distance exceeds the allowed limit. Choose another route.",
-    "fr": "La distance à pied de cette option dépasse la limite autorisée. Choisissez un autre itinéraire.",
-    "pt-BR": "A distância a pé desta opção ultrapassa o limite permitido. Escolha outra rota.",
-    "zh-Hans": "此选项的步行距离超出允许范围。请选择其他路线。"
+  "La caminata de la opción {0} supera el límite permitido. Elige otra ruta.": {
+    "de": "Die Gehstrecke der Option {0} überschreitet die zulässige Grenze. Wähle eine andere Route.",
+    "en": "The walking distance for option {0} exceeds the allowed limit. Choose another route.",
+    "fr": "La distance à pied de l’option {0} dépasse la limite autorisée. Choisissez un autre itinéraire.",
+    "pt-BR": "A distância a pé da opção {0} ultrapassa o limite permitido. Escolha outra rota.",
+    "zh-Hans": "选项 {0} 的步行距离超出允许范围。请选择其他路线。"
   },
   "La clave «{0}» no está en el manifiesto": {
     "de": "Der Schlüssel „{0}“ ist nicht im Manifest enthalten",

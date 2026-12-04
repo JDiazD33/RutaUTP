@@ -695,26 +695,30 @@ final class TransitItineraryTests: XCTestCase {
         XCTAssertEqual(only.plan.estimatedJourneySeconds - only.plan.totalSeconds, 150, accuracy: 0.01)
     }
 
-    func testMasCercanaPriorizaLaSubidaAunqueSeCamineMasDespuesDeBajar() async throws {
+    func testMasCercanaQuedaAparteSiOtraCaminaMenosEnTotal() async throws {
         let origin = CLLocationCoordinate2D(latitude: -8.1, longitude: -79.04)
         let destination = CLLocationCoordinate2D(latitude: -8.1, longitude: -79.02)
         let near = line("near", [origin, CLLocationCoordinate2D(latitude: -8.097, longitude: -79.02)])
-        let lessWalking = line("lessWalking", [CLLocationCoordinate2D(latitude: -8.099, longitude: -79.04), destination])
+        let lessWalking = line("lessWalking", [CLLocationCoordinate2D(latitude: -8.0985, longitude: -79.04), destination])
         let options = await TransitPlanner().options(in: GTFSRouteCatalog(routes: [near, lessWalking]),
             origin: origin, destination: destination, radius: 400)
         let closest = try XCTUnwrap(options.highlights.first { $0.categories.contains(.closestBoarding) })
+        let recommended = try XCTUnwrap(options.highlights.first { $0.categories.contains(.recommended) })
         XCTAssertEqual(closest.plan.route.id, "near")
         XCTAssertEqual(closest.plan.walkToBoardMeters, 0, accuracy: 0.01)
         XCTAssertGreaterThan(closest.plan.walkToDestinationMeters, 300)
-        XCTAssertTrue(closest.categories.contains(.recommended))
+        XCTAssertEqual(recommended.plan.route.id, "lessWalking",
+                       "La recomendada pesa también la caminata al bajar")
+        XCTAssertFalse(closest.categories.contains(.recommended))
         XCTAssertLessThanOrEqual(options.highlights.count, 3)
     }
 
-    func testRecomiendaLaSubidaCercanaAunqueLaMasRapidaExijaCaminar1200Metros() async throws {
+    func testRecomiendaLaQueMenosCaminaAunqueLaMasRapidaExijaCaminar1200Metros() async throws {
         let origin = CLLocationCoordinate2D(latitude: -8.1, longitude: -79.04)
         let destination = CLLocationCoordinate2D(latitude: -8.08, longitude: -79.04)
+        // Más lenta, pero sin dar una vuelta que la descarte frente a la rápida.
         let near = line("near", [origin,
-            CLLocationCoordinate2D(latitude: -8.13, longitude: -79.07), destination], duration: 40)
+            CLLocationCoordinate2D(latitude: -8.13, longitude: -79.07), destination], duration: 20)
         let fast = line("fast", [CLLocationCoordinate2D(latitude: -8.1, longitude: -79.029),
                                 destination], headway: 0, duration: 1)
         let options = await TransitPlanner().options(in: GTFSRouteCatalog(routes: [near, fast]),
@@ -803,8 +807,9 @@ final class TransitItineraryTests: XCTestCase {
     func testUnaLineaConOtraSubidaConservaLaOpcionCercana() async throws {
         let origin = CLLocationCoordinate2D(latitude: -8.1, longitude: -79.04)
         let destination = CLLocationCoordinate2D(latitude: -8.1, longitude: -79.02)
+        // La vuelta es más lenta, pero no tanto como para descartarla.
         let route = line("loop", [origin,
-            CLLocationCoordinate2D(latitude: -8.2, longitude: -79.04),
+            CLLocationCoordinate2D(latitude: -8.15, longitude: -79.04),
             CLLocationCoordinate2D(latitude: -8.1, longitude: -79.035), destination])
         let options = await TransitPlanner().options(in: GTFSRouteCatalog(routes: [route]),
             origin: origin, destination: destination, radius: 600)
@@ -817,7 +822,7 @@ final class TransitItineraryTests: XCTestCase {
         XCTAssertEqual(Set(options.highlights.map { $0.plan.optionID }).count, options.highlights.count)
         XCTAssertTrue(closest.categories.contains(.recommended))
         XCTAssertFalse(fastest.categories.contains(.recommended),
-                       "Ahorrar tiempo no debe sustituir la recomendación de subida cercana")
+                       "Ahorrar tiempo no debe sustituir a la opción que menos camina")
     }
 
     @MainActor
@@ -825,7 +830,7 @@ final class TransitItineraryTests: XCTestCase {
         let origin = CLLocationCoordinate2D(latitude: -8.1, longitude: -79.04)
         let destination = CLLocationCoordinate2D(latitude: -8.1, longitude: -79.02)
         let route = line("loop", [origin,
-            CLLocationCoordinate2D(latitude: -8.2, longitude: -79.04),
+            CLLocationCoordinate2D(latitude: -8.15, longitude: -79.04),
             CLLocationCoordinate2D(latitude: -8.1, longitude: -79.035), destination])
         let vm = MapaViewModel(locationService: MapaGPSPrueba(),
             routeService: RouteCalculationService(loader: { request in
@@ -857,7 +862,7 @@ final class TransitItineraryTests: XCTestCase {
         let origin = CLLocationCoordinate2D(latitude: -8.1, longitude: -79.04)
         let exit = CLLocationCoordinate2D(latitude: -8.1, longitude: -79.02)
         let end = CLLocationCoordinate2D(latitude: -8.08, longitude: -79.02)
-        let a = line("A", [origin, CLLocationCoordinate2D(latitude: -8.2, longitude: -79.04),
+        let a = line("A", [origin, CLLocationCoordinate2D(latitude: -8.15, longitude: -79.04),
             CLLocationCoordinate2D(latitude: -8.1, longitude: -79.035), exit])
         let b = line("B", [exit, end])
         let options = await TransitPlanner().options(in: GTFSRouteCatalog(routes: [a, b]),
@@ -951,7 +956,7 @@ final class MapaCarruselRutasTests: XCTestCase {
         XCTAssertFalse(vm.opcionesResumen.isEmpty)
     }
 
-    func testSiFallaLaSubidaRecomendadaSeReintentaPorCercania() async throws {
+    func testSiFallaLaRecomendadaSeReintentaConLaSiguienteQueMenosCamina() async throws {
         let routes = [ruta("A", offset: 0), ruta("B", offset: 0.0002), ruta("C", offset: 0.0004)]
         let vm = MapaViewModel(locationService: MapaGPSPrueba(),
             routeService: RouteCalculationService(loader: { request in

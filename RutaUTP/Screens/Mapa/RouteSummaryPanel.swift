@@ -262,7 +262,7 @@ struct RouteSummaryPanel: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            if vm.seleccionandoAlternativa == plan.optionID {
+            if vm.comprobandoCaminatas(de: plan) {
                 Label(L.t("Comprobando caminatas…", "Checking walks…"), systemImage: "ellipsis")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -366,7 +366,7 @@ struct RouteSummaryPanel: View {
             .font(.subheadline)
             .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 0) {
-                if vm.seleccionandoAlternativa == plan.optionID {
+                if vm.comprobandoCaminatas(de: plan) {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
                         Text(L.t("Comprobando caminatas…", "Checking walks…"))

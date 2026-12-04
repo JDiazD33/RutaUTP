@@ -98,7 +98,7 @@ struct RouteAlternativesSheet: View {
     private func fila(_ plan: TransitItinerary) -> some View {
         let metrics = ItineraryMetrics(plan: plan)
         let seleccionada = vm.itinerario?.optionID == plan.optionID
-        let comprobando = vm.seleccionandoAlternativa == plan.optionID
+        let comprobando = vm.comprobandoCaminatas(de: plan)
         return Button {
             if seleccionada { dismiss() } else { vm.seleccionarAlternativa(plan) }
         } label: {

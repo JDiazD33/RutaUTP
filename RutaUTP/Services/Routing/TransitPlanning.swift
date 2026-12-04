@@ -89,6 +89,28 @@ struct TransitItinerary {
         segundos <= rapida * 1.5 + 300
     }
 
+    /// Una opción que camina más que esto por encima de la que menos camina no
+    /// tiene sentido como tarjeta: de un punto del centro a Mallplaza, la M-20
+    /// subía a 258 m pero dejaba a 1,3 km del destino; la M-06 deja en la puerta.
+    static let margenCaminata: Double = 500
+
+    static func caminataRazonable(_ metros: Double, frente menor: Double) -> Bool {
+        metros <= menor + margenCaminata
+    }
+
+    /// Diferencias que no justifican otra tarjeta ni cambian la recomendada:
+    /// unos metros a pie no compensan más minutos y viceversa.
+    static let empateCaminata: Double = 200
+    static let empateSubida: Double = 100
+    static let empateTiempo: Double = 120
+
+    /// Preferencia de la recomendada: la que menos camina en total, contando la
+    /// subida, el transbordo y la bajada. Con caminatas parecidas, la más rápida.
+    static func preferencia(caminata: Double, segundos: Double,
+                            menorCaminata: Double) -> (caminata: Double, segundos: Double) {
+        (max(caminata, menorCaminata + empateCaminata), segundos)
+    }
+
     /// Todo lo que se camina: hasta subir, en el transbordo y hasta el destino.
     var walkingMeters: Double { walkToBoardMeters + transferWalkMeters + walkToDestinationMeters }
 
@@ -359,12 +381,6 @@ struct TransitItinerary {
             plansByChoice[key] = plan
             return plan
         }
-        func minimum(in pool: [TransitChoice], score: (TransitChoice) -> Double) -> TransitChoice? {
-            pool.min { lhs, rhs in
-                let a = score(lhs), b = score(rhs)
-                return a == b ? precedes(lhs, rhs) : a < b
-            }
-        }
         /// Todo lo que se camina con una opción, como `walkingMeters` del plan.
         func walking(_ choice: TransitChoice) -> Double {
             let first = prepared[choice.first]
@@ -383,26 +399,39 @@ struct TransitItinerary {
         }
         var highlights: [TransitRouteHighlight] = []
         if includeLineAlternatives {
-            // La recomendada es la subida más cercana, aunque otra línea
-            // llegue antes al destino. El tiempo solo desempata caminatas iguales.
-            // Solo compiten las opciones sensatas: el micro acerca al destino y
-            // no da una vuelta mucho más larga que la opción más rápida.
+            // La recomendada es la que menos camina en total: subida, transbordo
+            // y bajada. Antes era la subida más cercana y proponía bajar a 1,3 km
+            // del destino teniendo una línea que deja en la puerta. Con
+            // caminatas parecidas gana la más rápida.
+            // Solo compiten las opciones sensatas: el micro acerca al destino,
+            // no da una vuelta mucho más larga que la opción más rápida y no
+            // obliga a caminar mucho más que la que menos camina.
             let pool = eligible + closestTransferChoices.filter(usefulForComparison)
             let directMeters = PolylineMatching.distanceMeters(origin, destination)
             let fastestTime = pool.map(journeyTime).min() ?? 0
             let savesWalking = pool.filter { walking($0) < directMeters * fraccionMaximaCaminata }
             let sensible = savesWalking.filter { tiempoRazonable(journeyTime($0), frente: fastestTime) }
             let candidates = !sensible.isEmpty ? sensible : (!savesWalking.isEmpty ? savesWalking : pool)
-            let closest = candidates.min { lhs, rhs in
-                let a = boardWalk(lhs), b = boardWalk(rhs)
-                if a != b { return a < b }
-                let t1 = journeyTime(lhs), t2 = journeyTime(rhs)
-                return t1 == t2 ? precedes(lhs, rhs) : t1 < t2
+            let leastWalking = candidates.map(walking).min() ?? 0
+            let reasonable = candidates.filter { caminataRazonable(walking($0), frente: leastWalking) }
+            /// La de mejor preferencia entre las que empatan en `criterio`.
+            func best(in opciones: [TransitChoice], criterio: (TransitChoice) -> Double) -> TransitChoice? {
+                opciones.map { choice -> (choice: TransitChoice, key: (Double, Double, Double)) in
+                    let order = preferencia(caminata: walking(choice), segundos: journeyTime(choice),
+                                            menorCaminata: leastWalking)
+                    return (choice, (criterio(choice), order.caminata, order.segundos))
+                }.min { lhs, rhs in
+                    lhs.key == rhs.key ? precedes(lhs.choice, rhs.choice) : lhs.key < rhs.key
+                }?.choice
             }
+            // Otra tarjeta solo si sube bastante más cerca o llega bastante
+            // antes; si no, la recomendada lleva también esa etiqueta.
+            let closestWalk = reasonable.map(boardWalk).min() ?? 0
+            let fastestEligible = eligible.map(journeyTime).min() ?? 0
             let winners: [(TransitRouteCategory, TransitChoice?)] = [
-                (.recommended, closest),
-                (.fastest, minimum(in: eligible, score: journeyTime)),
-                (.closestBoarding, closest)
+                (.recommended, best(in: reasonable) { _ in 0 }),
+                (.fastest, best(in: eligible) { max(journeyTime($0), fastestEligible + empateTiempo) }),
+                (.closestBoarding, best(in: reasonable) { max(boardWalk($0), closestWalk + empateSubida) })
             ]
             for (category, winner) in winners {
                 guard let winner else { continue }
