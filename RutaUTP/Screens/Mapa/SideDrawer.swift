@@ -107,7 +107,7 @@ struct SideDrawer: View {
                 // elegido en Ajustes (no hereda el de la ventana principal).
                 .seguirTemaForzado()
                 .presentationDetents(
-                    [.idioma, .ciudad, .soporte, .sobreNosotros, .notificaciones, .datosPersonales].contains(item) ? [.large] : [.medium, .large]
+                    [.idioma, .ciudad, .ajustes, .soporte, .sobreNosotros, .notificaciones, .datosPersonales].contains(item) ? [.large] : [.medium, .large]
                 )
                 .presentationDragIndicator(.visible)
         }
