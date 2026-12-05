@@ -711,28 +711,34 @@ private struct MapaScreenContent: View {
     private var ventanaCargaItinerario: some View {
         if vm.buscandoItinerarioInicial && !modoColocarMarcador && !viajeActivo {
             VStack {
-                HStack(spacing: 10) {
-                    ProgressView()
-                        .controlSize(.small)
-                    Text(L.t("Buscando paradero y transporte…",
-                             "Finding stops and transit…"))
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.onSurface)
-                    Spacer(minLength: 4)
-                    Button {
-                        confirmacionMarcador?.cancel()
-                        cancelarPreguntaDeViaje()
-                        marcadorUsuario = nil
-                        vm.limpiar()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 20))
-                            .foregroundStyle(Color.onSurfaceVariant)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
+                VStack(spacing: 0) {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text(L.t("Buscando paradero y transporte…",
+                                 "Finding stops and transit…"))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Color.onSurface)
+                        Spacer(minLength: 4)
+                        Button {
+                            confirmacionMarcador?.cancel()
+                            cancelarPreguntaDeViaje()
+                            marcadorUsuario = nil
+                            vm.limpiar()
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 20))
+                                .foregroundStyle(Color.onSurfaceVariant)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L.t("Cancelar búsqueda de ruta", "Cancel route search"))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(L.t("Cancelar búsqueda de ruta", "Cancel route search"))
+
+                    // Si la búsqueda tarda, un micro recorre la ventana hasta
+                    // que llega la ruta.
+                    BusEsperaRuta()
                 }
                 .padding(12)
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
@@ -937,6 +943,217 @@ private final class CentroMapaVisible {
     var coordenada: CLLocationCoordinate2D?
     var region: MKCoordinateRegion?
     var camara: MapCamera?
+}
+
+// MARK: - Espera de la ruta
+
+/// Si la búsqueda tarda, la ventana de carga se alarga y muestra un micro
+/// pixelado que avanza por su camino hasta que llega la ruta. Las búsquedas
+/// rápidas no llegan a verlo, y VoiceOver sigue leyendo solo el aviso.
+private struct BusEsperaRuta: View {
+    /// Por debajo de esta espera la búsqueda se considera rápida.
+    private static let espera: Duration = .seconds(1)
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var visible = false
+
+    var body: some View {
+        // Contenedor siempre presente: la espera empieza con la ventana.
+        VStack(spacing: 0) {
+            if visible {
+                BusPixelado()
+                    .padding(.top, 4)
+                    .transition(.opacity)
+            }
+        }
+        .accessibilityHidden(true)
+        .task {
+            do {
+                try await Task.sleep(for: Self.espera)
+            } catch { return }
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.4)) {
+                visible = true
+            }
+        }
+    }
+}
+
+/// Micro de píxeles en la tinta gris del aviso: carrocería con ventanas y
+/// puerta. Se queda en su sitio y parece avanzar: las ruedas giran, se mece y
+/// levanta polvo, mientras el camino, el paradero y las nubes pasan hacia
+/// atrás más tenues. Es un dibujo propio hecho con rectángulos.
+private struct BusPixelado: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var inicio = Date()
+
+    /// Indica que la búsqueda sigue, como el indicador de actividad: no es
+    /// decoración y se mueve también con Ahorro de batería. Dura lo que la
+    /// búsqueda. Queda quieto con Reducir movimiento y en segundo plano.
+    private var animar: Bool { !reduceMotion && scenePhase == .active }
+
+    private struct Celda {
+        let x: Int
+        let y: Int
+    }
+
+    /// Lado de cada píxel del dibujo, en puntos: nítido en pantallas 2x y 3x.
+    private static let pixel: CGFloat = 2
+    /// Píxeles del dibujo que el camino pasa hacia atrás cada segundo.
+    private static let velocidad = 40.0
+    /// Fila de la línea del camino; debajo quedan las piedritas.
+    private static let filaCamino = 19
+    private static let filas = 23
+    private static let anchoMicro = 30
+    private static let anchoNube = 12
+
+    /// De perfil y mirando a la derecha. Las ruedas entran en los huecos de
+    /// las dos últimas filas.
+    private static let carroceria = celdas([
+        "..XXXXXXXXXXXXXXXXXXXXXXXXXX..",
+        ".XXXXXXXXXXXXXXXXXXXXXXXXXXXX.",
+        ".X....X....X....X....X..X...XX",
+        ".X....X....X....X....X..X....X",
+        ".X....X....X....X....X..X....X",
+        ".XXXXXXXXXXXXXXXXXXXXX..XXXXXX",
+        ".XXXXXXXXXXXXXXXXXXXXX..XXXXXX",
+        ".XXXXXXXXXXXXXXXXXXXXX..XXXX.X",
+        ".XXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        ".XXX....XXXXXXXXXXXX....XXXXXX",
+        "..XX....XXXXXXXXXXXX....XXXXX.",
+    ])
+    /// Dos posiciones del rayo: al alternarlas, la rueda gira.
+    private static let ruedas = [
+        celdas([".XX.", "XX.X", "X.XX", ".XX."]),
+        celdas([".XX.", "X.XX", "XX.X", ".XX."]),
+    ]
+    private static let nube = celdas([
+        "....XXXX....",
+        "..XX....XX..",
+        ".X........XX",
+        "XXXXXXXXXXXX",
+    ])
+    /// Letrero sobre su poste, apoyado en el camino.
+    private static let paradero = celdas(Array(repeating: "XXXXX", count: 4)
+                                         + Array(repeating: "..X..", count: 8))
+
+    private static func celdas(_ dibujo: [String]) -> [Celda] {
+        var celdas: [Celda] = []
+        for (fila, linea) in dibujo.enumerated() {
+            for (columna, caracter) in linea.enumerated() where caracter == "X" {
+                celdas.append(Celda(x: columna, y: fila))
+            }
+        }
+        return celdas
+    }
+
+    /// Piedritas del camino en un patrón fijo y disperso.
+    private static func piedra(en columna: Int) -> (fila: Int, largo: Int)? {
+        var h = UInt32(truncatingIfNeeded: columna &+ 1) &* 2_654_435_761
+        h ^= h >> 15
+        switch h % 13 {
+        case 0: return (2, 2)
+        case 7: return (3, 1)
+        default: return nil
+        }
+    }
+
+    private static func envolver(_ valor: Int, en modulo: Int) -> Int {
+        ((valor % modulo) + modulo) % modulo
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !animar)) { linea in
+            Canvas { contexto, tamano in
+                Self.dibujar(contexto, tamano: tamano,
+                             segundos: animar ? max(0, linea.date.timeIntervalSince(inicio)) : nil)
+            }
+        }
+        .frame(height: CGFloat(Self.filas) * Self.pixel)
+        // El camino y el paradero entran y salen por los bordes sin un corte seco.
+        .mask {
+            LinearGradient(stops: [.init(color: .clear, location: 0),
+                                   .init(color: .black, location: 0.06),
+                                   .init(color: .black, location: 0.94),
+                                   .init(color: .clear, location: 1)],
+                           startPoint: .leading, endPoint: .trailing)
+        }
+    }
+
+    /// `segundos` nulo dibuja la escena quieta: el micro parado y sin polvo.
+    private static func dibujar(_ contexto: GraphicsContext, tamano: CGSize, segundos t: Double?) {
+        let p = pixel
+        let columnas = Int(tamano.width / p)
+        guard columnas > 0 else { return }
+        let gris = Color.onSurfaceVariant
+        var tinta = Path()
+        var tenue = Path()
+
+        func pintar(_ celdas: [Celda], x: Int, y: Int, en ruta: inout Path) {
+            for celda in celdas {
+                ruta.addRect(CGRect(x: CGFloat(x + celda.x) * p, y: CGFloat(y + celda.y) * p,
+                                    width: p, height: p))
+            }
+        }
+
+        // Camino recorrido: las piedritas y el paradero pasan hacia atrás
+        // bajo una línea continua.
+        let recorrido = t.map { Int($0 * velocidad) } ?? 0
+        tinta.addRect(CGRect(x: 0, y: CGFloat(filaCamino) * p, width: tamano.width, height: p))
+        for columna in 0..<columnas {
+            guard let piedrita = Self.piedra(en: columna + recorrido) else { continue }
+            tenue.addRect(CGRect(x: CGFloat(columna) * p, y: CGFloat(filaCamino + piedrita.fila) * p,
+                                 width: CGFloat(piedrita.largo) * p, height: p))
+        }
+
+        // Nubes al fondo, mucho más lentas que el camino.
+        let deriva = Int((t ?? 0) * 3)
+        for (fila, base) in [(1, 0.12), (0, 0.6)] {
+            let x = envolver(Int(Double(columnas) * base) + anchoNube - deriva,
+                             en: columnas + anchoNube) - anchoNube
+            pintar(nube, x: x, y: fila, en: &tenue)
+        }
+
+        // Un paradero cada tanto: sale por la izquierda y, tras un tramo de
+        // camino vacío, vuelve a aparecer por la derecha.
+        let anchoParadero = 5
+        let xParadero = envolver(columnas * 4 / 5 + anchoParadero - recorrido,
+                                 en: columnas + 70) - anchoParadero
+        pintar(paradero, x: xParadero, y: filaCamino - 12, en: &tenue)
+
+        // El micro se queda al centro: ruedas que giran y un vaivén de un
+        // píxel sobre ellas.
+        let x = (columnas - anchoMicro) / 2
+        let paso = t.map { Int($0 * 10) } ?? 0
+        let rueda = ruedas[paso % 2]
+        let salto = (paso / 2) % 2
+        let filaRuedas = filaCamino - 4
+        pintar(carroceria, x: x, y: filaRuedas - 9 - salto, en: &tinta)
+        pintar(rueda, x: x + 4, y: filaRuedas, en: &tinta)
+        pintar(rueda, x: x + 20, y: filaRuedas, en: &tinta)
+
+        contexto.fill(tenue, with: .color(gris.opacity(0.4)))
+
+        // Polvo de la rueda de atrás: sube un poco, se queda atrás con el
+        // camino y se deshace. Cada grano sale a su turno y a su altura.
+        if let t {
+            let vida = 0.6
+            let alturas = [3, 5, 2, 4, 3, 6]
+            for (indice, altura) in alturas.enumerated() {
+                let edad = (t + vida * Double(indice) / Double(alturas.count))
+                    .truncatingRemainder(dividingBy: vida)
+                let avance = edad / vida
+                let lado = avance < 0.45 ? 2 : 1
+                let polvoX = x + 3 - lado - indice % 3 - Int(edad * velocidad * 0.8)
+                let subida = 1 - (1 - avance) * (1 - avance)
+                let polvoY = filaCamino - lado - Int(Double(altura) * subida)
+                let grano = CGRect(x: CGFloat(polvoX) * p, y: CGFloat(polvoY) * p,
+                                   width: CGFloat(lado) * p, height: CGFloat(lado) * p)
+                contexto.fill(Path(grano), with: .color(gris.opacity(0.55 * (1 - avance))))
+            }
+        }
+
+        contexto.fill(tinta, with: .color(gris))
+    }
 }
 
 // MARK: - Reportar sheet
