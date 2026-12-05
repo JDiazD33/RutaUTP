@@ -41,6 +41,8 @@ private struct MapaScreenContent: View {
     @Bindable var vm: MapaViewModel
     @State private var pantallaVisible = false
     @State private var tareaCamara: Task<Void, Never>?
+    /// Acercamiento a la caminata de subida que sigue al encuadre de la ruta.
+    @State private var enfoqueCaminata: Task<Void, Never>?
     @Binding var mostrarDrawer: Bool
     @State private var showReportarSheet = false
     @State private var showBoardingConfirmation = false
@@ -121,11 +123,12 @@ private struct MapaScreenContent: View {
 
     var body: some View {
         GeometryReader { geometry in
-            contenido(maximumPanelHeight: min(270, geometry.size.height * 0.34))
+            contenido(maximumPanelHeight: min(270, geometry.size.height * 0.34),
+                      tamanoMapa: geometry.size)
         }
     }
 
-    private func contenido(maximumPanelHeight: CGFloat) -> some View {
+    private func contenido(maximumPanelHeight: CGFloat, tamanoMapa: CGSize) -> some View {
         ZStack(alignment: .bottom) {
 
             // ── MAPA DE FONDO (iOS 17+ MapKit con MapPolyline) ──
@@ -305,6 +308,8 @@ private struct MapaScreenContent: View {
             pantallaVisible = false
             tareaCamara?.cancel()
             tareaCamara = nil
+            enfoqueCaminata?.cancel()
+            enfoqueCaminata = nil
             mostrarBuscador = false
             vm.actualizarActividadVisual(false)
             cancelarPreguntaDeViaje()
@@ -368,6 +373,9 @@ private struct MapaScreenContent: View {
             moverCamara(.rect(MKMapRect(x: rect.minX - lateral, y: rect.minY - arriba,
                                         width: rect.width + 2 * lateral,
                                         height: rect.height + arriba + abajo)))
+            // Tras ver el recorrido completo, la cámara se acerca sola a la
+            // persona y a su caminata hasta el paradero de subida.
+            programarEnfoqueCaminata(tamano: tamanoMapa)
         }
         .onChange(of: vm.destinoFocusTick) { _, _ in
             guard !viajeActivo else { return }
@@ -595,6 +603,9 @@ private struct MapaScreenContent: View {
     // MARK: - Botón Mi Ubicación (centra el mapa en el GPS real)
     private var botonMiUbicacion: some View {
         BotonMiUbicacion(tieneUbicacion: vm.userRealCoordinate != nil) {
+            // El toque manda: no repetir después el acercamiento automático.
+            enfoqueCaminata?.cancel()
+            enfoqueCaminata = nil
             if mostrandoRuta || viajeActivo, let origin = vm.userRealCoordinate {
                 moverCamara(.region(MapaViewModel.regionDePersona(origin, duranteViaje: true)))
             } else {
@@ -767,7 +778,7 @@ private struct MapaScreenContent: View {
         }
     }
 
-    private func moverCamara(_ posicion: MapCameraPosition) {
+    private func moverCamara(_ posicion: MapCameraPosition, duracion: Double = 0.7) {
         // Agrupar los cambios de un mismo render (GPS, destino o ruta cacheada).
         // Las respuestas nuevas retoman el movimiento sin un rebote adicional.
         tareaCamara?.cancel()
@@ -776,11 +787,61 @@ private struct MapaScreenContent: View {
             // La elección puede llegar mientras se cierra el selector a pantalla
             // completa. Conservarla aunque el mapa todavía no haya reaparecido.
             guard !Task.isCancelled else { return }
-            withAnimation(reduceMotion ? nil : .smooth(duration: 0.7)) {
+            withAnimation(reduceMotion ? nil : .smooth(duration: duracion)) {
                 cameraPosition = posicion
             }
             tareaCamara = nil
         }
+    }
+
+    /// Deja leer la tarjeta con el recorrido completo y luego acerca la cámara
+    /// a la persona, como el botón de ubicación, para que vea su caminata
+    /// hasta el paradero. No interrumpe a quien movió el mapa, abrió otra hoja
+    /// o eligió otra ruta mientras tanto.
+    private func programarEnfoqueCaminata(tamano: CGSize) {
+        enfoqueCaminata?.cancel()
+        enfoqueCaminata = nil
+        guard vm.itinerario != nil else { return }
+        let revision = vm.itinerarioFocusTick
+        enfoqueCaminata = Task { @MainActor in
+            // Lo justo para ver el recorrido completo; luego se acerca de frente.
+            do {
+                try await Task.sleep(for: .seconds(1.3))
+            } catch { return }
+            enfoqueCaminata = nil
+            guard revision == vm.itinerarioFocusTick, pantallaVisible, scenePhase == .active,
+                  !viajeActivo, !vm.calculandoItinerario, !cameraPosition.positionedByUser,
+                  !mostrarDrawer, !modoColocarMarcador, !mostrarBuscador, !mostrarLeyenda,
+                  !showReportarSheet, !showElegirEnMapa, !showRouteAlternatives,
+                  !routeDetailsPresented, !showBoardingConfirmation, !showTripSelection,
+                  vm.busSeleccionado == nil, vm.hojaNegocios == nil,
+                  let plan = vm.itinerario, let usuario = vm.userRealCoordinate else { return }
+            moverCamara(.rect(encuadreCaminataSubida(plan, desde: usuario, tamano: tamano)),
+                        duracion: 0.8)
+        }
+    }
+
+    /// La persona y su caminata hasta la subida. Parte del alcance del botón
+    /// de ubicación y solo se abre lo necesario para que el paradero quede a
+    /// la vista, en la franja libre entre la tarjeta y los controles.
+    private func encuadreCaminataSubida(_ plan: TransitItinerary, desde usuario: CLLocationCoordinate2D,
+                                        tamano: CGSize) -> MKMapRect {
+        let puntos = ([usuario] + plan.walkToBoard + [plan.board.coordinate]).map { MKMapPoint($0) }
+        let xs = puntos.map(\.x)
+        let ys = puntos.map(\.y)
+        let minX = xs.min() ?? 0, maxX = xs.max() ?? 0
+        let minY = ys.min() ?? 0, maxY = ys.max() ?? 0
+        // Alto entre ancho de la pantalla; si aún no se midió, un teléfono en vertical.
+        let proporcion = tamano.width > 0 && tamano.height > 0 ? Double(tamano.height / tamano.width) : 2.1
+        // Nunca más cerca que el botón de ubicación.
+        let alcance = MapaViewModel.regionDePersona(usuario, duranteViaje: true)
+        let anchoMinimo = alcance.span.longitudeDelta / 360 * MKMapSize.world.width
+        // La caminata ocupa como mucho tres cuartos del ancho y el 40 % del alto.
+        let ancho = max(anchoMinimo, (maxX - minX) / 0.75, (maxY - minY) / (0.40 * proporcion))
+        let alto = ancho * proporcion
+        // Su centro queda al 62 % del alto: bajo la tarjeta y sobre los controles.
+        return MKMapRect(x: (minX + maxX) / 2 - ancho / 2, y: (minY + maxY) / 2 - alto * 0.62,
+                         width: ancho, height: alto)
     }
 
     private func cancelarMarcador() {
