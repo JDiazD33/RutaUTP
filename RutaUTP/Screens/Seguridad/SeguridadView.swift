@@ -208,10 +208,10 @@ struct SeguridadView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
-        .sheet(item: $categoriaCercana) { categoria in
-            AyudaCercanaSheet(categoria: categoria, locationService: locationService)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
+        // Mapa a pantalla completa: cada lugar es una burbuja y su ficha
+        // aparece arriba al tocarla.
+        .fullScreenCover(item: $categoriaCercana) { categoria in
+            AyudaCercanaMapa(categoria: categoria, locationService: locationService)
         }
         .sheet(isPresented: $showConfigurarContacto) {
             ContactoEmergenciaSheet()

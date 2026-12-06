@@ -85,6 +85,16 @@ enum CategoriaAyudaCercana: String, CaseIterable, Identifiable {
     /// Comisarías y salud usan la búsqueda por categoría; bomberos, por texto.
     var buscaPorCategoria: Bool { self != .bomberos }
 
+    /// Los puntos de Apple de la misma categoría se ocultan: cada lugar
+    /// aparece una sola vez, como burbuja que se puede tocar.
+    var puntosDelMapa: PointOfInterestCategories {
+        switch self {
+        case .comisarias: return .excluding([.police])
+        case .salud: return .excluding([.hospital])
+        case .bomberos: return .excluding([.fireStation])
+        }
+    }
+
     /// Consultas de texto: sin filtro (compañías sin categoría) y con el
     /// filtro de estación de bomberos (las que Apple sí clasifica).
     var consultasTexto: [(texto: String, filtro: MKPointOfInterestFilter?)] {
@@ -114,14 +124,24 @@ enum CategoriaAyudaCercana: String, CaseIterable, Identifiable {
     }
 }
 
+/// Comisarías, salud o bomberos en un mapa a pantalla completa.
+///
 /// Búsqueda real de MapKit. El GPS es el mismo servicio compartido de la app;
 /// si no hay permiso/fix, se identifica expresamente la referencia utilizada.
-struct AyudaCercanaSheet: View {
+/// Cada lugar es una burbuja del mapa: al tocarla, su ficha aparece arriba con
+/// «Ir a esta zona». La flecha centra el mapa en la persona a media distancia.
+struct AyudaCercanaMapa: View {
     let categoria: CategoriaAyudaCercana
     let locationService: LocationServiceProtocol
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @EnvironmentObject private var router: AppRouter
     @Environment(\.accessibilityReduceMotion) private var reducirMovimiento
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .footnote) private var ladoCierre: CGFloat = 30
+    /// VoiceOver: la burbuja se elige en el mapa, que se lee al final; sin
+    /// mover el foco, la ficha aparecería arriba sin anunciarse.
+    @AccessibilityFocusState(for: .voiceOver) private var fichaEnfocada: Bool
     @State private var resultados: [MKMapItem] = []
     @State private var indiceSeleccionado: Int?
     @State private var buscando = true
@@ -133,6 +153,21 @@ struct AyudaCercanaSheet: View {
     @State private var camara: MapCameraPosition = .region(MKCoordinateRegion(
         center: TransporteApp.referenciaInicio,
         span: MKCoordinateSpan(latitudeDelta: 0.08, longitudeDelta: 0.08)))
+    /// Cámara a la vista: tocar una burbuja la centra sin acercar ni alejar.
+    @State private var camaraVisible: MapCamera?
+    @State private var tareaUbicacion: Task<Void, Never>?
+    @State private var avisoUbicacion: String?
+    @State private var altoPantalla: CGFloat = 0
+
+    /// Media distancia: el doble que el Mapa al centrar en la persona
+    /// (`MapaViewModel.regionDePersona`, 1,2 km). Se ve dónde estás y, a la
+    /// vez, varias burbujas alrededor.
+    static let distanciaMedia: CLLocationDistance = 2_500
+
+    private static func region(en centro: CLLocationCoordinate2D,
+                               metros: CLLocationDistance) -> MKCoordinateRegion {
+        MKCoordinateRegion(center: centro, latitudinalMeters: metros, longitudinalMeters: metros)
+    }
 
     private var referencia: String {
         if usaUbicacion { return L.t("Cerca de tu ubicación", "Near your location") }
@@ -142,54 +177,26 @@ struct AyudaCercanaSheet: View {
             : L.t("Desde tu sede", "From your workplace")
     }
 
-    var body: some View {
-        NavigationStack {
-            GeometryReader { espacio in
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(referencia)
-                        .font(.bodySm).foregroundStyle(Color.onSurfaceVariant)
-                        .padding(.horizontal, 20)
-                    mapa
-                        .frame(height: min(230, max(120, espacio.size.height * 0.36)))
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
-                        .padding(.horizontal, 20)
-                    listado
-                }
-                .padding(.top, 12)
-            }
-            .background(Color.appBackground)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if let lugarSeleccionado {
-                    destinoSeleccionado(lugarSeleccionado)
-                }
-            }
-            .navigationTitle(categoria.titulo)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(L.t("Cerrar", "Close")) { dismiss() }
-                }
-            }
-        }
-        .tint(Color.appAccent)
-        .seguirTemaForzado()
-        .task(id: revision) { await cargar() }
-        .onChange(of: indiceSeleccionado) { _, indice in
-            if let indice, resultados.indices.contains(indice) {
-                centrar(resultados[indice])
-            }
-        }
-        .onDisappear { busqueda?.cancel() }
-    }
-
     private var lugarSeleccionado: MKMapItem? {
         guard let indiceSeleccionado, resultados.indices.contains(indiceSeleccionado) else { return nil }
         return resultados[indiceSeleccionado]
     }
 
-    private var mapa: some View {
+    /// Con letra de accesibilidad, los datos se desplazan dentro de la ficha
+    /// para que el mapa no quede tapado.
+    private var limiteDatos: CGFloat { max(160, altoPantalla * 0.32) }
+
+    /// La ficha baja entera desde arriba, sin fundido, como la del micro en el
+    /// Mapa. Con Reducir movimiento solo se funde.
+    private var transicionFicha: AnyTransition {
+        reducirMovimiento ? .opacity : .move(edge: .top)
+    }
+
+    var body: some View {
         Map(position: $camara, selection: $indiceSeleccionado) {
-            if usaUbicacion { UserAnnotation() }
+            // El punto azul se ve siempre que haya permiso, también si la
+            // búsqueda tuvo que usar otra referencia.
+            UserAnnotation()
             ForEach(Array(resultados.enumerated()), id: \.offset) { indice, item in
                 Marker(item.name ?? categoria.titulo, systemImage: categoria.icono,
                        coordinate: item.placemark.coordinate)
@@ -197,48 +204,211 @@ struct AyudaCercanaSheet: View {
                     .tag(indice)
             }
         }
-    }
-
-    private var listado: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 10) {
-                if buscando {
-                    ProgressView(L.t("Buscando lugares…", "Finding places…"))
-                        .frame(maxWidth: .infinity).padding(.vertical, 20)
-                } else if let error {
-                    Text(error).font(.bodySm).foregroundStyle(Color.onSurfaceVariant)
-                    Button(L.t("Reintentar", "Retry")) { revision += 1 }
-                        .buttonStyle(.bordered)
-                } else if resultados.isEmpty {
-                    Text(L.t("No encontramos lugares de esta categoría cerca de la referencia.",
-                             "No places in this category were found near the reference location."))
-                        .font(.bodySm).foregroundStyle(Color.onSurfaceVariant)
-                    Button(L.t("Reintentar", "Retry")) { revision += 1 }
-                        .buttonStyle(.bordered)
-                } else {
-                    Text(L.t("Toca un lugar para verlo en el mapa", "Tap a place to view it on the map"))
-                        .font(.bodyXs).foregroundStyle(Color.onSurfaceVariant)
-                        .padding(.bottom, 2)
-                    ForEach(Array(resultados.enumerated()), id: \.offset) { indice, item in
-                        Button {
-                            AppHaptics.selection()
-                            if indiceSeleccionado == indice { centrar(item) }
-                            else { indiceSeleccionado = indice }
-                        } label: {
-                            ficha(item, seleccionada: indiceSeleccionado == indice)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(L.t("Ver ubicación en el mapa", "View location on map"))
-                        .accessibilityAddTraits(indiceSeleccionado == indice ? .isSelected : [])
-                    }
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 16)
+        .mapStyle(.standard(pointsOfInterest: categoria.puntosDelMapa))
+        .mapControls { MapCompass() }
+        .onMapCameraChange(frequency: .onEnd) { camaraVisible = $0.camera }
+        // VoiceOver: la cabecera, la ficha y la flecha van antes que las
+        // burbujas del mapa, que ocupa toda la pantalla.
+        .accessibilitySortPriority(-1)
+        .safeAreaInset(edge: .top, spacing: 0) { parteSuperior }
+        .overlay(alignment: .bottomTrailing) {
+            BotonMiUbicacion(tieneUbicacion: usaUbicacion) { centrarEnMi() }
+                .padding(.trailing, 16)
+                .padding(.bottom, 16)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { altoPantalla = $0 }
+        // Pantalla completa: el gesto de escape de VoiceOver cierra la ficha
+        // y, sin ficha, vuelve a Seguridad.
+        .accessibilityAction(.escape) {
+            if indiceSeleccionado != nil { indiceSeleccionado = nil } else { dismiss() }
+        }
+        .tint(Color.appAccent)
+        .seguirTemaForzado()
+        .task(id: revision) { await cargar() }
+        .onChange(of: indiceSeleccionado) { _, indice in
+            guard let indice, resultados.indices.contains(indice) else { return }
+            AppHaptics.selection()
+            centrar(resultados[indice])
+        }
+        .onDisappear {
+            busqueda?.cancel()
+            tareaUbicacion?.cancel()
         }
     }
 
-    private func ficha(_ item: MKMapItem, seleccionada: Bool) -> some View {
+    // MARK: - Arriba: cabecera, ficha y avisos
+
+    private var parteSuperior: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            cabecera
+            if let lugar = lugarSeleccionado {
+                fichaLugar(lugar)
+                    // Resuelve la disposición antes de animarla: el contenido
+                    // se mueve con la ficha en vez de colocarse por separado.
+                    .geometryGroup()
+                    // Baja por detrás de la cabecera, no por encima.
+                    .zIndex(-1)
+                    .transition(transicionFicha)
+                    .task(id: indiceSeleccionado) {
+                        fichaEnfocada = false
+                        guard await FocoAccesible.esperar() else { return }
+                        fichaEnfocada = true
+                    }
+            } else {
+                estado
+            }
+            if let avisoUbicacion {
+                avisoDeUbicacion(avisoUbicacion)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 8)
+        .animation(reducirMovimiento ? nil : .easeInOut(duration: 0.25), value: indiceSeleccionado)
+    }
+
+    private var cabecera: some View {
+        HStack(alignment: .top, spacing: 12) {
+            HStack(spacing: 10) {
+                Image(systemName: categoria.icono)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.appAccent)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(categoria.titulo)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.onSurface)
+                    Text(referencia)
+                        .font(.caption)
+                        .foregroundStyle(Color.onSurfaceVariant)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+
+            Spacer(minLength: 0)
+
+            Button { dismiss() } label: {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.onSurface)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .background(.regularMaterial, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L.t("Cerrar", "Close"))
+        }
+    }
+
+    /// Sin ficha abierta: búsqueda en curso, error, sin resultados o la pista.
+    @ViewBuilder
+    private var estado: some View {
+        if buscando {
+            aviso {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text(L.t("Buscando lugares…", "Finding places…"))
+                }
+            }
+        } else if let error {
+            aviso {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(error)
+                    botonReintentar
+                }
+            }
+        } else if resultados.isEmpty {
+            aviso {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L.t("No encontramos lugares de esta categoría cerca de la referencia.",
+                             "No places in this category were found near the reference location."))
+                    botonReintentar
+                }
+            }
+        } else {
+            aviso {
+                Label(L.t("Toca un lugar del mapa para ver sus datos",
+                          "Tap a place on the map to see its details"),
+                      systemImage: "hand.tap.fill")
+            }
+        }
+    }
+
+    private var botonReintentar: some View {
+        Button(L.t("Reintentar", "Retry")) { revision += 1 }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+    }
+
+    private func avisoDeUbicacion(_ texto: String) -> some View {
+        aviso {
+            VStack(alignment: .leading, spacing: 8) {
+                Label(texto, systemImage: "location.slash")
+                if !locationService.authorizationStatus.isAuthorized {
+                    Button(L.t("Abrir Ajustes", "Open Settings")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                }
+            }
+        }
+    }
+
+    private func aviso<Contenido: View>(@ViewBuilder _ contenido: () -> Contenido) -> some View {
+        contenido()
+            .font(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    // MARK: - Ficha del lugar
+
+    private func fichaLugar(_ item: MKMapItem) -> some View {
+        let forma = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 8) {
+                if dynamicTypeSize.isAccessibilitySize {
+                    ScrollView { datosLugar(item) }
+                        .frame(height: limiteDatos)
+                } else {
+                    datosLugar(item)
+                }
+                botonCerrarFicha
+            }
+            Button { irALaZona(item) } label: {
+                Label(L.t("Ir a esta zona", "Go to this area"),
+                      systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                    .font(.bodyMdMedium)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .foregroundStyle(Color.onPrimaryFill)
+                    .background(Color.primaryFill, in: RoundedRectangle(cornerRadius: 16))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(14)
+        // Mismo material que la ficha del micro: se lee sobre cualquier zona.
+        .background {
+            forma
+                .fill(.regularMaterial)
+                .shadow(color: .black.opacity(0.18), radius: 12, x: 0, y: 6)
+        }
+        .overlay {
+            forma
+                .strokeBorder(Color.outlineVariant.opacity(0.30), lineWidth: 0.5)
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func datosLugar(_ item: MKMapItem) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: categoria.icono)
@@ -250,6 +420,8 @@ struct AyudaCercanaSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.name ?? categoria.titulo)
                         .font(.bodyMdMedium).foregroundStyle(Color.onSurface)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($fichaEnfocada)
                     Text(distancia(item)).font(.bodyXs).foregroundStyle(Color.onSurfaceVariant)
                     // Misma regla que la guía del mapa: a un paso, mejor a pie.
                     // Solo desde la ubicación real, no desde la referencia.
@@ -260,10 +432,6 @@ struct AyudaCercanaSheet: View {
                             .foregroundStyle(Color.appAccent)
                     }
                 }
-                Spacer(minLength: 0)
-                Image(systemName: seleccionada ? "checkmark.circle.fill" : "map")
-                    .foregroundStyle(Color.appAccent)
-                    .accessibilityHidden(true)
             }
             dato(direccion(item), icono: "mappin")
             if let telefono = textoDisponible(item.phoneNumber) {
@@ -275,43 +443,31 @@ struct AyudaCercanaSheet: View {
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(seleccionada ? Color.primaryContainer.opacity(0.45) : Color.surfaceContainerLowest,
-                    in: RoundedRectangle(cornerRadius: 16))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(seleccionada ? Color.appAccent : .clear, lineWidth: 1.5)
+    }
+
+    private var botonCerrarFicha: some View {
+        // El área táctil mide 44 pt; el margen negativo deja el círculo visible
+        // alineado con el borde del contenido, como en la ficha del micro.
+        let margen = max(0, (44 - ladoCierre) / 2)
+        return Button { indiceSeleccionado = nil } label: {
+            Image(systemName: "xmark")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(Color.onSurfaceVariant)
+                .frame(width: ladoCierre, height: ladoCierre)
+                .background(Color.surfaceContainerHighest, in: Circle())
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
-        .contentShape(RoundedRectangle(cornerRadius: 16))
+        .buttonStyle(.plain)
+        .padding([.top, .trailing], -margen)
+        .accessibilityLabel(L.t("Cerrar ficha", "Close details"))
     }
 
     private func dato(_ texto: String, icono: String) -> some View {
         Label(texto, systemImage: icono)
             .font(.bodySm).foregroundStyle(Color.onSurfaceVariant)
             .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func destinoSeleccionado(_ item: MKMapItem) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(item.name ?? categoria.titulo)
-                .font(.bodySmMedium).foregroundStyle(Color.onSurface)
-                .lineLimit(2)
-            Button { irALaZona(item) } label: {
-                Label(L.t("Ir a esta zona", "Go to this area"), systemImage: "location.fill")
-                    .font(.bodyMdMedium)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .foregroundStyle(Color.onPrimaryFill)
-                    .background(Color.primaryFill, in: RoundedRectangle(cornerRadius: 16))
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.appSurface)
-        .overlay(alignment: .top) { Color.outlineVariant.opacity(0.45).frame(height: 1) }
     }
 
     private func textoDisponible(_ valor: String?) -> String? {
@@ -323,12 +479,53 @@ struct AyudaCercanaSheet: View {
         textoDisponible(item.placemark.title) ?? L.t("Dirección no disponible", "Address unavailable")
     }
 
-    private func centrar(_ item: MKMapItem) {
-        withAnimation(reducirMovimiento ? nil : .easeInOut(duration: 0.3)) {
-            camara = .region(MKCoordinateRegion(center: item.placemark.coordinate,
-                span: MKCoordinateSpan(latitudeDelta: 0.008, longitudeDelta: 0.008)))
+    // MARK: - Cámara
+
+    private func mover(a posicion: MapCameraPosition) {
+        withAnimation(reducirMovimiento ? nil : .easeInOut(duration: 0.35)) {
+            camara = posicion
         }
     }
+
+    /// Lleva la burbuja tocada al centro sin acercar ni alejar, para que la
+    /// ficha de arriba no la tape.
+    private func centrar(_ item: MKMapItem) {
+        let destino = item.placemark.coordinate
+        if let camaraVisible {
+            mover(a: .camera(MapCamera(centerCoordinate: destino, distance: camaraVisible.distance,
+                                       heading: camaraVisible.heading, pitch: camaraVisible.pitch)))
+        } else {
+            mover(a: .region(Self.region(en: destino, metros: Self.distanciaMedia)))
+        }
+    }
+
+    /// La flecha: centra en la persona a media distancia. Si los lugares se
+    /// buscaron desde otra referencia, al llegar la ubicación se buscan otra
+    /// vez alrededor de la persona.
+    private func centrarEnMi() {
+        guard tareaUbicacion == nil else { return }
+        avisoUbicacion = nil
+        tareaUbicacion = Task { @MainActor in
+            let lectura = await UbicacionPuntual.obtener(desde: locationService)
+            tareaUbicacion = nil
+            guard !Task.isCancelled else { return }
+            guard let lectura else {
+                avisoUbicacion = locationService.authorizationStatus.isAuthorized
+                    ? L.t("No recibimos señal GPS. Inténtalo de nuevo.", "No GPS signal received. Please try again.")
+                    : L.t("Activa Ubicación en Ajustes para ver dónde estás.",
+                          "Enable Location in Settings to see where you are.")
+                return
+            }
+            if usaUbicacion {
+                centro = lectura.coordinate
+                mover(a: .region(Self.region(en: centro, metros: Self.distanciaMedia)))
+            } else {
+                revision += 1
+            }
+        }
+    }
+
+    // MARK: - Búsqueda
 
     @MainActor
     private func cargar() async {
@@ -340,8 +537,8 @@ struct AyudaCercanaSheet: View {
         guard !Task.isCancelled else { return }
         usaUbicacion = ubicacion != nil
         centro = ubicacion?.coordinate ?? TransporteApp.referenciaInicio
-        camara = .region(MKCoordinateRegion(center: centro,
-            span: MKCoordinateSpan(latitudeDelta: 0.08, longitudeDelta: 0.08)))
+        // Cerca de la persona, a media distancia, mientras llegan los lugares.
+        mover(a: .region(Self.region(en: centro, metros: Self.distanciaMedia)))
         defer { busqueda = nil; buscando = false }
         var encontrados: [MKMapItem] = []
         var falloRed = false
@@ -380,7 +577,13 @@ struct AyudaCercanaSheet: View {
             if !repetido { unicos.append(item) }
         }
         resultados = unicos.sorted { metros($0) < metros($1) }
-        // Sin resultados no es un fallo de red: el listado muestra su aviso.
+        // La burbuja más cercana siempre a la vista: si queda más allá de la
+        // media distancia (pasa con bomberos), la cámara se abre lo justo sin
+        // mover el centro. El 2,6 deja margen para la burbuja en el borde.
+        if let cercano = resultados.first, metros(cercano) * 2.6 > Self.distanciaMedia {
+            mover(a: .region(Self.region(en: centro, metros: metros(cercano) * 2.6)))
+        }
+        // Sin resultados no es un fallo de red: el aviso de arriba lo explica.
         if resultados.isEmpty && falloRed {
             self.error = ConectividadService.shared.estado == .sinConexion
                 ? L.t("Sin conexión. Esta búsqueda usa Apple Maps y necesita internet.",
@@ -390,7 +593,7 @@ struct AyudaCercanaSheet: View {
         }
     }
 
-    /// Ejecuta una búsqueda cancelable al cerrar la hoja. MapKit lanza
+    /// Ejecuta una búsqueda cancelable al cerrar el mapa. MapKit lanza
     /// `placemarkNotFound` cuando no hay resultados: eso no es un fallo de red.
     @MainActor
     private func ejecutar(_ search: MKLocalSearch, en encontrados: inout [MKMapItem],
