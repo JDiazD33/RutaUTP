@@ -11,7 +11,7 @@ import MapKit
 
 struct SeguridadView: View {
     /// La misma instancia que Mapa y el rastreo; el valor por defecto es para previews.
-    var locationService: LocationServiceProtocol = LocationService()
+    let locationService: LocationServiceProtocol
     @EnvironmentObject private var router: AppRouter
 
     @State private var showReportarSheet = false
@@ -43,6 +43,10 @@ struct SeguridadView: View {
     @State private var revisionCatalogo = 0
     @State private var cargandoParaderos = false
     @State private var ultimaCargaIntentada: ClaveCargaParaderos?
+
+    init(locationService: LocationServiceProtocol? = nil) {
+        self.locationService = locationService ?? LocationService()
+    }
 
     private struct ClaveCargaParaderos: Equatable {
         let latitude: Double
