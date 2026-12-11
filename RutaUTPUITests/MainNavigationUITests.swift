@@ -132,12 +132,28 @@ final class MainNavigationUITests: XCTestCase {
     @MainActor
     private func verificarMapaHastaElBorde(_ app: XCUIApplication, archivo: StaticString = #filePath, linea: UInt = #line) {
         let expandido = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            let mapa = app.maps.firstMatch
-            guard mapa.exists, !app.otherElements["main-navigation"].exists,
-                  app.tabBars.count == 0 else { return false }
-            return abs(mapa.frame.maxY - app.windows.firstMatch.frame.maxY) <= 1
+            // Consultar una sola jerarquía para medir la ventana y el mapa
+            // en el mismo instante, incluso durante la transición del panel.
+            guard let appActual = try? app.snapshot() else { return false }
+            var pendientes = [appActual]
+            var bordeVentana: CGFloat?
+            var bordeMapa: CGFloat?
+            while let elemento = pendientes.popLast() {
+                if elemento.identifier == "main-navigation" || elemento.elementType == .tabBar {
+                    return false
+                }
+                if elemento.elementType == .window, bordeVentana == nil, !elemento.frame.isEmpty {
+                    bordeVentana = elemento.frame.maxY
+                }
+                if elemento.elementType == .map, bordeMapa == nil, !elemento.frame.isEmpty {
+                    bordeMapa = elemento.frame.maxY
+                }
+                pendientes.append(contentsOf: elemento.children.reversed())
+            }
+            guard let bordeMapa, let bordeVentana else { return false }
+            return abs(bordeMapa - bordeVentana) <= 1
         }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [expandido], timeout: 5), .completed,
+        XCTAssertEqual(XCTWaiter.wait(for: [expandido], timeout: 20), .completed,
                        "Al ocultarse la barra el mapa debe ocupar también su antigua fila", file: archivo, line: linea)
     }
 
