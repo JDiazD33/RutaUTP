@@ -483,6 +483,9 @@ final class MapaViewModel: NSObject, MKLocalSearchCompleterDelegate {
     /// panel conserva sus tarjetas y los buses no saltan a posiciones nuevas
     /// durante la entrada a la pestaña.
     private func pausarSimulacionBuses() {
+        // Una consulta pendiente aún no tiene resultados que reutilizar.
+        // Liberar su ancla permite volver a pedir el mismo punto al regresar.
+        if lineasTask != nil { invalidarConsultaLineas() }
         simulacionBusesIniciada = false
         busSimulationTask?.cancel()
         busSimulationTask = nil
