@@ -23,6 +23,10 @@ struct DatosPersonalesSheet: View {
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
     private var correoUTP: String? { empresa == .utp ? cuenta.correoUTP : nil }
 
+    init(empresa: TematicaEmpresa) {
+        self.empresa = empresa
+    }
+
     var body: some View {
         NavigationStack {
             List {
