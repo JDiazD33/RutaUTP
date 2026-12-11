@@ -70,17 +70,24 @@ struct MQTTConfiguration {
         )
     }
 
+    /// Ensayo deliberado desde devicectl: cuenta lectora efímera, sin persistir
+    /// servidor/secretos ni recuperar la configuración habitual si falta algo.
+    static var isReadOnlyTrial: Bool {
+        ProcessInfo.processInfo.environment["RUTAUTP_S10_TRIAL"] != nil
+    }
+
     static func contributionFromEnvironment() -> MQTTConfiguration? {
         contributionFrom(environment: ProcessInfo.processInfo.environment,
                          defaults: .standard, bundle: .main, credentialStore: MQTTKeychainStore())
     }
 
-    /// La cuenta lectora no reemplaza la cuenta propia del teléfono.
+    /// El lector de presentación no reemplaza la cuenta propia del teléfono.
     /// Reutilizar únicamente la credencial habitual del MISMO endpoint: no
     /// enviar ubicaciones con el lector ni a un destino anterior diferente.
     static func contributionFrom(environment: [String: String], defaults: UserDefaults,
                                  bundle: Bundle? = nil, credentialStore: MQTTCredentialStoring) -> MQTTConfiguration? {
-        guard let receiver = from(environment: environment, defaults: defaults,
+        guard environment["RUTAUTP_S10_TRIAL"] == nil,
+              let receiver = from(environment: environment, defaults: defaults,
                                   bundle: bundle, credentialStore: credentialStore) else { return nil }
         guard receiver.isReadOnly else { return receiver }
         let endpoint = "\(receiver.useTLS ? "mqtts" : "mqtt")://\(receiver.host.lowercased()):\(receiver.port)"
@@ -108,6 +115,17 @@ struct MQTTConfiguration {
                                  useTLS: receiver.useTLS, trustedCACertificates: receiver.trustedCACertificates)
     }
 
+    /// Solo cantidades y tiempos del ensayo; nunca payloads o credenciales.
+    static func trialLog(_ event: String, _ counts: [String: Int]) {
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["RUTAUTP_S10_TRIAL"] == "1"
+            || environment["RUTAUTP_PRESENTATION_DIAGNOSTICS"] == "1" else { return }
+        let body: [String: Any] = ["event": event, "counts": counts,
+            "wall": Date().timeIntervalSince1970, "uptime": ProcessInfo.processInfo.systemUptime]
+        if let data = try? JSONSerialization.data(withJSONObject: body, options: [.sortedKeys]),
+           let line = String(data: data, encoding: .utf8) { print("[S10] " + line) }
+    }
+
     /// Variante que recibe el entorno ya resuelto.
     ///
     /// Permite probar el análisis de variables, el orden de precedencia y el
@@ -119,6 +137,16 @@ struct MQTTConfiguration {
         bundle: Bundle? = nil,
         credentialStore: MQTTCredentialStoring? = nil
     ) -> MQTTConfiguration? {
+        if let trial = environment["RUTAUTP_S10_TRIAL"] {
+            guard trial == "1",
+                  ["MQTT_HOST", "MQTT_PORT", "MQTT_TLS", "MQTT_USERNAME", "MQTT_PASSWORD"]
+                    .allSatisfy({ !(environment[$0] ?? "").isEmpty }),
+                  ["0", "1"].contains(environment["MQTT_TLS"] ?? "") else { return nil }
+            var ephemeral = environment
+            ephemeral.removeValue(forKey: "RUTAUTP_S10_TRIAL")
+            ephemeral.removeValue(forKey: "MQTT_PRESENTATION_MODE")
+            return from(environment: ephemeral)
+        }
         // Aprovisionamiento explícito una sola vez; nunca guardar secretos en
         // preferencias. La selección lectora pertenece a endpoint + cuenta.
         let presentation = environment["MQTT_PRESENTATION_MODE"]

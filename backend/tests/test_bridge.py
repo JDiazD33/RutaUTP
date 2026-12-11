@@ -483,6 +483,7 @@ class TestRepresentabilidadNumerica:
             config,
             database_path="",
             health_file="",
+            simulation_ingress_enabled=False,
             max_message_bytes=8192,
             max_messages_per_minute=1,
             max_messages_per_minute_global=1,
@@ -598,6 +599,9 @@ def _bridge_para_prelectura(config, feed, publisher):
         config,
         database_path="",
         health_file="",
+        simulation_ingress_enabled=False,
+        simulation_occupancy_enabled=False,
+        simulation_control_path="",
         vehicle_position_schema_version=1,
         max_message_bytes=8192,
         max_messages_per_minute=1,
@@ -647,6 +651,7 @@ def _comprobar_rechazo_prelectura_y_recuperacion(
     assert detail == rejected.detail
     assert at == NOW
     assert source.origin.value == "observed"
+    assert source.run_id is None
     assert source.principal == "device-001"
 
     valid = payload_for(sample_route)

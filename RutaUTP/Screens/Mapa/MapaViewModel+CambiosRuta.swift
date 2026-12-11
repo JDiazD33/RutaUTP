@@ -30,7 +30,8 @@ extension MapaViewModel {
     /// Sin ruta ni viaje se muestran todos los avisos vigentes, con un tope
     /// para que una jornada con muchos reportes no cubra el mapa. Un cierre
     /// deja un aviso por cada línea que lo recorre: el tope cuenta líneas, no
-    /// lugares, y deja sitio a varios cierres a la vez.
+    /// lugares, y deja sitio a varios cierres a la vez. Es el mismo máximo de
+    /// incidencias simuladas del backend, para que la presentación se vea entera.
     static let maximoCambiosSinRuta = 100
 
     /// Dos avisos del mismo motivo a esta distancia se dibujan uno sobre otro.

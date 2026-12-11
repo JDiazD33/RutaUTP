@@ -39,7 +39,10 @@ final class AppRouter: ObservableObject {
     #endif
 
     @Published var currentScreen: AppScreen = {
-        if MQTTConfiguration.fromEnvironment()?.isReadOnly == true {
+        // El lector efímero de S10 arranca directamente en el flujo medido.
+        // Exigir configuración completa evita abrir una demo por un ensayo mal configurado.
+        if let configuration = MQTTConfiguration.fromEnvironment(),
+           MQTTConfiguration.isReadOnlyTrial || configuration.isReadOnly {
             return .mapaPrincipal
         }
         #if DEBUG
@@ -76,3 +79,4 @@ final class AppRouter: ObservableObject {
         navigate(to: .mapaPrincipal)
     }
 }
+

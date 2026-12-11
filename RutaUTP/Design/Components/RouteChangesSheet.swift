@@ -892,33 +892,36 @@ struct RouteChangesSheet: View {
                     }
                     Text(alert.detalleVigencia)
                         .font(.caption).foregroundStyle(.secondary)
-                    Button(L.t("Ver lugar y confirmar", "View location and confirm")) {
-                        guard rutaDisponible, !service.sending else { return }
-                        referenciaMapa.cancelar(limpiar: true)
-                        errorReferencia = false
-                        routeID = alert.routeId
-                        reason = alert.reason
-                        place = alert.place
-                        // Confirmar repite también el tramo y la vía del aviso.
-                        via = alert.via ?? ""
-                        // Nunca repite la calle nueva: solo cuenta la grabada a bordo.
-                        trazoGrabado = []
-                        marcandoVia = false
-                        puntoVia = nil
-                        endPoint = alert.coordenadaFin
-                        editandoFin = false
-                        let coordinate = CLLocationCoordinate2D(latitude: alert.lat, longitude: alert.lon)
-                        point = coordinate
-                        puntoEditadoAMano = true
-                        camera = .region(Self.vecindad(alrededorDe: coordinate))
-                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-                            scroll.scrollTo("report-form", anchor: .top)
+                    // Una incidencia simulada no se confirma: crearía un reporte real.
+                    if !alert.esSimulado {
+                        Button(L.t("Ver lugar y confirmar", "View location and confirm")) {
+                            guard rutaDisponible, !service.sending else { return }
+                            referenciaMapa.cancelar(limpiar: true)
+                            errorReferencia = false
+                            routeID = alert.routeId
+                            reason = alert.reason
+                            place = alert.place
+                            // Confirmar repite también el tramo y la vía del aviso.
+                            via = alert.via ?? ""
+                            // Nunca repite la calle nueva: solo cuenta la grabada a bordo.
+                            trazoGrabado = []
+                            marcandoVia = false
+                            puntoVia = nil
+                            endPoint = alert.coordenadaFin
+                            editandoFin = false
+                            let coordinate = CLLocationCoordinate2D(latitude: alert.lat, longitude: alert.lon)
+                            point = coordinate
+                            puntoEditadoAMano = true
+                            camera = .region(Self.vecindad(alrededorDe: coordinate))
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                                scroll.scrollTo("report-form", anchor: .top)
+                            }
                         }
+                        .buttonStyle(.bordered)
+                        .font(.subheadline)
+                        .frame(minHeight: 44)
+                        .disabled(!rutaDisponible || service.sending)
                     }
-                    .buttonStyle(.bordered)
-                    .font(.subheadline)
-                    .frame(minHeight: 44)
-                    .disabled(!rutaDisponible || service.sending)
                     if !rutaDisponible {
                         Text(L.t("Esta ruta no está disponible en el catálogo actual.",
                                  "This route isn't available in the current catalog."))

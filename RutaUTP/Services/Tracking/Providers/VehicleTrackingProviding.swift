@@ -17,7 +17,7 @@ import Foundation
 protocol VehicleTrackingProviding: AnyObject {
     /// Transporte; la procedencia de cada dato pertenece a `VehiclePosition.dataOrigin`.
     var source: VehicleTrackingSource { get }
-    /// Una cuenta de solo lectura puede seguir recibiendo al cambiar
+    /// Una cuenta lectora de presentación puede seguir recibiendo al cambiar
     /// pestaña; el ciclo de vida de la app sigue controlando el transporte.
     var keepsConnectionWhileMapHidden: Bool { get }
 
@@ -36,8 +36,8 @@ protocol VehicleTrackingProviding: AnyObject {
     /// Útil para acceso puntual sin colgarse a un stream.
     var currentPositions: [VehiclePosition] { get }
 
-    /// Actualizar antes de presentar para descartar posiciones que hayan
-    /// caducado desde la última entrega de AsyncStream.
+    /// Revalidar autoridad justo antes de presentar. Evita aplicar el valor ya
+    /// entregado por AsyncStream si entretanto llegó una revocación o caducidad.
     func positionsForPresentation() -> [VehiclePosition]
 }
 

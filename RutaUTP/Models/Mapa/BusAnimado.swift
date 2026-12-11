@@ -45,10 +45,19 @@ struct BusAnimado: Identifiable, Equatable {
     /// MQTT no trae geometría propia: la posición la fija cada mensaje.
     var fuente: VehicleTrackingSource = .simulated
     var dataOrigin: VehicleDataOrigin = .simulated
+    var simulationRunId: String? = nil
+    var controlRevision: UInt64? = nil
     var backendVehicleID: String? = nil
+    var scenarioOccupancy: VehicleScenarioOccupancy? = nil
+
+    var displayedScenarioOccupancy: BusOccupancyState? {
+        guard fuente == .real, dataOrigin == .simulated, let scenarioOccupancy else { return nil }
+        return BusOccupancyState(rawValue: scenarioOccupancy.rawValue)
+    }
 
     var presentationIdentity: VehiclePresentationIdentity {
-        VehiclePresentationIdentity(id: id, routeId: rutaId, dataOrigin: dataOrigin)
+        VehiclePresentationIdentity(id: id, routeId: rutaId, dataOrigin: dataOrigin,
+            simulationRunId: simulationRunId, controlRevision: controlRevision)
     }
 
     var occupancyVehicleID: String? {
@@ -96,6 +105,7 @@ struct BusAnimado: Identifiable, Equatable {
         lhs.empresa == rhs.empresa && lhs.tipo == rhs.tipo && lhs.variante == rhs.variante &&
         lhs.minutosLlegada == rhs.minutosLlegada && lhs.colorDeRuta == rhs.colorDeRuta &&
         lhs.fuente == rhs.fuente && lhs.dataOrigin == rhs.dataOrigin &&
-        lhs.backendVehicleID == rhs.backendVehicleID
+        lhs.simulationRunId == rhs.simulationRunId && lhs.controlRevision == rhs.controlRevision &&
+        lhs.backendVehicleID == rhs.backendVehicleID && lhs.scenarioOccupancy == rhs.scenarioOccupancy
     }
 }

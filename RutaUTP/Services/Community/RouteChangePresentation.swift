@@ -83,8 +83,15 @@ extension RouteChangeAlert {
         return L.f("Ahora va por {0}", "Now runs along {0}", [via])
     }
 
+    /// Incidencia generada por la presentación, no por la comunidad.
+    var esSimulado: Bool { simulated == true }
+
     /// Las obras duran hasta el día siguiente: la hora sola sería ambigua.
+    /// Una incidencia simulada no tiene cuentas ni vigencia real que mostrar.
     var detalleVigencia: String {
+        if esSimulado {
+            return L.t("Incidencia simulada para la presentación", "Simulated incident for the presentation")
+        }
         let fecha = Date(timeIntervalSince1970: expiresAt)
         let estilo = Calendar.current.isDateInToday(fecha)
             ? Date.FormatStyle(date: .omitted, time: .shortened)

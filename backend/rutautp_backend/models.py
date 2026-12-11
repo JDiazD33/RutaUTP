@@ -4,11 +4,11 @@ Ambos contratos están copiados de los tipos Swift que ya existen, y esa
 correspondencia es la parte más importante de este archivo:
 
 - Entrada: `PassengerObservationPayload` (MQTTObservationPublisher.swift)
-- Salida:  `VehiclePositionWire` (VehicleTrackingReception.swift)
+- Salida:  `VehiclePositionMessage` (MQTTTrackingProvider.swift)
 
 Una clave obligatoria ausente o con otro nombre impide decodificar. La salida
-legada conserva sus ocho claves. La salida v2 añade la versión y la procedencia
-que el cliente valida antes de presentar una posición.
+legada conserva sus ocho claves; la salida v2 añade procedencia que S07 deberá
+validar explícitamente (el lector anterior ignora las claves adicionales).
 """
 
 from __future__ import annotations
@@ -19,22 +19,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-
-class DataOrigin(str, Enum):
-    OBSERVED = "observed"
-    UNKNOWN = "unknown"
-
-
-@dataclass(frozen=True)
-class SourceContext:
-    """Procedencia establecida por el puente a partir del tópico MQTT."""
-
-    origin: DataOrigin
-    principal: str | None = None
-
-
-OBSERVED_SOURCE = SourceContext(DataOrigin.OBSERVED)
-UNKNOWN_SOURCE = SourceContext(DataOrigin.UNKNOWN)
+from .simulation_models import DataOrigin, SourceContext
 
 SCHEMA_VERSION = 1
 
@@ -70,6 +55,7 @@ class RejectReason(str, Enum):
     DUPLICATE = "duplicate"
     SESSION_MISMATCH = "session_mismatch"
     SOURCE_NOT_AUTHORIZED = "source_not_authorized"
+    SIMULATION_UNAVAILABLE = "simulation_unavailable"
 
     #: El servicio, en conjunto, supera su techo de mensajes por minuto. Es
     #: distinto de `RATE_LIMITED`: aquel aísla un principal MQTT autenticado;
@@ -172,17 +158,36 @@ class EstimatedVehicle:
     sample_count: int = 0
     last_published_at: float = 0.0
 
-    def to_vehicle_position_v2(self, source: SourceContext) -> dict[str, Any]:
+    def to_vehicle_position_v2(
+        self, source: SourceContext, control_revision: int | None = None,
+    ) -> dict[str, Any]:
         """Procedencia derivada por el backend, sin renovar el timestamp."""
-        if source.origin is not DataOrigin.OBSERVED:
+        if source.origin is DataOrigin.SIMULATED:
+            if type(control_revision) is not int or not 1 <= control_revision <= 2**53 - 1:
+                raise ValueError("una posición sintética requiere controlRevision vigente")
+            if not self.vehicle_id.startswith(f"sim:{source.run_id}:"):
+                raise ValueError("vehicleId sintético fuera de su run")
+        elif source.origin is not DataOrigin.OBSERVED or control_revision is not None:
             raise ValueError("procedencia v2 inconsistente")
-        return {**self.to_vehicle_position(), "schemaVersion": 2, "dataOrigin": source.origin.value}
+        return {
+            **self.to_vehicle_position(), "schemaVersion": 2,
+            "dataOrigin": source.origin.value, "simulationRunId": source.run_id,
+            "controlRevision": control_revision,
+        }
+
+    def to_vehicle_position_v3(
+        self, source: SourceContext, control_revision: int,
+    ) -> dict[str, Any]:
+        from .simulation_occupancy import SCRIPT_VERSION, scenario_occupancy
+        state = scenario_occupancy(source, self.vehicle_id, self.timestamp)
+        return {**self.to_vehicle_position_v2(source, control_revision), "schemaVersion": 3,
+                "scenarioOccupancy": state, "occupancyScriptVersion": SCRIPT_VERSION}
 
     def to_vehicle_position(self) -> dict[str, Any]:
         """Carga útil que consume la app.
 
         Las claves y el orden de los tipos son exactamente los de
-        `VehiclePositionWire`. `timestamp` es el de la observación, no el de
+        `VehiclePositionMessage`. `timestamp` es el de la observación, no el de
         publicación: si se refrescara al publicar, un vehículo que dejó de
         transmitir seguiría pareciendo vivo y nunca se podaría del mapa.
 

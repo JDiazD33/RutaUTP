@@ -1,12 +1,14 @@
 import json
 import math
+from pathlib import Path
 
 import pytest
 
+from rutautp_backend.desvios import desvios_por_ruta
 from rutautp_backend.geo import haversine_m, match_point_to_polyline
 from rutautp_backend.route_changes import (
-    DEFAULT_QUORUM, MAX_VOTES_PER_PRINCIPAL, RouteChanges, SNAPSHOT_TOPIC, TTL,
-    decode_polyline, encode_polyline,
+    DEFAULT_QUORUM, MAX_VOTES_PER_PRINCIPAL, RouteChanges, SIMULATED_TTL_S, SNAPSHOT_TOPIC, TTL,
+    decode_polyline, encode_polyline, load_simulated,
 )
 
 NOW = 1_790_000_000
@@ -409,3 +411,100 @@ def test_implausible_path_is_rejected_and_uses_the_quota(feed, sample_route, kin
     assert receipt["accepted"] is False and receipt["code"] == "invalid_path"
     assert service.groups == []
     assert send(service, sample_route, now=NOW + 1)[1]["code"] == "rate_limit"
+
+
+PRESENTATION_INCIDENTS = Path(__file__).resolve().parents[1] / "simulation" / "incidencias-presentacion.json"
+
+
+def write_simulated(tmp_path, *alerts):
+    path = tmp_path / "incidencias.json"
+    path.write_text(json.dumps({"schemaVersion": 1, "alerts": list(alerts)}), encoding="utf-8")
+    return path
+
+
+def simulated_item(route, **updates):
+    lat, lon = route.shape[len(route.shape) // 2]
+    item = dict(id="obras-prueba", routeId=route.route_id, reason="works", lat=lat, lon=lon,
+                place="Av. de prueba")
+    item.update(updates)
+    return item
+
+
+def test_simulated_incidents_are_published_marked_and_renewed(feed, sample_route, tmp_path):
+    end = rejoin_point(sample_route)
+    path, _ = detour(sample_route, end, 150)
+    alerts = load_simulated(write_simulated(
+        tmp_path, simulated_item(sample_route),
+        simulated_item(sample_route, id="desvio-prueba", reason="detour", endLat=end[0], endLon=end[1],
+                       via="Av. Paralela", path=encode_polyline(path))), feed)
+    assert [a["id"] for a in alerts] == ["sim-obras-prueba", "sim-desvio-prueba"]
+    service = RouteChanges(feed, simulated=alerts)
+    for now in (NOW, NOW + 3600):
+        published = service.snapshot(now)["alerts"]
+        assert len(published) == 2
+        assert all(a["simulated"] is True and a["confirmations"] == DEFAULT_QUORUM
+                   and a["expiresAt"] == now + SIMULATED_TTL_S for a in published)
+    assert published[1]["path"] == encode_polyline(path)
+    assert service.confirmed_for_push(NOW) == []
+
+
+@pytest.mark.parametrize("updates", [dict(routeId="missing"), dict(reason="fake"), dict(lat=0, lon=0),
+    dict(place="x"), dict(id="Con Mayúsculas"), dict(lat=True), dict(via="ab"),
+    dict(afterS=-1), dict(afterS=True), dict(afterS=1.5), dict(afterS=3601),
+    dict(reason="traffic", endLat=0.0, endLon=0.0, path="??")])
+def test_invalid_simulated_incidents_are_dropped(feed, sample_route, tmp_path, updates):
+    assert load_simulated(write_simulated(tmp_path, simulated_item(sample_route, **updates)), feed) == []
+
+
+@pytest.mark.parametrize("content", [None, "{", "[]", json.dumps({"schemaVersion": 2, "alerts": []})])
+def test_unreadable_simulated_file_publishes_nothing(feed, tmp_path, content):
+    path = tmp_path / "incidencias.json"
+    if content is not None:
+        path.write_text(content, encoding="utf-8")
+    assert load_simulated(path, feed) == []
+
+
+def test_presentation_incidents_stay_valid_with_the_feed(feed):
+    # Las del arranque (obra de Nicolás de Piérola, MPT, noviembre de 2026, y
+    # sus desvíos en los dos sentidos; el de bajada lo reporta la M-34 «A» y lo
+    # comparten las líneas de su tramo, el de subida sigue a los micros de hoy)
+    # salen con su calle nueva. Los reportes en vivo, obras reales de otras
+    # zonas, aparecen después, escalonados; una obra sin desvío oficial no lleva
+    # calle nueva, y un desvío sí.
+    items = json.loads(PRESENTATION_INCIDENTS.read_text(encoding="utf-8"))["alerts"]
+    alerts = load_simulated(PRESENTATION_INCIDENTS, feed)
+    assert len(alerts) == len(items)
+    reales = [a for a in alerts if "afterS" not in a]
+    en_vivo = [a for a in alerts if "afterS" in a]
+    assert {a["reason"] for a in reales} == {"works", "detour"}
+    assert all("path" in a for a in reales if a["reason"] == "detour")
+    m34 = next(a for a in reales if a["id"] == "sim-desvio-m34a")
+    assert sum(a.get("path") == m34["path"] for a in reales) > 1
+    # Una línea que baja desviada también sube desviada: sin su aviso de subida
+    # el mapa la dibujaría por el cruce cerrado.
+    bajan = {a["routeId"] for a in reales if a.get("path") == m34["path"]}
+    suben = {a["routeId"] for a in reales if a["id"].startswith("sim-desvio-pierola-")}
+    assert bajan <= suben
+    assert en_vivo and all(a["id"].startswith("sim-vivo-") for a in en_vivo)
+    assert all("path" in a for a in en_vivo if a["reason"] == "detour")
+    # Las líneas de un mismo reporte aparecen a la vez.
+    demoras = {}
+    for alert in en_vivo:
+        demoras.setdefault(alert["id"].rsplit("-", 1)[0], set()).add(alert["afterS"])
+    assert len(demoras) > 1 and all(len(d) == 1 for d in demoras.values())
+    # Cada calle nueva, también la de un cierre u obra, es un recorrido válido
+    # para los micros simulados de su línea.
+    desvios = desvios_por_ruta(alerts, feed)
+    assert ({d.alert_id for ds in desvios.values() for d in ds}
+            == {a["id"] for a in alerts if "path" in a})
+
+
+def test_delayed_simulated_incidents_appear_after_their_delay(feed, sample_route, tmp_path):
+    alerts = load_simulated(write_simulated(
+        tmp_path, simulated_item(sample_route), simulated_item(sample_route, id="vivo-prueba", afterS=60)), feed)
+    service = RouteChanges(feed, simulated=alerts)
+    assert [a["id"] for a in service.snapshot(NOW)["alerts"]] == ["sim-obras-prueba"]
+    assert [a["id"] for a in service.snapshot(NOW + 59)["alerts"]] == ["sim-obras-prueba"]
+    published = service.snapshot(NOW + 60)["alerts"]
+    assert [a["id"] for a in published] == ["sim-obras-prueba", "sim-vivo-prueba"]
+    assert all("afterS" not in a for a in published)

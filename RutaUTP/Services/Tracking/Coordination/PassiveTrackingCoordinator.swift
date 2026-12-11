@@ -232,7 +232,8 @@ let isForcedOnboardForMQTTTest =
         tripOccupancy: OccupancyService? = nil,
         detectionClock: @escaping () -> TimeInterval = { Date().timeIntervalSince1970 },
         configurationProvider: () -> MQTTConfiguration? = MQTTConfiguration.contributionFromEnvironment,
-        preserveStoredConsentWhenUnconfigured: Bool = MQTTConfiguration.fromEnvironment()?.isReadOnly == true
+        preserveStoredConsentWhenUnconfigured: Bool = MQTTConfiguration.isReadOnlyTrial
+            || MQTTConfiguration.fromEnvironment()?.isReadOnly == true
     ) {
         self.ubicacionEnVivo = UbicacionEnVivo(gps: locationService)
         self.locationService = locationService
@@ -280,6 +281,9 @@ let isForcedOnboardForMQTTTest =
                 self?.observationPublisherState = newState
             }
         refreshObservationPublisherState()
+        MQTTConfiguration.trialLog("contributionConfiguration", [
+            "configured": isPublisherConfigured ? 1 : 0, "enabled": isEnabled ? 1 : 0
+        ])
     }
 
     func startIfConsented() async {

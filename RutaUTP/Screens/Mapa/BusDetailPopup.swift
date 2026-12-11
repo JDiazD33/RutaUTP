@@ -165,7 +165,12 @@ struct BusDetailPopup: View {
 
     @ViewBuilder
     private var filaOcupacion: some View {
-        if let vehicleID = bus.occupancyVehicleID {
+        if let ocupacion = bus.displayedScenarioOccupancy {
+            BusDetailRow(
+                titulo: L.t("Ocupación", "Occupancy"), simbolo: "person.2.fill",
+                valor: ocupacion.title, tinte: ocupacion == .full ? .appError : .onSurface
+            )
+        } else if let vehicleID = bus.occupancyVehicleID {
             BusOccupancyPanel(vehicleID: vehicleID)
                 .id(bus.presentationIdentity)
         } else {

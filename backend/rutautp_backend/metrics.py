@@ -14,7 +14,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
-from .models import RejectReason, SourceContext, UNKNOWN_SOURCE
+from .models import RejectReason
+from .simulation_models import DataOrigin, SourceContext, UNKNOWN_SOURCE
 
 logger = logging.getLogger(__name__)
 
@@ -29,24 +30,34 @@ class Metrics:
     publish_attempts: int = 0
     publish_failures: int = 0
     internal_errors: int = 0
+    simulation_control_busy_rejections: int = 0
     vehicles_created: int = 0
     vehicles_expired: int = 0
     rejected: Counter[str] = field(default_factory=Counter)
     by_origin: dict[str, dict] = field(default_factory=dict)
+    by_run: dict[str, dict] = field(default_factory=dict)
+    evicted_run_scopes: int = 0
 
     def _record(self, name: str, source: SourceContext, count: int = 1,
                 *, at: float | None = None, reason: str | None = None) -> None:
-        bucket = self.by_origin.setdefault(source.origin.value, {})
-        bucket[name] = bucket.get(name, 0) + count
-        if at is not None:
-            bucket['lastAcceptedAt'] = max(bucket.get('lastAcceptedAt', at), at)
-        if reason is not None:
-            reasons = bucket.setdefault('reasons', {})
-            reasons[reason] = reasons.get(reason, 0) + count
+        buckets = [self.by_origin.setdefault(source.origin.value, {})]
+        if source.origin is DataOrigin.SIMULATED:
+            if source.run_id not in self.by_run and len(self.by_run) >= 32:
+                del self.by_run[next(iter(self.by_run))]
+                self.evicted_run_scopes += 1
+            buckets.append(self.by_run.setdefault(source.run_id, {}))
+        for bucket in buckets:
+            bucket[name] = bucket.get(name, 0) + count
+            if at is not None:
+                bucket['lastAcceptedAt'] = max(bucket.get('lastAcceptedAt', at), at)
+            if reason is not None:
+                reasons = bucket.setdefault('reasons', {})
+                reasons[reason] = reasons.get(reason, 0) + count
 
     def provenance_snapshot(self) -> dict[str, Any]:
         # Copia aislada: health/status no puede modificar los contadores vivos.
-        return json.loads(json.dumps({'byOrigin': self.by_origin}))
+        return json.loads(json.dumps({'byOrigin': self.by_origin, 'byRun': self.by_run,
+            'retainedRunScopes': 32, 'evictedRunScopes': self.evicted_run_scopes}))
 
     def record_received(self) -> None:
         self.received += 1
@@ -100,6 +111,7 @@ class Metrics:
             "published": self.published,
             "publishFailures": self.publish_failures,
             "internalErrors": self.internal_errors,
+            "simulationControlBusyRejections": self.simulation_control_busy_rejections,
             "vehiclesCreated": self.vehicles_created,
             "vehiclesExpired": self.vehicles_expired,
             "reasons": dict(self.rejected.most_common()),

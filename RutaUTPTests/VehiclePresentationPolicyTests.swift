@@ -4,9 +4,11 @@ import XCTest
 /// Política pura: relojes y posiciones en memoria, sin app ni red.
 final class VehiclePresentationPolicyTests: XCTestCase {
     private func position(_ id: String = "bus", route: String = "route",
-                          origin: VehicleDataOrigin = .observed, speed: Double = 0) -> VehiclePosition {
+                          origin: VehicleDataOrigin = .simulated, run: String? = "run-a",
+                          revision: UInt64? = 1, speed: Double = 0) -> VehiclePosition {
         VehiclePosition(id: id, linea: "T", routeId: route, lat: -8.1, lon: -79,
-            heading: 90, speed: speed, timestamp: 1000, dataOrigin: origin)
+            heading: 90, speed: speed, timestamp: 1000, dataOrigin: origin,
+            simulationRunId: run, controlRevision: revision)
     }
 
     func testPrimerSnapshotVacioSePublica() {
@@ -26,7 +28,7 @@ final class VehiclePresentationPolicyTests: XCTestCase {
 
     func testRetiradaNoEsDescartadaPorThrottle() {
         var gate = VehiclePresentationUpdateGate()
-        let observed = position("observed", origin: .observed)
+        let observed = position("observed", origin: .observed, run: nil, revision: nil)
         XCTAssertTrue(gate.shouldPublish([position(), observed], at: 100))
         XCTAssertTrue(gate.shouldPublish([observed], at: 100.001))
     }
@@ -63,6 +65,18 @@ final class VehiclePresentationPolicyTests: XCTestCase {
         XCTAssertTrue(gate.shouldPublish([position(origin: .simulated)], at: 100.001))
     }
 
+    func testCambioDeRunSePublicaInmediatamente() {
+        var gate = VehiclePresentationUpdateGate()
+        XCTAssertTrue(gate.shouldPublish([position()], at: 100))
+        XCTAssertTrue(gate.shouldPublish([position(run: "run-b")], at: 100.001))
+    }
+
+    func testCambioDeRevisionSePublicaInmediatamente() {
+        var gate = VehiclePresentationUpdateGate()
+        XCTAssertTrue(gate.shouldPublish([position()], at: 100))
+        XCTAssertTrue(gate.shouldPublish([position(revision: 2)], at: 100.001))
+    }
+
     func testRetrocesoDeRelojNoBloqueaPresentacion() {
         var gate = VehiclePresentationUpdateGate()
         XCTAssertTrue(gate.shouldPublish([position()], at: 100))
@@ -84,23 +98,24 @@ final class VehiclePresentationPolicyTests: XCTestCase {
         XCTAssertNotEqual(first, moved)
     }
 
-    func testIdentidadDistingueProcedenciaYRuta() {
+    func testIdentidadDistingueProcedenciaRutaRunYRevision() {
         let first = position()
-        for changed in [position("other"), position(route: "other"), position(origin: .unknown)] {
+        for changed in [position("other"), position(route: "other"), position(origin: .unknown),
+                        position(run: "run-b"), position(revision: 2)] {
             XCTAssertNotEqual(first.presentationIdentity, changed.presentationIdentity)
         }
     }
 
     func testSoloObservadoAbreOcupacion() {
-        XCTAssertEqual(position(origin: .observed).communityVehicleID, "bus")
+        XCTAssertEqual(position(origin: .observed, run: nil, revision: nil).communityVehicleID, "bus")
         for origin in [VehicleDataOrigin.simulated, .legacyUnknown, .unknown] {
             XCTAssertNil(position(origin: origin).communityVehicleID)
         }
     }
 
     func testNamespaceReservadoNoAbreOcupacionAunqueDigaObservado() {
-        for id in ["sim:bus", "SIM:bus", "sIm:bus"] {
-            XCTAssertNil(position(id, origin: .observed).communityVehicleID)
+        for id in ["sim:run:bus", "SIM:run:bus", "sIm:run:bus"] {
+            XCTAssertNil(position(id, origin: .observed, run: nil, revision: nil).communityVehicleID)
         }
     }
 

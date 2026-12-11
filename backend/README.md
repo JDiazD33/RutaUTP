@@ -164,11 +164,19 @@ acotada a estos dos.
 | `BACKEND_OBSERVATIONS_TOPIC` | `rutautp/observaciones/+/+/posicion` |
 | `BACKEND_VEHICLES_TOPIC_PREFIX` | `rutautp/vehiculos` |
 
-### Posiciones de vehículos
+### Simulación
+
+Cerrada por defecto. La entrada sintética exige salida v2 y un quorum mínimo de 2; la
+autorización de cada ensayo la da el controlador interno, no estas variables. Ver
+`simulation/README.md` y `simulation/CONTROL.md`.
 
 | Variable | Por defecto | Descripción |
 |---|---|---|
-| `BACKEND_VEHICLE_POSITION_SCHEMA_VERSION` | `1` | Versión del mensaje de posición publicado: `1` o `2` |
+| `BACKEND_VEHICLE_POSITION_SCHEMA_VERSION` | `1` | Versión del mensaje de posición publicado: `1` o `2`. La rama sintética exige `2` |
+| `BACKEND_SIMULATION_INGRESS_ENABLED` | `0` | `1` prepara la rama sintética. Requiere esquema `2` y `BACKEND_MIN_PUBLISH_PRINCIPALS` de al menos `2` |
+| `BACKEND_SIMULATION_OCCUPANCY_ENABLED` | `0` | `1` publica la ocupación de escenario. Requiere la entrada sintética habilitada |
+| `BACKEND_SIMULATION_ROUTE_CHANGES` | — | JSON con incidencias simuladas para la presentación: obras, cierre, desvío, choque y tráfico. Exige `BACKEND_SIMULATION_INGRESS_ENABLED=1`. Se validan como reportes y se publican con `simulated: true`, sin avisos push |
+| `BACKEND_SIMULATION_CONTROL_PATH` | — | Base SQLite privada del controlador de simulación, separada del histórico. Vacío: no se abre el controlador |
 
 ### Persistencia
 
@@ -247,9 +255,7 @@ vacíos, formados solo por espacios o con comodines se rechaza como
 `session_mismatch` antes de leer el JSON.
 
 **Salida** — `rutautp/vehiculos/{vehicleId}/posicion`, QoS 1, sin retención.
-El formato predeterminado de `VehiclePositionWire` contiene ocho campos. Con
-`BACKEND_VEHICLE_POSITION_SCHEMA_VERSION=2` se añaden `schemaVersion` (2) y
-`dataOrigin` (`observed`).
+Corresponde a `VehiclePositionMessage`:
 
 ```
 vehicleId, routeId, linea, lat, lon, speed, heading, timestamp
@@ -416,7 +422,7 @@ persistencia del histórico y comprobación de salud.
 1. **Estimación de ETA.** Con la posición y el `progress` sobre el shape ya
    calculado, se puede estimar el tiempo hasta un paradero. Exponerlo a la app
    requiere una decisión sobre el contrato MQTT, porque hoy
-   `VehiclePositionWire` no tiene ese campo.
+   `VehiclePositionMessage` no tiene ese campo.
 2. **Identidad real de unidad** cuando las empresas la faciliten, en lugar del
    ordinal derivado.
 3. **Continuidad sesión–vehículo** (D01 del informe de correcciones): hoy la
@@ -496,6 +502,9 @@ el seguimiento de vehículos, la geometría GTFS ni el cálculo de llegada.
   vacío, con `schemaVersion`, `timestamp`, `quorum` y `alerts`. Cada alerta
   contiene `id`, `routeId`, `reason`, `lat`, `lon`, `place`, `confirmations`,
   `expiresAt` y, si algún reporte los aportó, `via`, `endLat` y `endLon`.
+  En la presentación se añaden las incidencias de
+  `BACKEND_SIMULATION_ROUTE_CHANGES` con `simulated: true`, el quorum como
+  confirmaciones y una vigencia de 30 minutos que se renueva en cada snapshot.
   `path` aparece cuando dos cuentas del grupo enviaron trazos que coinciden
   (ningún punto a más de 80 m del otro trazo y 35 m de media); se publica el
   del reporte más antiguo. Un trazo aislado nunca se publica.

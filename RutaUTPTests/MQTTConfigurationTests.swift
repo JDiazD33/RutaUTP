@@ -15,6 +15,38 @@ import Security
 
 final class MQTTConfigurationTests: XCTestCase {
 
+    func testMuestreoCPURequiereDosIndicadoresExplicitos() {
+        for environment in [[:], ["RUTAUTP_S10_TRIAL": "1"],
+                            ["RUTAUTP_S10_RESOURCE_SAMPLING": "1"],
+                            ["RUTAUTP_S10_TRIAL": "1", "RUTAUTP_S10_RESOURCE_SAMPLING": "true"]] {
+            XCTAssertFalse(TrialProcessResources.isEnabled(environment: environment))
+        }
+        XCTAssertTrue(TrialProcessResources.isEnabled(environment:
+            ["RUTAUTP_S10_TRIAL": "1", "RUTAUTP_S10_RESOURCE_SAMPLING": "1"]))
+        XCTAssertFalse(TrialProcessResources.isEnabled(environment:
+            ["RUTAUTP_PRESENTATION_DIAGNOSTICS": "1"]))
+        XCTAssertTrue(TrialProcessResources.isEnabled(environment:
+            ["RUTAUTP_PRESENTATION_DIAGNOSTICS": "1", "RUTAUTP_S10_RESOURCE_SAMPLING": "1"]))
+    }
+
+    func testContadoresCPUConservanMicrosegundosYRechazanDesbordamiento() {
+        XCTAssertEqual(TrialProcessResources.microseconds(seconds: 2, fraction: 125_000), 2_125_000)
+        XCTAssertEqual(TrialProcessResources.microseconds(seconds: 0, fraction: 0), 0)
+        XCTAssertNil(TrialProcessResources.microseconds(seconds: -1, fraction: 0))
+        XCTAssertNil(TrialProcessResources.microseconds(seconds: 1, fraction: 1_000_000))
+        XCTAssertNil(TrialProcessResources.microseconds(seconds: Int.max, fraction: 0))
+    }
+
+    func testLecturaCPUIdentificaProcesoPropioConContadoresMonotonicos() throws {
+        let first = try XCTUnwrap(TrialProcessResources.read())
+        let second = try XCTUnwrap(TrialProcessResources.read())
+        XCTAssertEqual(first.processID, Int(ProcessInfo.processInfo.processIdentifier))
+        XCTAssertEqual(second.processID, first.processID)
+        XCTAssertGreaterThanOrEqual(second.userMicroseconds, first.userMicroseconds)
+        XCTAssertGreaterThanOrEqual(second.systemMicroseconds, first.systemMicroseconds)
+        XCTAssertGreaterThan(first.logicalCPUs, 0)
+    }
+
     // MARK: - Variables obligatorias
 
     func testSinHostNoConstruyeConfiguracion() {
@@ -440,6 +472,7 @@ final class MQTTConfigurationTests: XCTestCase {
         XCTAssertEqual(reopened.username, environment["MQTT_USERNAME"])
         XCTAssertNil(defaults.string(forKey: "MQTT_PASSWORD"))
         XCTAssertNil(defaults.string(forKey: "MQTT_USERNAME"))
+        XCTAssertNil(defaults.string(forKey: "RUTAUTP_S10_TRIAL"))
     }
 
     func testPresentacionNoSeHeredaEntreCuentasNiServidores() throws {
@@ -560,7 +593,7 @@ final class MQTTConfigurationTests: XCTestCase {
             defaults: defaults, credentialStore: store))
         let endpoint = "mqtt://\(receiver.host):\(receiver.port)"
         XCTAssertNil(MQTTConfiguration.contributionFrom(environment: [:], defaults: defaults, credentialStore: store))
-        for role in ["presentation-reader", "backend", "observer", "sim-reservado"] {
+        for role in ["presentation-reader", "backend", "observer", "sim-001"] {
             store.entries[endpoint] = MQTTCredentials(username: role, password: "test-secret")
             XCTAssertNil(MQTTConfiguration.contributionFrom(environment: [:], defaults: defaults, credentialStore: store))
         }
@@ -590,6 +623,15 @@ final class MQTTConfigurationTests: XCTestCase {
         XCTAssertNil(MQTTConfiguration.contributionFrom(environment: ["MQTT_CONTRIBUTION_USERNAME":"device-002"],
             defaults: defaults, credentialStore: store))
         XCTAssertNil(defaults.string(forKey: "MQTT_CONTRIBUTION_PASSWORD"))
+    }
+
+    func testEnsayoEfimeroSigueSinPublicadorAunqueExistaCuentaPropia() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "rutautp.tests.\(UUID().uuidString)"))
+        let store = MemoryCredentials()
+        var environment = baseEnvironment(); environment["MQTT_USERNAME"] = "device-001"
+        XCTAssertNotNil(MQTTConfiguration.from(environment: environment, defaults: defaults, credentialStore: store))
+        environment["RUTAUTP_S10_TRIAL"] = "1"
+        XCTAssertNil(MQTTConfiguration.contributionFrom(environment: environment, defaults: defaults, credentialStore: store))
     }
 
     private final class MemoryCredentials: MQTTCredentialStoring {
@@ -626,6 +668,39 @@ final class MQTTConfigurationTests: XCTestCase {
     }
 
     // MARK: - Apoyo
+
+    func testEnsayoEfimeroNoGuardaCredencialesNiReemplazaServidor() throws {
+        let defaults = UserDefaults(suiteName: "s10-\(UUID().uuidString)")!
+        defer { defaults.removeObject(forKey: "MQTT_HOST") }
+        defaults.set("servidor-habitual", forKey: "MQTT_HOST")
+        let store = MemoryCredentials()
+        var environment = baseEnvironment()
+        environment.merge(["RUTAUTP_S10_TRIAL": "1", "MQTT_PORT": "23456", "MQTT_TLS": "0"])
+            { _, new in new }
+        let config = try XCTUnwrap(MQTTConfiguration.from(environment: environment,
+            defaults: defaults, credentialStore: store))
+        XCTAssertEqual(config.port, 23456)
+        XCTAssertEqual(defaults.string(forKey: "MQTT_HOST"), "servidor-habitual")
+        XCTAssertTrue(store.entries.isEmpty)
+    }
+
+    func testEnsayoIncompletoNoRecuperaConfiguracionGuardada() {
+        let defaults = UserDefaults(suiteName: "s10-\(UUID().uuidString)")!
+        defaults.set("servidor-habitual", forKey: "MQTT_HOST")
+        defer { defaults.removeObject(forKey: "MQTT_HOST") }
+        let full = ["RUTAUTP_S10_TRIAL": "1", "MQTT_HOST": "127.0.0.1", "MQTT_PORT": "23456",
+            "MQTT_TLS": "0", "MQTT_USERNAME": "reader", "MQTT_PASSWORD": "temporary"]
+        for key in full.keys {
+            var missing = full; missing.removeValue(forKey: key)
+            if key == "RUTAUTP_S10_TRIAL" { continue }
+            XCTAssertNil(MQTTConfiguration.from(environment: missing, defaults: defaults,
+                credentialStore: MemoryCredentials()), key)
+        }
+        for flag in ["", "0", "true"] {
+            var invalid = full; invalid["RUTAUTP_S10_TRIAL"] = flag
+            XCTAssertNil(MQTTConfiguration.from(environment: invalid, defaults: defaults))
+        }
+    }
 
     private func baseEnvironment() -> [String: String] {
         [

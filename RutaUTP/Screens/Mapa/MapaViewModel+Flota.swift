@@ -85,7 +85,7 @@ extension MapaViewModel {
 
     /// Sustituye la flota del mapa por las posiciones que llegan del broker.
     ///
-    /// Conserva la procedencia para identificar el vehículo y habilitar los reportes.
+    /// Conserva procedencia, run y revisión además de los datos de presentación.
     /// La geometría va vacía: la posición MQTT la fija cada mensaje, sin avanzar
     /// mediante la animación local.
     func aplicarFlotaReal() {
@@ -127,7 +127,10 @@ extension MapaViewModel {
                 velocidadMS: posicion.speed >= 0 ? posicion.speed : 0,
                 fuente: .real,
                 dataOrigin: posicion.dataOrigin,
-                backendVehicleID: posicion.id
+                simulationRunId: posicion.simulationRunId,
+                controlRevision: posicion.controlRevision,
+                backendVehicleID: posicion.id,
+                scenarioOccupancy: posicion.scenarioOccupancy
             )
         }
 
@@ -137,6 +140,11 @@ extension MapaViewModel {
         if let seleccionado = busSeleccionado {
             busSeleccionado = flotaBuses.first { $0.presentationIdentity == seleccionado.presentationIdentity }
         }
+        MQTTConfiguration.trialLog("map", ["received": posiciones.count,
+            "fleet": flotaBuses.count, "selected": busSeleccionado == nil ? 0 : 1,
+            "occupancyEmpty": flotaBuses.filter { $0.displayedScenarioOccupancy == .empty }.count,
+            "occupancySpace": flotaBuses.filter { $0.displayedScenarioOccupancy == .space }.count,
+            "occupancyFull": flotaBuses.filter { $0.displayedScenarioOccupancy == .full }.count])
     }
 
     func actualizarPosicionBuses() {

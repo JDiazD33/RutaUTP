@@ -7,15 +7,18 @@ import Combine
 /// Integración preparada para iOS. Todas las dependencias de datos se capturan;
 /// no usa MQTT, GPS, feed externo ni las preferencias estándar.
 @MainActor
-final class VehiclePresentationIntegrationTests: XCTestCase {
+final class SimulationPresentationIntegrationTests: XCTestCase {
+    private let run = "8e5dc699-60d4-4f58-8ced-638313365544"
     private let campus = GTFSRepository.coordenadaUTP
 
-    private func position(_ id: String? = nil, origin: VehicleDataOrigin = .legacyUnknown,
-                          heading: Double = 90,
+    private func position(_ id: String? = nil, origin: VehicleDataOrigin = .simulated,
+                          revision: UInt64 = 3, heading: Double = 90,
                           speed: Double = 8) -> VehiclePosition {
-        VehiclePosition(id: id ?? "bus", linea: "T", routeId: "route",
+        VehiclePosition(id: id ?? "sim:\(run):bus", linea: "T", routeId: "route",
             lat: campus.latitude, lon: campus.longitude - 0.015, heading: heading,
-            speed: speed, dataOrigin: origin)
+            speed: speed, dataOrigin: origin,
+            simulationRunId: origin == .simulated ? run : nil,
+            controlRevision: origin == .simulated ? revision : nil)
     }
 
     private func route() -> RutaGTFS {
@@ -45,7 +48,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
 
     private func tracking(_ provider: PresentationProvider, preferences: MapVehiclePreferences? = nil) -> RouteTrackingViewModel {
         // Suite vacía exclusiva del test; no se escribe ningún valor persistente.
-        let defaults = UserDefaults(suiteName: "RutaUTP.Fleet.\(UUID().uuidString)")!
+        let defaults = UserDefaults(suiteName: "RutaUTP.S08.\(UUID().uuidString)")!
         return RouteTrackingViewModel(locationService: PresentationGPS(), vehicleProvider: provider,
             repositorioGTFS: PresentationCatalog(feed: [route()]), defaults: defaults,
             mapVehiclePreferences: preferences ?? MapVehiclePreferences(defaults: defaults))
@@ -59,7 +62,28 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         XCTFail("No se completó: \(description)")
     }
 
-    func testMapaPropagaMetadatosHastaPanelYNoAbreOcupacionLegada() async throws {
+    func testOcupacionSePropagaActualizaFichaYNoAbreVotos() async throws {
+        let base = position()
+        func occupied(_ state: VehicleScenarioOccupancy) -> VehiclePosition {
+            VehiclePosition(id: base.id, linea: base.linea, routeId: base.routeId,
+                lat: base.lat, lon: base.lon, timestamp: base.timestamp, dataOrigin: .simulated,
+                simulationRunId: run, controlRevision: 3, scenarioOccupancy: state)
+        }
+        let provider = PresentationProvider([occupied(.full)])
+        let vm = map(provider); defer { vm.detener() }
+        vm.iniciarSimulacionBuses()
+        await wait("ocupación inicial") { vm.tarjetasDelPanel.first?.displayedScenarioOccupancy == .full }
+        vm.busSeleccionado = vm.busesAnimados.first
+        XCTAssertNil(vm.busSeleccionado?.occupancyVehicleID)
+        provider.emit([occupied(.space)])
+        await wait("ocupación actualizada") { vm.busSeleccionado?.displayedScenarioOccupancy == .space }
+        XCTAssertEqual(vm.tarjetasDelPanel.first?.displayedScenarioOccupancy, .space)
+        provider.emit([])
+        await wait("retirada con ocupación") { vm.busesAnimados.isEmpty }
+        XCTAssertNil(vm.busSeleccionado)
+    }
+
+    func testMapaPropagaMetadatosHastaPanelYNoAbreOcupacionSintetica() async throws {
         let value = position(heading: -1)
         let provider = PresentationProvider([value])
         let vm = map(provider); defer { vm.detener() }
@@ -68,11 +92,15 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         let bus = try XCTUnwrap(vm.busesAnimados.first)
         let card = try XCTUnwrap(vm.tarjetasDelPanel.first)
         XCTAssertEqual(bus.fuente, .real)
-        XCTAssertEqual(bus.dataOrigin, .legacyUnknown)
+        XCTAssertEqual(bus.dataOrigin, .simulated)
+        XCTAssertEqual(bus.simulationRunId, run)
+        XCTAssertEqual(bus.controlRevision, 3)
         XCTAssertEqual(bus.heading, -1)
         XCTAssertEqual(bus.backendVehicleID, value.id)
         XCTAssertNil(bus.occupancyVehicleID)
-        XCTAssertEqual(card.dataOrigin, .legacyUnknown)
+        XCTAssertEqual(card.dataOrigin, .simulated)
+        XCTAssertEqual(card.simulationRunId, run)
+        XCTAssertEqual(card.controlRevision, 3)
     }
 
     func testRetiradaMapaLimpiaSeleccionYETASinBorrarDestinoRutaNiObservados() async throws {
@@ -81,7 +109,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         let vm = map(provider); defer { vm.detener() }
         vm.iniciarSimulacionBuses()
         await wait("mezcla") { vm.tarjetasDelPanel.count == 2 }
-        vm.busSeleccionado = try XCTUnwrap(vm.busesAnimados.first { $0.dataOrigin == .legacyUnknown })
+        vm.busSeleccionado = try XCTUnwrap(vm.busesAnimados.first { $0.dataOrigin == .simulated })
         let path = MKPolyline(coordinates: route().shape, count: route().shape.count)
         vm.routePolyline = path
         vm.etaMinutos = 17
@@ -98,16 +126,16 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         XCTAssertEqual(vm.rutasCercanas.map(\.id), ["route"])
     }
 
-    func testOrigenNuevoMismaPosicionCierraFichaYActualizaPanel() async {
+    func testRevisionNuevaMismaPosicionCierraFichaYActualizaPanel() async {
         let provider = PresentationProvider([position()])
         let vm = map(provider); defer { vm.detener() }
         vm.iniciarSimulacionBuses()
         await wait("primero") { vm.tarjetasDelPanel.count == 1 }
         vm.busSeleccionado = vm.busesAnimados.first
-        provider.emit([position(origin: .observed)])
-        await wait("origen") { vm.tarjetasDelPanel.first?.dataOrigin == .observed }
+        provider.emit([position(revision: 4)])
+        await wait("revisión") { vm.tarjetasDelPanel.first?.controlRevision == 4 }
         XCTAssertNil(vm.busSeleccionado)
-        XCTAssertEqual(vm.busesAnimados.first?.dataOrigin, .observed)
+        XCTAssertEqual(vm.busesAnimados.first?.controlRevision, 4)
     }
 
     func testMapaRevalidaAntesDeUsarSnapshotEntregadoAntiguo() async {
@@ -117,7 +145,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         vm.iniciarSimulacionBuses()
         await wait("primero") { vm.busesAnimados.count == 1 }
         vm.busSeleccionado = vm.busesAnimados.first
-        provider.includeLegacy = false
+        provider.allowSynthetic = false
         let reads = provider.presentationReads
         provider.yieldStale(values)
         await wait("revalidación") { provider.presentationReads > reads }
@@ -131,7 +159,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         let vm = map(provider); defer { vm.detener() }
         vm.iniciarSimulacionBuses()
         await wait("primero") { vm.busesAnimados.count == 1 }
-        provider.includeLegacy = false
+        provider.allowSynthetic = false
         vm.actualizarActividadVisual(true)
         XCTAssertTrue(vm.busesAnimados.isEmpty)
         XCTAssertNil(vm.busSeleccionado)
@@ -173,7 +201,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         XCTAssertEqual(vm.busesAnimados.first?.lat, updated.lat)
         vm.actualizarActividadVisual(false)
         provider.emit([])
-        await wait("retirada con el mapa oculto") { vm.busesAnimados.isEmpty }
+        await wait("OFF aun oculto") { vm.busesAnimados.isEmpty }
         vm.actualizarActividadVisual(true)
         XCTAssertTrue(vm.busesAnimados.isEmpty)
     }
@@ -216,14 +244,14 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         XCTAssertEqual(vm.fuenteVehiculos, .real)
     }
 
-    func testTrackingCambioDeOrigenCierraFichaAunqueNoCambienCoordenadas() async {
+    func testTrackingCambioRevisionCierraFichaAunqueNoCambienCoordenadas() async {
         let provider = PresentationProvider([position()])
         let vm = tracking(provider); defer { vm.stop() }
         await vm.requestPermissionAndStart()
         await wait("primero") { vm.vehiculos.count == 1 }
         vm.vehiculoSeleccionadoID = position().id
-        provider.emit([position(origin: .observed)])
-        await wait("origen") { vm.vehiculos.first?.dataOrigin == .observed }
+        provider.emit([position(revision: 4)])
+        await wait("revisión") { vm.vehiculos.first?.controlRevision == 4 }
         XCTAssertNil(vm.vehiculoSeleccionadoID)
         XCTAssertNil(vm.vehiculoSeleccionado)
     }
@@ -251,7 +279,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         await vm.requestPermissionAndStart()
         await wait("primero") { vm.vehiculos.count == 1 }
         vm.vehiculoSeleccionadoID = values[0].id
-        provider.includeLegacy = false
+        provider.allowSynthetic = false
         let reads = provider.presentationReads
         provider.yieldStale(values)
         await wait("revalidación") { provider.presentationReads > reads }
@@ -265,13 +293,14 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         XCTAssertEqual(vm.fuenteVehiculos, .real)
     }
 
-    func testMapaQuinceMicrosEncuadreIncluyeTodaLaFlotaYLaCaducidadLaRetira() async throws {
+    func testMapaQuinceMicrosEncuadreIncluyeTodaLaFlotaYOFFLoRetira() async throws {
         let values = (0..<15).map { index -> VehiclePosition in
-            let base = position("bus-\(index)")
+            let base = position("sim:\(run):bus-\(index)")
             return VehiclePosition(id: base.id, linea: base.linea, routeId: base.routeId,
                 lat: campus.latitude + Double(index) * 0.001,
                 lon: campus.longitude - Double(index) * 0.002,
-                timestamp: base.timestamp, dataOrigin: .legacyUnknown)
+                timestamp: base.timestamp, dataOrigin: .simulated,
+                simulationRunId: run, controlRevision: 3)
         }
         let provider = PresentationProvider(values)
         let vm = map(provider, preferences: todaLaFlota()); defer { vm.detener() }
@@ -280,9 +309,9 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         await wait("quince micros") { vm.busesAnimados.count == 15 }
         let rect = try XCTUnwrap(vm.encuadreDeMicros)
         for bus in vm.busesAnimados { XCTAssertTrue(rect.contains(MKMapPoint(bus.coordinate))) }
-        provider.includeLegacy = false
+        provider.allowSynthetic = false
         provider.yieldStale(values)
-        await wait("sin vehículos vigentes") { vm.busesAnimados.isEmpty }
+        await wait("OFF") { vm.busesAnimados.isEmpty }
         XCTAssertNil(vm.encuadreDeMicros)
     }
 
@@ -290,7 +319,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "RutaUTP.MapLimit.\(UUID().uuidString)")!
         let preferences = MapVehiclePreferences(defaults: defaults)
         preferences.setLimit(.five)
-        let provider = PresentationProvider((0..<15).map { position("bus-\($0)") })
+        let provider = PresentationProvider((0..<15).map { position("sim:\(run):bus-\($0)") })
         let vm = map(provider, preferences: preferences); defer { vm.detener() }
         vm.iniciarSimulacionBuses()
         await wait("flota completa") { vm.busesAnimados.count == 15 }
@@ -304,7 +333,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
         XCTAssertEqual(vm.busesEnMapa.count, 10)
         XCTAssertEqual(vm.busesAnimados.count, 15)
         XCTAssertEqual(provider.starts, 1)
-        provider.includeLegacy = false
+        provider.allowSynthetic = false
         provider.yieldStale(provider.currentPositions)
         await wait("retirada total") { vm.busesAnimados.isEmpty }
         XCTAssertTrue(vm.busesEnMapa.isEmpty)
@@ -314,7 +343,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
     func testLimiteCompartidoActualizaSeguimientoSinPerderSeleccion() async {
         let defaults = UserDefaults(suiteName: "RutaUTP.MapLimit.\(UUID().uuidString)")!
         let preferences = MapVehiclePreferences(defaults: defaults)
-        let provider = PresentationProvider((0..<15).map { position("bus-\($0)") })
+        let provider = PresentationProvider((0..<15).map { position("sim:\(run):bus-\($0)") })
         let vm = tracking(provider, preferences: preferences); defer { vm.stop() }
         await vm.requestPermissionAndStart()
         await wait("quince") { vm.vehiculos.count == 15 }
@@ -328,7 +357,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
     }
 
     func testTrackingQuinceRecibidosConservaTodaLaFlotaEnMapa() async {
-        let provider = PresentationProvider((0..<15).map { position("bus-\($0)") })
+        let provider = PresentationProvider((0..<15).map { position("sim:\(run):bus-\($0)") })
         let vm = tracking(provider, preferences: todaLaFlota()); defer { vm.stop() }
         await vm.requestPermissionAndStart()
         await wait("quince") { vm.vehiculos.count == 15 }
@@ -341,7 +370,7 @@ final class VehiclePresentationIntegrationTests: XCTestCase {
 private final class PresentationProvider: VehicleTrackingProviding {
     let source: VehicleTrackingSource = .real
     var initialOnStart: [VehiclePosition]
-    var includeLegacy = true
+    var allowSynthetic = true
     var keepsConnectionWhileMapHidden = false
     private(set) var currentPositions: [VehiclePosition] = []
     private(set) var starts = 0
@@ -366,7 +395,7 @@ private final class PresentationProvider: VehicleTrackingProviding {
     }
     func positionsForPresentation() -> [VehiclePosition] {
         presentationReads += 1
-        return includeLegacy ? currentPositions : currentPositions.filter { $0.dataOrigin != .legacyUnknown }
+        return allowSynthetic ? currentPositions : currentPositions.filter { $0.dataOrigin != .simulated }
     }
     func emit(_ values: [VehiclePosition]) { currentPositions = values; continuation?.yield(values) }
     func yieldStale(_ values: [VehiclePosition]) { continuation?.yield(values) }
