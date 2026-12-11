@@ -1483,8 +1483,7 @@ final class MQTTTrackingCicloTests: XCTestCase {
             "vehicleId": id, "routeId": "ruta-prueba", "linea": "10",
             "lat": -8.1, "lon": -79.03, "heading": 90, "speed": 4,
             "timestamp": Date().timeIntervalSince1970,
-            "schemaVersion": 2, "dataOrigin": "observed",
-            "simulationRunId": NSNull(), "controlRevision": NSNull()
+            "schemaVersion": 2, "dataOrigin": "observed"
         ])
         return CocoaMQTTMessage(topic: "rutautp/vehiculos/\(id)/posicion",
             string: try XCTUnwrap(String(data: datos, encoding: .utf8)))
@@ -1510,7 +1509,7 @@ final class MQTTTrackingCicloTests: XCTestCase {
 
     func testStartPuedeReintentarSiElSocketNoAceptoElIntento() {
         var clientes: [CocoaMQTT] = []
-        let provider = MQTTTrackingProvider(configuration: configuracion, loadCheckpoint: { nil }, saveCheckpoint: { _ in }) { client in
+        let provider = MQTTTrackingProvider(configuration: configuracion) { client in
             clientes.append(client)
             return clientes.count > 1
         }
@@ -1526,7 +1525,7 @@ final class MQTTTrackingCicloTests: XCTestCase {
 
     func testMensajeDeClienteAnteriorNoEntraEnLaNuevaSesion() async throws {
         var clientes: [CocoaMQTT] = []
-        let provider = MQTTTrackingProvider(configuration: configuracion, loadCheckpoint: { nil }, saveCheckpoint: { _ in }) { client in
+        let provider = MQTTTrackingProvider(configuration: configuracion) { client in
             clientes.append(client)
             return true
         }
@@ -1555,7 +1554,7 @@ final class MQTTTrackingCicloTests: XCTestCase {
 
     func testMensajeEncoladoAntesDeStopNoRepueblaSnapshot() async throws {
         var clientes: [CocoaMQTT] = []
-        let provider = MQTTTrackingProvider(configuration: configuracion, loadCheckpoint: { nil }, saveCheckpoint: { _ in }) { client in
+        let provider = MQTTTrackingProvider(configuration: configuracion) { client in
             clientes.append(client)
             return true
         }

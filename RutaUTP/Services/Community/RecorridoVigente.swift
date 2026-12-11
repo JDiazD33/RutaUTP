@@ -9,8 +9,7 @@
 //  la guía del Mapa no haga subir ni bajar en una calle cerrada ni dibuje el
 //  micro por ella.
 //
-//  Es el mismo cálculo del backend (`backend/rutautp_backend/desvios.py`), que
-//  mueve por ahí a los micros simulados: guía, mapa y micros coinciden.
+//  El cálculo coincide con el que usa el backend para validar los desvíos.
 //
 
 import Foundation

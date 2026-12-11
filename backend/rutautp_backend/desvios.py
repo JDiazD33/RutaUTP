@@ -1,11 +1,8 @@
 """Desvíos vigentes: el trazo que reemplaza un tramo cerrado de una ruta.
 
-Parte de incidencias con trazo (`path`) ya validadas por
-`route_changes.load_simulated`: desvíos, y también cierres u obras que indican
-la calle por la que va ahora la línea. La validación acepta posiciones sobre ese
-trazo, con su rumbo y un avance interpolado entre la salida y el regreso,
-para que el agregador siga agrupando al micro. La simulación mueve el micro
-por el mismo trazo (`recorrido_con_desvios`).
+La validación de un desvío con trazo acepta posiciones sobre la calle nueva
+con su rumbo y un avance interpolado entre la salida y el regreso. Así el
+agregador puede seguir agrupando al micro durante ese tramo.
 """
 from __future__ import annotations
 
@@ -98,37 +95,3 @@ def desvios_por_ruta(alertas, feed) -> dict[str, tuple[Desvio, ...]]:
         resultado.setdefault(alerta["routeId"], []).append(
             Desvio(alerta["id"], alerta["routeId"], trazo, tramo[0], tramo[1], acumulado(shape)[-1]))
     return {ruta: tuple(sorted(lista, key=lambda d: d.inicio_m)) for ruta, lista in resultado.items()}
-
-
-def _punto_en(shape, distancias, metros):
-    for i in range(len(shape) - 1):
-        if distancias[i + 1] >= metros:
-            largo = distancias[i + 1] - distancias[i]
-            t = 0.0 if largo <= 0 else (metros - distancias[i]) / largo
-            a, b = shape[i], shape[i + 1]
-            return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-    return shape[-1]
-
-
-def recorrido_con_desvios(shape, desvios) -> list[tuple[float, float]]:
-    """La ruta con cada tramo cerrado sustituido por el trazo de su desvío.
-
-    Los desvíos deben venir ordenados y sin solaparse; uno que se solape con el
-    anterior se ignora para no producir un recorrido incoherente.
-    """
-    distancias = acumulado(shape)
-    resultado, cursor = [], 0.0
-    for desvio in desvios:
-        if desvio.inicio_m < cursor:
-            continue
-        resultado += [p for p, d in zip(shape, distancias) if cursor <= d < desvio.inicio_m]
-        resultado.append(_punto_en(shape, distancias, desvio.inicio_m))
-        resultado += list(desvio.trazo)
-        resultado.append(_punto_en(shape, distancias, desvio.fin_m))
-        cursor = desvio.fin_m
-    resultado += [p for p, d in zip(shape, distancias) if d > cursor]
-    return resultado
-
-
-def largo_trazo(desvio: Desvio) -> float:
-    return acumulado(list(desvio.trazo))[-1]

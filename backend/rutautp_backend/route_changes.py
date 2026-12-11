@@ -14,15 +14,11 @@ mismo grupo aportan trazos que coinciden: un trazo aislado nunca se dibuja.
 from __future__ import annotations
 
 import json
-import logging
-from pathlib import Path
 import re
 import uuid
 
 from .geo import haversine_m, match_point_to_polyline
 from .models import is_finite_real
-
-logger = logging.getLogger(__name__)
 
 REPORT_TOPIC = "rutautp/cambios/+/reporte"
 SNAPSHOT_TOPIC = "rutautp/cambios/estado"
@@ -53,14 +49,6 @@ PATH_AGREEMENT_MEAN_M = 35
 PATH_SAMPLE_M = 40
 # Cada trazo se compara con los anteriores del grupo: el tope acota el coste.
 MAX_PATHS_PER_GROUP = 6
-# Incidencias simuladas de la presentación: se publican marcadas y con una
-# vigencia que se renueva en cada snapshot mientras el backend las sirve. El
-# tope acota el archivo; la app acepta hasta 500 avisos por snapshot.
-SIMULATED_TTL_S = 30 * 60
-MAX_SIMULATED = 100
-# Una incidencia simulada puede aparecer `afterS` segundos después del primer
-# snapshot, como si la comunidad la reportara durante la presentación.
-MAX_SIMULATED_DELAY_S = 3600
 
 
 def encode_polyline(points):
@@ -147,86 +135,12 @@ def paths_agree(first, second):
     return sum(distances) / len(distances) <= PATH_AGREEMENT_MEAN_M
 
 
-def load_simulated(path, feed):
-    """Lee y valida las incidencias simuladas de la presentación.
-
-    Cada una cumple las mismas reglas que un reporte: ruta conocida, motivo
-    válido, puntos a 500 m o menos del recorrido y tramo y trazo plausibles.
-    Las que no cumplen se descartan con un aviso; un archivo ilegible no
-    publica ninguna, pero no detiene el backend.
-    """
-    try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
-        logger.error("incidencias simuladas: no se pudo leer %s: %s", path, error)
-        return []
-    items = data.get("alerts") if isinstance(data, dict) and data.get("schemaVersion") == 1 else None
-    if not isinstance(items, list):
-        logger.error("incidencias simuladas: formato desconocido en %s", path)
-        return []
-    alerts, seen = [], set()
-    for item in items[:MAX_SIMULATED]:
-        alert = _simulated_alert(item, feed)
-        if alert is None or alert["id"] in seen:
-            logger.warning("incidencia simulada descartada: %r", item.get("id") if isinstance(item, dict) else item)
-            continue
-        seen.add(alert["id"])
-        alerts.append(alert)
-    return alerts
-
-
-def _simulated_alert(item, feed):
-    """Una incidencia simulada lista para el snapshot, o `None` si no vale."""
-    if not isinstance(item, dict):
-        return None
-    ident, route_id, reason = item.get("id"), item.get("routeId"), item.get("reason")
-    lat, lon, place = item.get("lat"), item.get("lon"), item.get("place")
-    via, path_text = item.get("via"), item.get("path")
-    after = item.get("afterS", 0)
-    end = (item.get("endLat"), item.get("endLon"))
-    has_end = end != (None, None)
-    route = feed.get(route_id) if isinstance(route_id, str) else None
-    if (route is None or reason not in TTL
-            or not isinstance(ident, str) or not re.fullmatch(r"[a-z0-9-]{1,40}", ident)
-            or not isinstance(place, str) or not 3 <= len(place.strip()) <= 120
-            or not all(is_finite_real(v) for v in (lat, lon))
-            or type(after) is not int or not 0 <= after <= MAX_SIMULATED_DELAY_S
-            or (via is not None and (not isinstance(via, str) or not 3 <= len(via.strip()) <= 80))
-            or (has_end and (not all(is_finite_real(v) for v in end)
-                             or not 50 <= haversine_m(lat, lon, *end) <= MAX_STRETCH_M))
-            or (path_text is not None and (not has_end or reason in ROAD_REASONS))):
-        return None
-    shape = list(route.shape)
-    for point in ((lat, lon), end) if has_end else ((lat, lon),):
-        match = match_point_to_polyline(*point, shape, threshold_m=500)
-        if not match or not match.is_on_route:
-            return None
-    if path_text is not None and not valid_path(decode_polyline(path_text), (lat, lon), end, shape):
-        return None
-    alert = {"id": f"sim-{ident}", "routeId": route_id, "reason": reason,
-             "lat": lat, "lon": lon, "place": place.strip(), "simulated": True}
-    if via is not None:
-        alert["via"] = via.strip()
-    if has_end:
-        alert["endLat"], alert["endLon"] = end
-    if path_text is not None:
-        alert["path"] = path_text
-    if after:
-        alert["afterS"] = after
-    return alert
-
-
 class RouteChanges:
-    def __init__(self, feed, quorum=DEFAULT_QUORUM, simulated=()):
+    def __init__(self, feed, quorum=DEFAULT_QUORUM):
         if type(quorum) is not int or quorum < 2:
             raise ValueError("quorum debe ser un entero mayor o igual que 2")
         self.feed = feed
         self.quorum = quorum
-        # Incidencias simuladas de la presentación. No tienen votos ni avisos
-        # push: se publican con el quorum y una vigencia que se renueva. Las
-        # que llevan `afterS` esperan ese tiempo desde el primer snapshot.
-        self.simulated = list(simulated)
-        self.simulated_origin = None
         self.groups = []
         self.last_snapshot = float("-inf")
         self.last_reports = {}
@@ -364,12 +278,6 @@ class RouteChanges:
             # Los trazos por cuenta identifican a quien reportó: no se publican.
             alerts.append({**{k: v for k, v in group.items() if k not in ("votes", "confirmedAt", "paths")},
                            "confirmations": len(group["votes"]), "expiresAt": expires})
-        if self.simulated_origin is None:
-            self.simulated_origin = now
-        elapsed = now - self.simulated_origin
-        alerts += [{**{k: v for k, v in alert.items() if k != "afterS"},
-                    "confirmations": self.quorum, "expiresAt": now + SIMULATED_TTL_S}
-                   for alert in self.simulated if elapsed >= alert.get("afterS", 0)]
         return {"schemaVersion": 1, "timestamp": now, "quorum": self.quorum, "alerts": alerts}
 
     def confirmed_for_push(self, now):

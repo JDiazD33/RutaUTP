@@ -13,7 +13,7 @@ Consulta la geometría de cada calle en OpenStreetMap (Overpass) dentro de
 Trujillo y la compara con los recorridos del feed. Una línea cuenta como
 afectada solo si va pegada a la calle (a 15 m o menos) durante un tramo
 seguido de 80 m o más: cruzarla o tocar un extremo no obliga a desviarse.
-Solo lee: no modifica el feed ni las incidencias de la simulación.
+Solo lee: no modifica el feed ni los avisos de la comunidad.
 """
 import json
 import math
@@ -58,7 +58,7 @@ def geometria(calles):
         f'way["highway"]["name"~"{patron(c)}",i]({BBOX});' for c in calles) + ");out geom;"
     pedido = urllib.request.Request("https://overpass-api.de/api/interpreter",
                                     data=urllib.parse.urlencode({"data": consulta}).encode(),
-                                    headers={"User-Agent": "RutaUTP-simulacion/1.0"})
+                                    headers={"User-Agent": "RutaUTP/1.0"})
     por_calle = {c: [] for c in calles}
     for way in json.load(urllib.request.urlopen(pedido, timeout=90))["elements"]:
         nombre = sin_tildes(way.get("tags", {}).get("name", ""))

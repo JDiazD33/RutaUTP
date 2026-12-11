@@ -326,7 +326,7 @@ private struct TarjetaCambioRuta: View {
             Divider()
 
             Label(aviso.detalleVigencia,
-                  systemImage: aviso.esSimulado ? "theatermasks" : "person.2")
+                  systemImage: "person.2")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

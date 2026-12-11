@@ -80,9 +80,6 @@ struct VehiclePosition: Codable, Equatable, Identifiable {
 
     /// Procedencia del dato, independiente del transporte/localización de UI.
     let dataOrigin: VehicleDataOrigin
-    let simulationRunId: String?
-    let controlRevision: UInt64?
-    let scenarioOccupancy: VehicleScenarioOccupancy?
 
     init(id: String,
          linea: String,
@@ -92,10 +89,7 @@ struct VehiclePosition: Codable, Equatable, Identifiable {
          heading: Double = -1,
          speed: Double = -1,
          timestamp: TimeInterval = Date().timeIntervalSince1970,
-         dataOrigin: VehicleDataOrigin = .unknown,
-         simulationRunId: String? = nil,
-         controlRevision: UInt64? = nil,
-         scenarioOccupancy: VehicleScenarioOccupancy? = nil) {
+         dataOrigin: VehicleDataOrigin = .unknown) {
         self.id = id
         self.linea = linea
         self.routeId = routeId
@@ -105,15 +99,11 @@ struct VehiclePosition: Codable, Equatable, Identifiable {
         self.speed = speed
         self.timestamp = timestamp
         self.dataOrigin = dataOrigin
-        self.simulationRunId = simulationRunId
-        self.controlRevision = controlRevision
-        self.scenarioOccupancy = dataOrigin == .simulated ? scenarioOccupancy : nil
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, linea, routeId, lat, lon, heading, speed, timestamp
-        case dataOrigin, simulationRunId, controlRevision
-        case scenarioOccupancy
+        case dataOrigin
     }
 
     init(from decoder: Decoder) throws {
@@ -127,10 +117,6 @@ struct VehiclePosition: Codable, Equatable, Identifiable {
         speed = try values.decode(Double.self, forKey: .speed)
         timestamp = try values.decode(Double.self, forKey: .timestamp)
         dataOrigin = try values.decodeIfPresent(VehicleDataOrigin.self, forKey: .dataOrigin) ?? .legacyUnknown
-        simulationRunId = try values.decodeIfPresent(String.self, forKey: .simulationRunId)
-        controlRevision = try values.decodeIfPresent(UInt64.self, forKey: .controlRevision)
-        let occupancy = try values.decodeIfPresent(VehicleScenarioOccupancy.self, forKey: .scenarioOccupancy)
-        scenarioOccupancy = dataOrigin == .simulated ? occupancy : nil
     }
 
     var coordinate: CLLocationCoordinate2D {
@@ -138,7 +124,7 @@ struct VehiclePosition: Codable, Equatable, Identifiable {
     }
 }
 
-/// Transporte del proveedor. MQTT sigue siendo `.real` aunque un dato sea sintético.
+/// Transporte de las posiciones, independiente de su procedencia.
 enum VehicleTrackingSource: String, Codable, Equatable {
     case simulated   // SimulatedTrackingProvider (Timer local)
     case real        // MQTTTrackingProvider (posiciones del backend por el broker)
@@ -151,29 +137,19 @@ enum VehicleDataOrigin: String, Codable, Equatable, Hashable {
     case unknown
 }
 
-/// Guion de ocupación del backend. No abre el servicio de votos comunitarios.
-enum VehicleScenarioOccupancy: String, Codable, Equatable {
-    case empty, space, full
-}
-
-/// Identidad de presentación: reutilizar un ID no conserva selección ni velocidad
-/// entre rutas, orígenes o generaciones de control diferentes.
+/// La selección y la velocidad corresponden a un vehículo, una ruta y un origen.
 struct VehiclePresentationIdentity: Equatable, Hashable {
     let id: String
     let routeId: String
     let dataOrigin: VehicleDataOrigin
-    let simulationRunId: String?
-    let controlRevision: UInt64?
 }
 
 extension VehiclePosition {
     var presentationIdentity: VehiclePresentationIdentity {
-        VehiclePresentationIdentity(id: id, routeId: routeId, dataOrigin: dataOrigin,
-            simulationRunId: simulationRunId, controlRevision: controlRevision)
+        VehiclePresentationIdentity(id: id, routeId: routeId, dataOrigin: dataOrigin)
     }
 
-    /// Un transporte MQTT no demuestra procedencia observada. El legado y los
-    /// datos sintéticos nunca abren el canal comunitario desde su detalle.
+    /// Solo se pueden enviar votos para una posición observada.
     var communityVehicleID: String? {
         dataOrigin == .observed && !id.lowercased().hasPrefix("sim:") ? id : nil
     }
@@ -183,8 +159,8 @@ extension VehiclePosition {
     }
 }
 
-/// Limita movimiento visual a 4 Hz; las retiradas y cambios de procedencia,
-/// ruta o revisión se publican inmediatamente aunque lleguen en el mismo tick.
+/// Limita el movimiento a 4 Hz. Las retiradas y los cambios de ruta
+/// o procedencia se publican inmediatamente.
 struct VehiclePresentationUpdateGate {
     private var identities: [String: VehiclePresentationIdentity] = [:]
     private var lastUpdate: TimeInterval?

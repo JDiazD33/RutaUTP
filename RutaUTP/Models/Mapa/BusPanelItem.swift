@@ -13,9 +13,6 @@ struct BusPanelItem: Identifiable, Equatable {
     var color: Color { colorDeRuta ?? .appPrimary }
     let fuente: VehicleTrackingSource
     let dataOrigin: VehicleDataOrigin
-    let simulationRunId: String?
-    let controlRevision: UInt64?
-    let displayedScenarioOccupancy: BusOccupancyState?
 
     init(_ bus: BusAnimado) {
         id = bus.id
@@ -28,9 +25,6 @@ struct BusPanelItem: Identifiable, Equatable {
         colorDeRuta = bus.colorDeRuta
         fuente = bus.fuente
         dataOrigin = bus.dataOrigin
-        simulationRunId = bus.simulationRunId
-        controlRevision = bus.controlRevision
-        displayedScenarioOccupancy = bus.displayedScenarioOccupancy
     }
 
     var ramalTexto: String {

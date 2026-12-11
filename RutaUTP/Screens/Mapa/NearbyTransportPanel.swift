@@ -91,8 +91,7 @@ struct NearbyTransportPanel<MapControls: View>: View {
                             minutos: bus.etiquetaLlegada,
                             tipo: bus.tipo,
                             placa: bus.ramalTexto,
-                            colorLinea: bus.color,
-                            occupancy: bus.displayedScenarioOccupancy
+                            colorLinea: bus.color
                         )
                         .frame(height: altoTarjeta)
                         .contentShape(Rectangle())

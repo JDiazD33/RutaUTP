@@ -20,8 +20,6 @@ struct RouteChangeAlert: Codable, Identifiable, Equatable {
     /// Calle nueva como polilínea codificada. El servidor solo la publica
     /// cuando dos cuentas grabaron a bordo trazos que coinciden.
     var path: String? = nil
-    /// Incidencia de la presentación: no es un reporte de la comunidad.
-    var simulated: Bool? = nil
 }
 
 private struct RouteChangeSnapshot: Decodable {
@@ -224,7 +222,7 @@ final class RouteChangesService: ObservableObject {
             if quorum != minimo { quorum = minimo }
             var seen = Set<String>()
             let current = snapshot.alerts.filter {
-                $0.confirmations >= minimo && $0.expiresAt.isFinite && $0.expiresAt > now
+                UUID(uuidString: $0.id) != nil && $0.confirmations >= minimo && $0.expiresAt.isFinite && $0.expiresAt > now
                 && $0.expiresAt <= now + Self.vigenciaMaxima && (-90...90).contains($0.lat)
                 && (-180...180).contains($0.lon) && $0.place.count <= 120
                 && ($0.via?.count ?? 0) <= 80

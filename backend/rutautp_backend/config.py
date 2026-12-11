@@ -139,16 +139,7 @@ class Config:
     # casa exactamente un nivel y no cruza separadores.
     observations_topic: str = "rutautp/observaciones/+/+/posicion"
     vehicles_topic_prefix: str = "rutautp/vehiculos"
-    # Compatibilidad hasta instalar S07/S08. La rama sintética exige v2 y un
-    # proveedor de autorización interno; esta bandera por sí sola no la abre.
     vehicle_position_schema_version: int = 1
-    simulation_ingress_enabled: bool = False
-    simulation_occupancy_enabled: bool = False
-    # Estado privado separado del histórico. Vacío: no abrir controlador.
-    simulation_control_path: str = ""
-    # JSON de incidencias de cambio de ruta simuladas para la presentación.
-    # Vacío: ninguna. Exige la entrada sintética: nunca en el backend habitual.
-    simulation_route_changes_path: str = ""
 
     # ── Feed ──────────────────────────────────────────────────────────────
     gtfs_dir: Path = DEFAULT_GTFS_DIR
@@ -249,12 +240,6 @@ class Config:
         """Comprueba los invariantes, también para una construcción directa."""
         if type(self.vehicle_position_schema_version) is not int or self.vehicle_position_schema_version not in (1, 2):
             raise ConfigError("BACKEND_VEHICLE_POSITION_SCHEMA_VERSION debe ser 1 o 2")
-        if type(self.simulation_ingress_enabled) is not bool:
-            raise ConfigError("BACKEND_SIMULATION_INGRESS_ENABLED debe ser booleano")
-        if type(self.simulation_occupancy_enabled) is not bool or (
-            self.simulation_occupancy_enabled and not self.simulation_ingress_enabled
-        ):
-            raise ConfigError("BACKEND_SIMULATION_OCCUPANCY_ENABLED requiere ingreso sintético habilitado")
         integer_fields = {
             "port": "MQTT_PORT",
             "max_message_bytes": "BACKEND_MAX_MESSAGE_BYTES",
@@ -320,14 +305,6 @@ class Config:
                 "BACKEND_ROUTE_CHANGES_QUORUM="
                 f"{self.route_changes_quorum} debe ser un entero mayor o igual a 2"
             )
-        if self.simulation_ingress_enabled and (
-            self.vehicle_position_schema_version != 2 or self.min_publish_principals < 2
-        ):
-            raise ConfigError("la entrada sintética exige salida v2 y quorum mínimo de 2")
-        if not isinstance(self.simulation_route_changes_path, str):
-            raise ConfigError("BACKEND_SIMULATION_ROUTE_CHANGES debe ser una ruta")
-        if self.simulation_route_changes_path and not self.simulation_ingress_enabled:
-            raise ConfigError("las incidencias simuladas exigen BACKEND_SIMULATION_INGRESS_ENABLED=1")
 
         for name in (
             "max_message_bytes",
@@ -422,10 +399,6 @@ class Config:
             vehicle_position_schema_version=_integer(
                 env, "BACKEND_VEHICLE_POSITION_SCHEMA_VERSION", 1, minimum=1, maximum=2
             ),
-            simulation_ingress_enabled=_flag(env, "BACKEND_SIMULATION_INGRESS_ENABLED"),
-            simulation_occupancy_enabled=_flag(env, "BACKEND_SIMULATION_OCCUPANCY_ENABLED"),
-            simulation_control_path=env.get("BACKEND_SIMULATION_CONTROL_PATH", "").strip(),
-            simulation_route_changes_path=env.get("BACKEND_SIMULATION_ROUTE_CHANGES", "").strip(),
             gtfs_dir=Path(gtfs_dir) if gtfs_dir else DEFAULT_GTFS_DIR,
             database_path=env.get(
                 "BACKEND_DB_PATH", str(DEFAULT_DATABASE_PATH)
