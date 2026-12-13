@@ -80,11 +80,14 @@ final class MainNavigationUITests: XCTestCase {
     func testElegirHuanchacoOcultaLaBarraSinReservarUnPieVacio() {
         continueAfterFailure = false
         let ubicacionAnterior = XCUIDevice.shared.location
+        // Paradero GTFS 316265077, Manuel Vera Enríquez y América Norte.
+        // A Huanchaco la M-06 exige menos caminata y la M-05 es más rápida.
+        // Desde la UTP las tres categorías coinciden en una sola tarjeta.
         XCUIDevice.shared.location = XCUILocation(location: CLLocation(
-            latitude: -8.098247879173792, longitude: -79.03818104755645))
+            latitude: -8.1029781, longitude: -79.0330448))
         defer { XCUIDevice.shared.location = ubicacionAnterior }
         let app = XCUIApplication()
-        app.launchArguments = ["--pantalla", "mapa"]
+        app.launchArguments = ["--pantalla", "mapa", "--idioma", "es"]
         app.launch()
         permitirUbicacionSiSeSolicita()
 
@@ -101,23 +104,28 @@ final class MainNavigationUITests: XCTestCase {
 
         // Comprueba también el estado que antes montaba el TabView paginado
         // del resumen: su aparición no debe recuperar ninguna barra ni hueco.
-        let alternativas = app.descendants(matching: .any)["route-options-carousel"]
-        XCTAssertTrue(alternativas.waitForExistence(timeout: 10), "Huanchaco debe presentar el resumen de alternativas con el GPS cerca de UTP")
+        let alternativas = app.descendants(matching: .any)["route-options-carousel"].firstMatch
+        XCTAssertTrue(alternativas.waitForExistence(timeout: 10), "Huanchaco debe presentar el resumen de rutas")
         verificarMapaHastaElBorde(app)
         adjuntarCaptura(app, nombre: "Alternativas-Huanchaco-sin-pie")
 
         // El reemplazo del paginador debe conservar los botones y el gesto
         // para cambiar de alternativa, sin recuperar el pie de navegación.
+        func pagina(_ numero: Int) -> XCUIElement {
+            app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH %@", "Ruta \(numero) de ")).firstMatch
+        }
+        let primeraRuta = pagina(1)
+        XCTAssertTrue(primeraRuta.waitForExistence(timeout: 10), "El paradero 316265077 debe ofrecer varias rutas a Huanchaco")
         let siguiente = app.buttons["Ruta siguiente"]
-        XCTAssertTrue(siguiente.exists && siguiente.isEnabled)
+        XCTAssertTrue(siguiente.waitForExistence(timeout: 10), "Falta el botón para avanzar de ruta")
+        XCTAssertTrue(siguiente.isEnabled, "Debe poder avanzarse desde la primera ruta")
         siguiente.tap()
-        let segundaRuta = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Ruta 2 de ")).firstMatch
-        XCTAssertTrue(segundaRuta.waitForExistence(timeout: 5))
+        XCTAssertTrue(pagina(2).waitForExistence(timeout: 10), "El botón debe mostrar la segunda ruta")
         verificarMapaHastaElBorde(app)
         adjuntarCaptura(app, nombre: "Segunda-alternativa-Huanchaco-sin-pie")
         alternativas.swipeRight()
-        let primeraRuta = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Ruta 1 de ")).firstMatch
-        XCTAssertTrue(primeraRuta.waitForExistence(timeout: 5))
+        XCTAssertTrue(primeraRuta.waitForExistence(timeout: 10), "El gesto debe volver a la primera ruta")
         verificarMapaHastaElBorde(app)
 
         quitarRuta.tap()
