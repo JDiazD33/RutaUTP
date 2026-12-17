@@ -49,11 +49,14 @@ struct NavegacionRutaView: View {
     /// Recorrido del feed cuando `ruta` ya trae obras, cierres o desvíos
     /// aplicados: el tramo que la línea deja de atender se mide sobre él.
     let recorridoFeed: [CLLocationCoordinate2D]?
+    let reservaMapa: ReservaMapaNavegacion?
 
     init(ruta: RutaOpcion, locationService: LocationServiceProtocol,
-         recorridoFeed: [CLLocationCoordinate2D]? = nil, onFinish: @escaping () -> Void) {
+         recorridoFeed: [CLLocationCoordinate2D]? = nil, reservaMapa: ReservaMapaNavegacion? = nil,
+         onFinish: @escaping () -> Void) {
         self.ruta = ruta
         self.recorridoFeed = recorridoFeed
+        self.reservaMapa = reservaMapa
         self.onFinish = onFinish
         _viewModel = StateObject(wrappedValue: NavegacionRutaViewModel(ruta: ruta, locationService: locationService))
     }
@@ -77,6 +80,7 @@ struct NavegacionRutaView: View {
                     destino: viewModel.coordenadaDestino,
                     nombreDestino: viewModel.nombreDestino,
                     cambios: cambiosEnMapa,
+                    reserva: reservaMapa,
                     seguir: $seguir,
                     modoDemo: viewModel.modoDemo,
                     ajustarTrigger: ajustarTrigger,

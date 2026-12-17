@@ -45,7 +45,7 @@ private final class PuntoParaderoExploradorView: MKAnnotationView {
 }
 
 /// El encuadre espera al tamaño real del mapa y se adapta a sus cambios.
-private final class MapaExploradorView: MKMapView {
+final class MapaRecorridoView: MKMapView {
     var alCambiarTamano: ((MKMapView) -> Void)?
     private var ultimoTamano: CGSize = .zero
 
@@ -80,7 +80,7 @@ struct MapaExploradorRepresentable: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> MKMapView {
-        let mapView = MapaExploradorView()
+        let mapView = MapaRecorridoView()
         mapView.delegate = context.coordinator
         mapView.pointOfInterestFilter = .excludingAll
         mapView.showsUserLocation = ubicacionAutorizada
@@ -151,7 +151,7 @@ struct MapaExploradorRepresentable: UIViewRepresentable {
 
     static func dismantleUIView(_ mapView: MKMapView, coordinator: Coordinator) {
         mapView.delegate = nil
-        (mapView as? MapaExploradorView)?.alCambiarTamano = nil
+        (mapView as? MapaRecorridoView)?.alCambiarTamano = nil
         coordinator.encuadrePendiente = nil
         mapView.setUserTrackingMode(.none, animated: false)
         mapView.showsUserLocation = false

@@ -7,6 +7,7 @@ struct DetalleRutaView: View {
     let locationService: LocationServiceProtocol
     let onBack: () -> Void
 
+    @State private var reservaMapa = ReservaMapaNavegacion()
     @State private var showCarPlay: Bool = false
     @State private var showExplorador: Bool = false
     /// El panel 3D y la guía quedan bajo el mapa, fuera de la pantalla al
@@ -59,7 +60,20 @@ struct DetalleRutaView: View {
                 .background(Color.appSurface)
         }
         .padding(.bottom, tabBarHeight)
-        .background(Color.appBackground.ignoresSafeArea())
+        .background {
+            GeometryReader { geometria in
+                Color.appBackground.ignoresSafeArea()
+                    .task(id: !showCarPlay && !showExplorador && scenePhase == .active) {
+                        guard !showCarPlay, !showExplorador, scenePhase == .active,
+                              let inicio = rutaMostrada.shape.first else { return }
+                        // Esperar a que se presente el detalle. El botón funciona
+                        // también si se toca antes de que exista la reserva.
+                        try? await Task.sleep(for: .milliseconds(320))
+                        guard !Task.isCancelled else { return }
+                        reservaMapa.preparar(inicio: inicio, tamano: geometria.size)
+                    }
+            }
+        }
         .task {
             guard !seccionesListas else { return }
             try? await Task.sleep(for: .milliseconds(400))
@@ -89,6 +103,7 @@ struct DetalleRutaView: View {
                 ruta: rutaMostrada,
                 locationService: locationService,
                 recorridoFeed: rutaVigente == nil ? nil : ruta.shape,
+                reservaMapa: reservaMapa,
                 onFinish: { showCarPlay = false }
             )
         }

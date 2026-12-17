@@ -6,6 +6,27 @@ import SwiftUI
 import MapKit
 import UIKit
 
+/// Se prepara una sola vista en el detalle, sin delegados, GPS ni paraderos.
+/// La navegación la consume una vez para no reutilizar anotaciones de otro viaje.
+@MainActor
+final class ReservaMapaNavegacion {
+    private var disponible: MapaRecorridoView?
+
+    func preparar(inicio: CLLocationCoordinate2D, tamano: CGSize) {
+        guard disponible == nil, tamano.width > 0, tamano.height > 0 else { return }
+        let mapa = MapaRecorridoView(frame: CGRect(origin: .zero, size: tamano))
+        mapa.pointOfInterestFilter = .excludingAll
+        mapa.setRegion(MKCoordinateRegion(center: inicio, latitudinalMeters: 850, longitudinalMeters: 460),
+                       animated: false)
+        disponible = mapa
+    }
+
+    func tomar() -> MapaRecorridoView? {
+        defer { disponible = nil }
+        return disponible
+    }
+}
+
 /// Paradero donde termina el viaje de la persona.
 private final class DestinoNavegacionAnnotation: MKPointAnnotation {}
 
@@ -39,6 +60,7 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
     let destino: CLLocationCoordinate2D?
     let nombreDestino: String
     let cambios: [CambioRutaEnMapa]
+    let reserva: ReservaMapaNavegacion?
     @Binding var seguir: Bool
     let modoDemo: Bool
     /// Cambia este valor para volver a encuadrar el recorrido completo.
@@ -53,7 +75,7 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> MKMapView {
-        let mapView = MKMapView()
+        let mapView = reserva?.tomar() ?? MapaRecorridoView()
         mapView.delegate = context.coordinator
         mapView.pointOfInterestFilter = .excludingAll
         mapView.showsUserLocation = !modoDemo
