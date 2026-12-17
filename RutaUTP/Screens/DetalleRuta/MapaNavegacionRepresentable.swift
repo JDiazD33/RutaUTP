@@ -7,7 +7,7 @@ import MapKit
 import UIKit
 
 enum EncuadreNavegacion {
-    case seguir, recorrido, libre
+    case seguir, recorrido, consulta, libre
 }
 
 /// Se prepara una sola vista en el detalle, sin delegados, GPS ni paraderos.
@@ -110,6 +110,8 @@ private final class InicioNavegacionView: MKAnnotationView {
     }
 }
 
+private final class EnlaceConsultaRuta: MKPolyline {}
+
 /// Paradero donde termina el viaje de la persona.
 private final class DestinoNavegacionAnnotation: MKPointAnnotation {}
 
@@ -146,6 +148,7 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
     let destino: CLLocationCoordinate2D?
     let nombreDestino: String
     let cambios: [CambioRutaEnMapa]
+    let consulta: ConsultaCalleRuta?
     let reserva: ReservaMapaNavegacion?
     @Binding var encuadre: EncuadreNavegacion
     let nombreMicro: String
@@ -220,6 +223,7 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
             mapView.removeAnnotation(micro)
             coordinator.microVisible = false
         }
+        coordinator.actualizarConsulta(mapView)
         actualizarDestino(mapView, coordinator)
         actualizarCambios(mapView, coordinator)
         coordinator.actualizarCamara(mapView)
@@ -284,6 +288,10 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
         var destinoVisible = false
         var limites = MKMapRect.null
         var firmaCambios = ""
+        private let lugar = MKPointAnnotation()
+        private let bajada = MKPointAnnotation()
+        private var enlace: EnlaceConsultaRuta?
+        private var consultaID: UUID?
         private var ultimoEncuadre: EncuadreNavegacion?
         private var ultimoCentro: CLLocationCoordinate2D?
         private var ultimoTamano: CGSize = .zero
@@ -293,6 +301,31 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
 
         init(_ parent: MapaNavegacionRepresentable) {
             self.parent = parent
+        }
+
+        func actualizarConsulta(_ mapa: MKMapView) {
+            guard consultaID != parent.consulta?.id else { return }
+            if let enlace { mapa.removeOverlay(enlace) }
+            enlace = nil
+            mapa.removeAnnotations([lugar, bajada])
+            consultaID = parent.consulta?.id
+            ultimoEncuadre = nil
+            guard let consulta = parent.consulta else { return }
+            lugar.coordinate = consulta.punto
+            lugar.title = consulta.nombre
+            mapa.addAnnotation(lugar)
+            if let parada = consulta.parada, let metros = consulta.distanciaParada,
+               metros > 35, metros <= RutasViewModel.radioCercaMetros {
+                bajada.coordinate = parada.paradero.coordinate
+                bajada.title = parada.paradero.nombreVisible
+                mapa.addAnnotation(bajada)
+            }
+            if consulta.proyeccion.distanceToRoute > 30 {
+                let puntos = [consulta.punto, consulta.proyeccion.snapped]
+                let linea = EnlaceConsultaRuta(coordinates: puntos, count: puntos.count)
+                enlace = linea
+                mapa.addOverlay(linea)
+            }
         }
 
         func actualizarCamara(_ mapa: MKMapView) {
@@ -308,7 +341,20 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
             let animar = !parent.reducirMovimiento && !cambioTamano && ultimoEncuadre != nil
                 && !volvioAlInicio && !(parent.mostrarUsuario && !seguiaUsuario)
             let rect: MKMapRect
-            if parent.encuadre == .recorrido {
+            if parent.encuadre == .consulta, let consulta = parent.consulta {
+                guard cambioTamano || cambioModo else { return }
+                let punto = MKMapPoint(consulta.punto)
+                let margen = 140 * MKMapPointsPerMeterAtLatitude(consulta.punto.latitude)
+                var zona = MKMapRect(origin: punto, size: .init(width: 1, height: 1))
+                zona = zona.union(MKMapRect(origin: MKMapPoint(consulta.proyeccion.snapped),
+                                            size: .init(width: 1, height: 1)))
+                if let parada = consulta.parada, let metros = consulta.distanciaParada,
+                   metros <= RutasViewModel.radioCercaMetros {
+                    zona = zona.union(MKMapRect(origin: MKMapPoint(parada.paradero.coordinate),
+                                                size: .init(width: 1, height: 1)))
+                }
+                rect = zona.insetBy(dx: -margen, dy: -margen)
+            } else if parent.encuadre == .recorrido {
                 guard cambioTamano || cambioModo else { return }
                 rect = limites
             } else {
@@ -347,6 +393,13 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            if let enlace = overlay as? EnlaceConsultaRuta {
+                let renderer = MKPolylineRenderer(polyline: enlace)
+                renderer.strokeColor = .systemIndigo
+                renderer.lineDashPattern = [4, 6]
+                renderer.lineWidth = 3
+                return renderer
+            }
             if let cambio = overlay as? TrazoCambioNavegacion {
                 let renderer = MKPolylineRenderer(polyline: cambio)
                 renderer.strokeColor = cambio.color
@@ -375,6 +428,19 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
             if annotation is MKUserLocation { return nil }
+            if annotation === lugar || annotation === bajada {
+                let view = (mapView.dequeueReusableAnnotationView(withIdentifier: "consulta") as? MKMarkerAnnotationView)
+                    ?? MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: "consulta")
+                view.annotation = annotation
+                view.markerTintColor = annotation === lugar ? .systemIndigo : .systemTeal
+                view.glyphImage = UIImage(systemName: annotation === lugar ? "magnifyingglass" : "bus.fill")
+                view.titleVisibility = .adaptive
+                view.displayPriority = .required
+                view.zPriority = .max
+                view.isAccessibilityElement = true
+                view.accessibilityLabel = (annotation as? MKPointAnnotation)?.title
+                return view
+            }
             if annotation === inicio {
                 let vista = (mapView.dequeueReusableAnnotationView(withIdentifier: "inicio") as? InicioNavegacionView)
                     ?? InicioNavegacionView(annotation: annotation, reuseIdentifier: "inicio")

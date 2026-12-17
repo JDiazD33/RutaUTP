@@ -18941,6 +18941,125 @@
     "de": "Simulation wiederholen",
     "zh-Hans": "重播模拟"
   },
+  "Paradero de esta línea": {
+    "en": "Stop on this line",
+    "fr": "Arrêt de cette ligne",
+    "pt-BR": "Ponto desta linha",
+    "de": "Haltestelle dieser Linie",
+    "zh-Hans": "本线路站点"
+  },
+  "La ruta pasa por aquí": {
+    "en": "The route passes here",
+    "fr": "La ligne passe ici",
+    "pt-BR": "A linha passa por aqui",
+    "de": "Die Linie fährt hier vorbei",
+    "zh-Hans": "线路经过这里"
+  },
+  "La ruta pasa cerca": {
+    "en": "The route passes nearby",
+    "fr": "La ligne passe à proximité",
+    "pt-BR": "A linha passa perto",
+    "de": "Die Linie fährt in der Nähe vorbei",
+    "zh-Hans": "线路经过附近"
+  },
+  "La ruta no pasa cerca": {
+    "en": "The route does not pass nearby",
+    "fr": "La ligne ne passe pas à proximité",
+    "pt-BR": "A linha não passa perto",
+    "de": "Die Linie fährt hier nicht in der Nähe vorbei",
+    "zh-Hans": "线路不经过附近"
+  },
+  "Sin conexión puedes buscar paraderos de esta línea.": {
+    "en": "Offline, you can search stops on this line.",
+    "fr": "Hors ligne, vous pouvez rechercher les arrêts de cette ligne.",
+    "pt-BR": "Sem internet, você pode buscar pontos desta linha.",
+    "de": "Offline kannst du nach Haltestellen dieser Linie suchen.",
+    "zh-Hans": "离线时可以搜索本线路的站点。"
+  },
+  "Escribe la calle y el número o una intersección para comprobar esa cuadra.": {
+    "en": "Enter a street and number or an intersection to check that block.",
+    "fr": "Saisissez la rue et le numéro ou un carrefour pour vérifier ce tronçon.",
+    "pt-BR": "Digite a rua e o número ou um cruzamento para verificar esse trecho.",
+    "de": "Gib Straße und Hausnummer oder eine Kreuzung ein, um diesen Abschnitt zu prüfen.",
+    "zh-Hans": "输入街道和门牌号或交叉路口，查看线路是否经过该路段。"
+  },
+  "Paraderos de esta línea": {
+    "en": "Stops on this line",
+    "fr": "Arrêts de cette ligne",
+    "pt-BR": "Pontos desta linha",
+    "de": "Haltestellen dieser Linie",
+    "zh-Hans": "本线路站点"
+  },
+  "Paradero {0} · {1} desde el inicio": {
+    "en": "Stop {0} · {1} from the start",
+    "fr": "Arrêt {0} · À {1} du départ",
+    "pt-BR": "Ponto {0} · A {1} do início",
+    "de": "Haltestelle {0} · {1} ab Start",
+    "zh-Hans": "第 {0} 站 · 距起点 {1}"
+  },
+  "Solo se muestran paraderos. Para buscar direcciones se necesita conexión.": {
+    "en": "Showing stops only. An internet connection is needed for addresses.",
+    "fr": "Seuls les arrêts sont affichés. La recherche d’adresses nécessite une connexion.",
+    "pt-BR": "Apenas os pontos são exibidos. É preciso ter internet para buscar endereços.",
+    "de": "Nur Haltestellen werden angezeigt. Für die Adresssuche brauchst du eine Internetverbindung.",
+    "zh-Hans": "仅显示站点。搜索地址需要联网。"
+  },
+  "Sin resultados. Prueba con otra calle o añade el distrito.": {
+    "en": "No results. Try another street or add the district.",
+    "fr": "Aucun résultat. Essayez une autre rue ou ajoutez le quartier.",
+    "pt-BR": "Nenhum resultado. Tente outra rua ou inclua o bairro.",
+    "de": "Keine Treffer. Probiere eine andere Straße oder ergänze den Stadtteil.",
+    "zh-Hans": "没有结果。请尝试其他街道或添加区名。"
+  },
+  "¿Pasa por aquí?": {
+    "en": "Does it pass here?",
+    "fr": "La ligne passe-t-elle ici ?",
+    "pt-BR": "Passa por aqui?",
+    "de": "Fährt die Linie hier vorbei?",
+    "zh-Hans": "线路经过这里吗？"
+  },
+  "Calle, dirección o paradero": {
+    "en": "Street, address or stop",
+    "fr": "Rue, adresse ou arrêt",
+    "pt-BR": "Rua, endereço ou ponto",
+    "de": "Straße, Adresse oder Haltestelle",
+    "zh-Hans": "街道、地址或站点"
+  },
+  "A {0} del recorrido en línea recta": {
+    "en": "{0} from the route in a straight line",
+    "fr": "À {0} du trajet à vol d’oiseau",
+    "pt-BR": "A {0} da rota em linha reta",
+    "de": "{0} Luftlinie zur Strecke",
+    "zh-Hans": "距线路的直线距离为 {0}"
+  },
+  "Paradero {0} a {1} en línea recta": {
+    "en": "Stop {0}, {1} away in a straight line",
+    "fr": "Arrêt {0} à {1} à vol d’oiseau",
+    "pt-BR": "Ponto {0} a {1} em linha reta",
+    "de": "Haltestelle {0} · {1} Luftlinie",
+    "zh-Hans": "距 {0} 站的直线距离为 {1}"
+  },
+  "Elegir esta bajada": {
+    "en": "Set as drop-off stop",
+    "fr": "Descendre à cet arrêt",
+    "pt-BR": "Descer neste ponto",
+    "de": "Hier aussteigen",
+    "zh-Hans": "选择在此下车"
+  },
+  "Volver al recorrido": {
+    "en": "Back to route",
+    "fr": "Revenir à l’itinéraire",
+    "pt-BR": "Voltar à rota",
+    "de": "Zurück zur Strecke",
+    "zh-Hans": "返回路线"
+  },
+  "Buscar calle": {
+    "en": "Find street",
+    "fr": "Chercher une rue",
+    "pt-BR": "Buscar rua",
+    "de": "Straße suchen",
+    "zh-Hans": "搜索街道"
+  },
   "Afinando tu ubicación…": {
     "en": "Refining your location…",
     "fr": "Précision de la position en cours…",

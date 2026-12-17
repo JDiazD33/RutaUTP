@@ -279,6 +279,7 @@
 		D16704376AEAA305C8E9C234 /* TripSelectionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C0FD90E20C1FF0183E72C4 /* TripSelectionSheet.swift */; };
 		D1A8937C26114B5C8902A4D9 /* MapaUbicacionPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76DAE7E605BE476292A02007 /* MapaUbicacionPicker.swift */; };
 		D2B430B695D44164A48CE214 /* NavegacionRutaViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FA5EE691CCE47E382707792 /* NavegacionRutaViewModel.swift */; };
+		F857F959EDA740E29FD65F35 /* BuscarCalleRuta.swift in Sources */ = {isa = PBXBuildFile; fileRef = D37B271AC5714B32947CFBB1 /* BuscarCalleRuta.swift */; };
 		D3E7F0B5D7424448A1909557 /* TrialProcessResources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FC4201735634E0F8EB7ECB3 /* TrialProcessResources.swift */; };
 		D7A0C0000000000000000002 /* PromocionesEnRuta.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A0C0000000000000000001 /* PromocionesEnRuta.swift */; };
 		D7A0C0000000000000000004 /* CuponTicket.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A0C0000000000000000003 /* CuponTicket.swift */; };
@@ -462,6 +463,7 @@
 		8F2D1B0673A747118C28ADAE /* RoutePointValidation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePointValidation.swift; sourceTree = "<group>"; };
 		8F5A7A7D389A475BADD8A3E2 /* VehiclePresentationPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehiclePresentationPolicyTests.swift; sourceTree = "<group>"; };
 		8FA5EE691CCE47E382707792 /* NavegacionRutaViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavegacionRutaViewModel.swift; sourceTree = "<group>"; };
+		D37B271AC5714B32947CFBB1 /* BuscarCalleRuta.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuscarCalleRuta.swift; sourceTree = "<group>"; };
 		9058D0AE1CE448A195DBA526 /* UbicacionPuntual.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UbicacionPuntual.swift; sourceTree = "<group>"; };
 		964D3DBB9BA31CC75B00F261 /* IdentificacionRuta3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentificacionRuta3DView.swift; sourceTree = "<group>"; };
 		9C39297E8C6CD69E4D46EC17 /* CiudadSheet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CiudadSheet.swift; sourceTree = "<group>"; };
@@ -856,6 +858,7 @@
 			children = (
 				74D0340D01904FF4BE0E7E36 /* MapaNavegacionRepresentable.swift */,
 				8FA5EE691CCE47E382707792 /* NavegacionRutaViewModel.swift */,
+				D37B271AC5714B32947CFBB1 /* BuscarCalleRuta.swift */,
 				0A8004CA300AD9FE004E1676 /* RutaMapKitView.swift */,
 				AA6600000000000000000A04 /* ExploradorRutaView.swift */,
 				AA6600000000000000000A05 /* NavegacionRutaView.swift */,
@@ -1462,6 +1465,7 @@
 				5AF6BD67C5964F5298355C6C /* PreferenciasNotificacionesStore.swift in Sources */,
 				5E6E8EE662E64881AF67A9CE /* RecordatorioViaje.swift in Sources */,
 				D2B430B695D44164A48CE214 /* NavegacionRutaViewModel.swift in Sources */,
+				F857F959EDA740E29FD65F35 /* BuscarCalleRuta.swift in Sources */,
 				17E9137A2C174B91A95FD7B1 /* MapaNavegacionRepresentable.swift in Sources */,
 				545CD446B6684A9782ED15A7 /* ResultadoQR.swift in Sources */,
 				36BB21DC83C445D8A5B29E12 /* CamaraQR.swift in Sources */,

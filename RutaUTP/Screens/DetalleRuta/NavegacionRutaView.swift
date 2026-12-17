@@ -32,6 +32,9 @@ struct NavegacionRutaView: View {
     @State private var pantallaVisible = false
     @State private var alturaCabecera: CGFloat = 60
     @State private var alturaContenido: CGFloat = 260
+    @State private var buscandoCalle = false
+    @State private var textoCalle = ""
+    @State private var consultaCalle: ConsultaCalleRuta?
     @State private var eligiendoParadero = false
     @State private var confirmandoFinalizar = false
     @State private var mostrarCambios = false
@@ -65,6 +68,7 @@ struct NavegacionRutaView: View {
     private var mostrarUsuario: Bool { viewModel.gpsAutorizado }
     private var mapaActivo: Bool {
         pantallaVisible && scenePhase == .active && !eligiendoParadero && !mostrarCambios
+            && !buscandoCalle && consultaCalle == nil
     }
     private var nombreMicro: String {
         viewModel.modoDemo
@@ -96,6 +100,7 @@ struct NavegacionRutaView: View {
             destino: viewModel.coordenadaDestino,
             nombreDestino: viewModel.nombreDestino,
             cambios: cambiosEnMapa,
+            consulta: consultaCalle,
             reserva: reservaMapa,
             encuadre: $encuadre,
             nombreMicro: nombreMicro,
@@ -129,10 +134,18 @@ struct NavegacionRutaView: View {
                     Spacer(minLength: 0)
                     if viewModel.estado != .sinRecorrido { controlesMapa }
                     ScrollView {
-                        contenidoPanel
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { alturaContenido = $0 }
+                        VStack(spacing: 0) {
+                            if let consultaCalle {
+                                PanelConsultaCalleRuta(consulta: consultaCalle, modelo: viewModel) {
+                                    volverAlRecorrido()
+                                }
+                            } else {
+                                contenidoPanel
+                            }
+                        }
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { alturaContenido = $0 }
                     }
-                    .id(modoVisible)
+                    .id(consultaCalle?.id.uuidString ?? modoVisible)
                     .scrollBounceBehavior(.basedOnSize)
                     .frame(height: alturaPanel)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -202,6 +215,19 @@ struct NavegacionRutaView: View {
             guard llego, voiceOverOn, await FocoAccesible.esperar() else { return }
             enfocarLlegada = true
         }
+        .sheet(isPresented: $buscandoCalle) {
+            BuscarCalleRuta(modelo: viewModel, texto: $textoCalle) { resultado in
+                consultaCalle = resultado
+                encuadre = .consulta
+                AppHaptics.selection()
+            }
+        }
+        .onChange(of: llego) { _, llegada in
+            if llegada {
+                buscandoCalle = false
+                if consultaCalle != nil { volverAlRecorrido() }
+            }
+        }
         .sheet(isPresented: $eligiendoParadero) {
             SelectorParaderoBajada(viewModel: viewModel, linea: ruta.linea, finalDeLinea: ruta.paradaFinVisible)
         }
@@ -209,7 +235,9 @@ struct NavegacionRutaView: View {
             CambiosRutaDetalleSheet(avisos: avisos, quorum: cambiosRuta.quorum,
                                     nombreLinea: { $0.routeId == ruta.id ? ruta.lineaConLetra : "" })
         }
-        .accessibilityAction(.escape) { finalizar() }
+        .accessibilityAction(.escape) {
+            if consultaCalle != nil { volverAlRecorrido() } else { finalizar() }
+        }
     }
 
     /// La pantalla sigue el avance con el teléfono a la vista: se mantiene
@@ -244,13 +272,18 @@ struct NavegacionRutaView: View {
         cambiosEnMapa = enMapa
     }
 
+    private func volverAlRecorrido(_ modo: EncuadreNavegacion = .seguir) {
+        consultaCalle = nil
+        encuadre = modo
+    }
+
     private func finalizar() {
         if viewModel.viajeEnCurso {
             confirmandoFinalizar = true
         } else if viewModel.enVistaPrevia || (llego && viewModel.usaGPS) {
             onFinish()
         } else {
-            encuadre = .seguir
+            volverAlRecorrido()
             viewModel.volverAlInicio()
         }
     }
@@ -357,9 +390,32 @@ struct NavegacionRutaView: View {
 
     // MARK: - Controles del mapa
     private var controlesMapa: some View {
+        HStack(spacing: 10) {
+            Button {
+                buscandoCalle = true
+            } label: {
+                ViewThatFits(in: .horizontal) {
+                    Label(L.t("Buscar calle", "Find street"), systemImage: "magnifyingglass").fixedSize()
+                    Image(systemName: "magnifyingglass")
+                }
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14)
+                .frame(minWidth: 48, minHeight: 48)
+                .background(.regularMaterial, in: Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.onSurface)
+            .accessibilityLabel(L.t("Buscar calle", "Find street"))
+            Spacer(minLength: 0)
+            botonesEncuadre.fixedSize()
+        }
+    }
+
+    private var botonesEncuadre: some View {
         HStack(spacing: 0) {
             Button {
-                encuadre = .recorrido
+                volverAlRecorrido(.recorrido)
             } label: {
                 Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
                     .foregroundStyle(encuadre == .recorrido ? acento : Color.onSurface)
@@ -372,7 +428,7 @@ struct NavegacionRutaView: View {
             Divider().frame(height: 26)
 
             Button {
-                encuadre = .seguir
+                volverAlRecorrido()
             } label: {
                 Image(systemName: mostrarUsuario ? "location.fill" : "bus.fill")
                     .foregroundStyle(encuadre == .seguir ? acento : Color.onSurface)
@@ -387,7 +443,6 @@ struct NavegacionRutaView: View {
         .font(.body.weight(.semibold))
         .buttonStyle(.plain)
         .background(.regularMaterial, in: Capsule())
-        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     // MARK: - Panel inferior
