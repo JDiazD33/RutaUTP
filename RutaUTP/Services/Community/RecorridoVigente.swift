@@ -186,8 +186,9 @@ enum RecorridoVigente {
     /// Avance de cada paradero, en orden de viaje. Como en el planificador,
     /// cada uno se busca desde el anterior sobre el vértice más cercano; el
     /// avance se afina sobre sus dos segmentos.
-    private static func avances(de paraderos: [ParaderoGTFS], en shape: [CLLocationCoordinate2D],
-                                acumuladas: [Double]) -> [Double] {
+    static func avances(de paraderos: [ParaderoGTFS], en shape: [CLLocationCoordinate2D],
+                        acumuladas: [Double]) -> [Double] {
+        guard shape.count >= 2, acumuladas.count == shape.count else { return [] }
         var resultado: [Double] = []
         resultado.reserveCapacity(paraderos.count)
         var inferior = 0

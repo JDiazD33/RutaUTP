@@ -28,8 +28,7 @@ struct NavegacionRutaView: View {
     @StateObject private var viewModel: NavegacionRutaViewModel
     /// Avisos confirmados de cambios de ruta; solo conecta con la pantalla visible.
     @StateObject private var cambiosRuta = RouteChangesService()
-    @State private var seguir: Bool = true
-    @State private var ajustarTrigger = 0
+    @State private var encuadre = EncuadreNavegacion.seguir
     @State private var pantallaVisible = false
     @State private var alturaCabecera: CGFloat = 60
     @State private var alturaContenido: CGFloat = 260
@@ -63,51 +62,77 @@ struct NavegacionRutaView: View {
 
     private var acento: Color { colorScheme == .dark ? .primaryFixed : .appPrimary }
     private var llego: Bool { viewModel.estado == .finalizado }
+    private var mostrarUsuario: Bool { viewModel.gpsAutorizado }
+    private var mapaActivo: Bool {
+        pantallaVisible && scenePhase == .active && !eligiendoParadero && !mostrarCambios
+    }
+    private var nombreMicro: String {
+        viewModel.modoDemo
+            ? L.f("Micro simulado de la línea {0}", "Simulated bus on line {0}", [ruta.lineaConLetra])
+            : L.t("Inicio del recorrido", "Route start") + ", " + ruta.paradaInicioVisible
+    }
     private var identificacion: (codigo: String, letra: String) {
         GTFSNombreParser.identificacionTransporte(linea: ruta.linea, variante: ruta.variante)
     }
 
+    private var primeraLectura: ((CLLocation) -> Void)? {
+        guard viewModel.estado == .esperandoGPS else { return nil }
+        return { [viewModel] lectura in
+            guard viewModel.estado == .esperandoGPS else { return }
+            viewModel.recibirGPS(lectura)
+        }
+    }
+
+    private func mapa(_ geometria: GeometryProxy, alturaPanel: CGFloat) -> some View {
+        MapaNavegacionRepresentable(
+            shape: viewModel.shape,
+            paraderos: ruta.paraderos,
+            colorLinea: UIColor(ruta.colorLinea),
+            rumbo: viewModel.heading,
+            mostrarUsuario: mostrarUsuario,
+            posicion: viewModel.posicion ?? viewModel.referenciaGPS,
+            microEnInicio: !mostrarUsuario && viewModel.progreso == 0,
+            nombreInicio: ruta.paradaInicioVisible,
+            destino: viewModel.coordenadaDestino,
+            nombreDestino: viewModel.nombreDestino,
+            cambios: cambiosEnMapa,
+            reserva: reservaMapa,
+            encuadre: $encuadre,
+            nombreMicro: nombreMicro,
+            margenes: UIEdgeInsets(
+                top: geometria.safeAreaInsets.top + alturaCabecera + 32,
+                left: 32,
+                bottom: geometria.safeAreaInsets.bottom + alturaPanel + 86,
+                right: 32
+            ),
+            reducirMovimiento: reducirMovimiento || viewModel.ajustandoDemo,
+            alTocarCambio: { mostrarCambios = true },
+            primeraLectura: primeraLectura
+        )
+        .ignoresSafeArea()
+        .accessibilityHidden(llego)
+        // VoiceOver: el mapa empieza arriba y expone cada paradero; sin
+        // esto se leían todos antes que la cabecera y su botón de volver.
+        .accessibilitySortPriority(-1)
+    }
+
     var body: some View {
         GeometryReader { geometria in
-            let alturaPanel = min(alturaContenido, geometria.size.height * 0.56)
+            let altoDisponible = max(geometria.size.height * 0.35, geometria.size.height - alturaCabecera - 200)
+            let alturaPanel = min(alturaContenido, geometria.size.height * 0.56, altoDisponible)
             ZStack {
-                MapaNavegacionRepresentable(
-                    shape: viewModel.shape,
-                    paraderos: ruta.paraderos,
-                    colorLinea: UIColor(ruta.colorLinea),
-                    colorPosicion: UIColor(Color.appPrimary),
-                    posicion: viewModel.posicion,
-                    destino: viewModel.coordenadaDestino,
-                    nombreDestino: viewModel.nombreDestino,
-                    cambios: cambiosEnMapa,
-                    reserva: reservaMapa,
-                    seguir: $seguir,
-                    modoDemo: viewModel.modoDemo,
-                    ajustarTrigger: ajustarTrigger,
-                    margenes: UIEdgeInsets(
-                        top: geometria.safeAreaInsets.top + alturaCabecera + 32,
-                        left: 32,
-                        bottom: geometria.safeAreaInsets.bottom + alturaPanel + 100,
-                        right: 72
-                    ),
-                    reducirMovimiento: reducirMovimiento,
-                    alTocarCambio: { mostrarCambios = true }
-                )
-                .ignoresSafeArea()
-                .accessibilityHidden(llego)
-                // VoiceOver: el mapa empieza arriba y expone cada paradero; sin
-                // esto se leían todos antes que la cabecera y su botón de volver.
-                .accessibilitySortPriority(-1)
+                mapa(geometria, alturaPanel: alturaPanel)
 
                 VStack(spacing: 12) {
                     cabecera
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { alturaCabecera = $0 }
                     Spacer(minLength: 0)
-                    controlesMapa
+                    if viewModel.estado != .sinRecorrido { controlesMapa }
                     ScrollView {
                         contenidoPanel
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { alturaContenido = $0 }
                     }
+                    .id(modoVisible)
                     .scrollBounceBehavior(.basedOnSize)
                     .frame(height: alturaPanel)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -133,10 +158,10 @@ struct NavegacionRutaView: View {
         .onAppear {
             NotificacionesService.shared.navegacionAbierta = true
             pantallaVisible = true
-            viewModel.actualizarActividadVisual(scenePhase == .active)
-            viewModel.iniciar()
+            viewModel.actualizarPermisoGPS()
             actualizarServicios()
         }
+        .task { await viewModel.prepararParaderos() }
         .onDisappear {
             NotificacionesService.shared.navegacionAbierta = false
             pantallaVisible = false
@@ -144,17 +169,21 @@ struct NavegacionRutaView: View {
             viewModel.terminar()
             actualizarServicios()
         }
+        .onChange(of: mapaActivo, initial: true) { _, activo in
+            viewModel.actualizarActividadVisual(activo)
+        }
         .onChange(of: scenePhase) { _, phase in
-            viewModel.actualizarActividadVisual(pantallaVisible && phase == .active)
-            if pantallaVisible && phase == .active && !viewModel.modoDemo && viewModel.estado != .finalizado {
-                viewModel.iniciar()
-            }
+            if pantallaVisible && phase == .active { viewModel.actualizarPermisoGPS() }
             actualizarServicios()
+        }
+        .onChange(of: mantenerEncendida) { _, activa in
+            UIApplication.shared.isIdleTimerDisabled = activa
         }
         .onChange(of: cambiosRuta.alerts, initial: true) { _, alertas in
             actualizarCambios(alertas)
         }
         .onChange(of: faseAccesible) { _, fase in
+            guard !viewModel.ajustandoDemo else { return }
             switch fase {
             case "cerca", "pasado": AppHaptics.warning()
             case "final": AppHaptics.success()
@@ -186,9 +215,13 @@ struct NavegacionRutaView: View {
     /// La pantalla sigue el avance con el teléfono a la vista: se mantiene
     /// encendida mientras está visible y en primer plano, y los avisos de
     /// cambios de ruta solo conservan su conexión en ese mismo caso.
+    private var mantenerEncendida: Bool {
+        mapaActivo && !llego && (mostrarUsuario || (viewModel.modoDemo && !viewModel.demoPausada))
+    }
+
     private func actualizarServicios() {
         let activa = pantallaVisible && scenePhase == .active
-        UIApplication.shared.isIdleTimerDisabled = activa
+        UIApplication.shared.isIdleTimerDisabled = mantenerEncendida
         if activa { cambiosRuta.start() } else { cambiosRuta.stop() }
     }
 
@@ -214,28 +247,47 @@ struct NavegacionRutaView: View {
     private func finalizar() {
         if viewModel.viajeEnCurso {
             confirmandoFinalizar = true
-        } else {
+        } else if viewModel.enVistaPrevia || (llego && viewModel.usaGPS) {
             onFinish()
+        } else {
+            encuadre = .seguir
+            viewModel.volverAlInicio()
         }
     }
 
+    private func iniciarSimulacion() {
+        AppHaptics.selection()
+        encuadre = .seguir
+        viewModel.iniciarDemo()
+    }
+
     // MARK: - Cabecera
+    private var modoVisible: String {
+        if viewModel.enVistaPrevia { return L.t("Vista previa", "Preview") }
+        if viewModel.modoDemo { return L.t("Simulación", "Simulation") }
+        return L.t("Viaje con GPS", "GPS trip")
+    }
+
     private var cabecera: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 10) {
-                tarjetaLinea
-                Spacer(minLength: 0)
-                menuOpciones
+        HStack(alignment: .top, spacing: 10) {
+            tarjetaLinea
+            Spacer(minLength: 0)
+            if viewModel.viajeEnCurso {
                 botonFinalizar
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                tarjetaLinea
-                HStack(spacing: 10) {
-                    menuOpciones
-                    botonFinalizar
+            } else {
+                Button(action: finalizar) {
+                    Image(systemName: viewModel.enVistaPrevia ? "xmark" : "chevron.backward")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.onSurface)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .background(.regularMaterial, in: Circle())
+                        .contentShape(Circle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(viewModel.enVistaPrevia
+                                    ? L.t("Cerrar", "Close")
+                                    : L.t("Volver a la vista previa", "Back to preview"))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -260,7 +312,7 @@ struct NavegacionRutaView: View {
                 Text(L.t("Línea ", "Line ") + identificacion.codigo)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.onSurface)
-                Text(viewModel.modoDemo ? L.t("Simulación", "Simulation") : L.t("Tu viaje", "Your trip"))
+                Text(modoVisible)
                     .font(.caption)
                     .foregroundStyle(Color.onSurfaceVariant)
             }
@@ -272,48 +324,23 @@ struct NavegacionRutaView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L.t("Línea ", "Line ") + ruta.lineaConLetra + ". " + ruta.empresa)
-        .accessibilityValue(viewModel.modoDemo ? L.t("Simulación", "Simulation") : L.t("Tu viaje", "Your trip"))
+        .accessibilityValue(modoVisible)
         .accessibilityAddTraits(.isHeader)
-    }
-
-    private var menuOpciones: some View {
-        Menu {
-            Button {
-                eligiendoParadero = true
-            } label: {
-                Label(L.t("Elegir dónde bajar", "Choose where to get off"), systemImage: "flag")
-            }
-            if !avisos.isEmpty {
-                Button {
-                    mostrarCambios = true
-                } label: {
-                    Label(L.t("Cambios confirmados", "Confirmed changes"), systemImage: "exclamationmark.triangle")
-                }
-            }
-            Toggle(isOn: $viewModel.modoDemo) {
-                Label(L.t("Simular recorrido", "Simulate route"), systemImage: "play.circle")
-            }
-            .disabled(viewModel.shape.count < 2)
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Color.onSurface)
-                .frame(minWidth: 44, minHeight: 44)
-                .background(.regularMaterial, in: Circle())
-                .contentShape(Circle())
-        }
-        .accessibilityLabel(L.t("Más opciones", "More options"))
     }
 
     private var botonFinalizar: some View {
         Button(role: .destructive) {
             finalizar()
         } label: {
-            Text(L.t("Finalizar", "End"))
+            ViewThatFits(in: .horizontal) {
+                Text(L.t("Finalizar", "End")).fixedSize()
+                Image(systemName: "stop.fill")
+            }
+                .accessibilityLabel(L.t("Finalizar", "End"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color(light: "#FFFFFF", dark: "#3B0007"))
                 .padding(.horizontal, 16)
-                .frame(minHeight: 44)
+                .frame(minWidth: 44, minHeight: 44)
                 .background(Color.appError, in: Capsule())
                 .contentShape(Capsule())
         }
@@ -330,44 +357,42 @@ struct NavegacionRutaView: View {
 
     // MARK: - Controles del mapa
     private var controlesMapa: some View {
-        HStack {
-            Spacer()
-            VStack(spacing: 0) {
-                Button {
-                    seguir = true
-                } label: {
-                    Image(systemName: seguir ? "location.fill" : "location")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(seguir ? acento : Color.onSurface)
-                        .frame(minWidth: 48, minHeight: 48)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel(L.t("Seguir mi ubicación", "Follow my location"))
-                .accessibilityAddTraits(seguir ? .isSelected : [])
-
-                Divider().frame(width: 28)
-
-                Button {
-                    seguir = false
-                    ajustarTrigger += 1
-                } label: {
-                    Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Color.onSurface)
-                        .symbolEffect(.bounce, value: reducirMovimiento ? 0 : ajustarTrigger)
-                        .frame(minWidth: 48, minHeight: 48)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel(L.t("Ver recorrido completo", "Show entire route"))
+        HStack(spacing: 0) {
+            Button {
+                encuadre = .recorrido
+            } label: {
+                Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
+                    .foregroundStyle(encuadre == .recorrido ? acento : Color.onSurface)
+                    .frame(minWidth: 48, minHeight: 48)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .accessibilityLabel(L.t("Ver recorrido completo", "Show entire route"))
+            .accessibilityAddTraits(encuadre == .recorrido ? .isSelected : [])
+
+            Divider().frame(height: 26)
+
+            Button {
+                encuadre = .seguir
+            } label: {
+                Image(systemName: mostrarUsuario ? "location.fill" : "bus.fill")
+                    .foregroundStyle(encuadre == .seguir ? acento : Color.onSurface)
+                    .frame(minWidth: 48, minHeight: 48)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(mostrarUsuario ? L.t("Seguir mi ubicación", "Follow my location")
+                                : viewModel.modoDemo ? L.t("Seguir al micro", "Follow the bus")
+                                : L.t("Ver inicio del recorrido", "Show route start"))
+            .accessibilityAddTraits(encuadre == .seguir ? .isSelected : [])
         }
+        .font(.body.weight(.semibold))
+        .buttonStyle(.plain)
+        .background(.regularMaterial, in: Capsule())
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     // MARK: - Panel inferior
     private var contenidoPanel: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             // Instrucción principal según estado
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: iconoEstado)
@@ -392,29 +417,165 @@ struct NavegacionRutaView: View {
             .accessibilityLabel(instruccion)
             .accessibilityValue(subtitulo)
 
-            if viewModel.estado == .sinPermiso {
+            switch viewModel.estado {
+            case .vistaPrevia:
+                filaDestino
+                resumen
+                VStack(spacing: 8) {
+                    Button {
+                        AppHaptics.selection()
+                        encuadre = .seguir
+                        viewModel.iniciarGPS()
+                    } label: {
+                        Label(L.t("Iniciar con GPS", "Start with GPS"), systemImage: "location.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(BotonTracking())
+                    .accessibilityHint(L.t("Sigue tu ubicación durante el viaje.", "Follow your location during the trip."))
+                    botonSimular
+                }
+            case .sinPermiso:
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 } label: {
-                    Text(L.t("Abrir Ajustes", "Open Settings"))
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                    Label(L.t("Abrir Ajustes", "Open Settings"), systemImage: "gear")
+                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Color.primaryFill)
-                .foregroundStyle(Color.onPrimaryFill)
+                .buttonStyle(BotonTracking())
+                botonSimular
+            case .sinRecorrido:
+                EmptyView()
+            default:
+                if viewModel.modoDemo {
+                    reproductor
+                    resumen
+                    filaDestino
+                } else {
+                    filaDestino
+                    avance
+                    datos
+                }
             }
 
             if !avisos.isEmpty {
                 AvisoCambioRutaFila(avisos: avisos) { mostrarCambios = true }
             }
-
-            if viewModel.estado != .sinRecorrido {
-                filaDestino
-                avance
-                datos
-            }
         }
         .padding(16)
+    }
+
+    private var botonSimular: some View {
+        Button(action: iniciarSimulacion) {
+            Label(L.t("Simular recorrido", "Simulate route"), systemImage: "play.fill")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(BotonTracking(estilo: .tonal))
+        .accessibilityHint(L.t("Recorre la línea desde el inicio sin usar tu ubicación.",
+                               "Preview the line from the start without using your location."))
+    }
+
+    private var resumen: some View {
+        var partes: [String] = []
+        if viewModel.modoDemo {
+            partes.append((Double(porcentaje) / 100).formatted(.percent.locale(FormatoFecha.localeActivo)))
+        } else if ruta.duracionMin > 0 {
+            partes.append(L.f("{0} min", "{0} min", ["\(viewModel.minutosRestantes)"]))
+        }
+        partes.append(viewModel.distanciaRestanteTexto)
+        if !viewModel.paradas.isEmpty {
+            partes.append(viewModel.paraderosRestantes == 1
+                          ? L.t("1 paradero", "1 stop")
+                          : L.f("{0} paraderos", "{0} stops", ["\(viewModel.paraderosRestantes)"]))
+        }
+        return Text(partes.joined(separator: "  ·  "))
+            .font(.subheadline)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.center)
+    }
+
+    // MARK: - Reproducción de la simulación
+    private var reproductor: some View {
+        VStack(spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(viewModel.demoPausada ? L.t("Simulación en pausa", "Simulation paused")
+                     : L.t("Tiempo de simulación restante", "Simulation time left"))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 6)
+                let tiempo = Duration.seconds(viewModel.segundosDemoRestantes)
+                Text(tiempo.formatted(.time(pattern: tiempo >= .seconds(3600) ? .hourMinuteSecond : .minuteSecond)))
+                    .fixedSize()
+                    .fontWeight(.semibold)
+                    .monospacedDigit()
+            }
+            .font(.caption)
+            .accessibilityElement(children: .combine)
+
+            Slider(value: Binding(get: { viewModel.progresoViaje }, set: { avance in
+                encuadre = .seguir
+                viewModel.buscarEnDemo(avance)
+            }), in: 0...1, onEditingChanged: viewModel.ajustarDemo)
+            .tint(acento)
+            .frame(minHeight: 44)
+            .accessibilityLabel(L.t("Avance de la simulación", "Simulation progress"))
+            .accessibilityValue(L.f("{0} por ciento", "{0} percent", ["\(porcentaje)"]))
+
+            HStack(spacing: 12) {
+                Button(action: iniciarSimulacion) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(L.t("Reiniciar simulación", "Restart simulation"))
+                Spacer(minLength: 0)
+                Button {
+                    AppHaptics.selection()
+                    viewModel.alternarPausa()
+                } label: {
+                    Image(systemName: viewModel.demoPausada ? "play.fill" : "pause.fill")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Color.onPrimaryFill)
+                        .frame(minWidth: 50, minHeight: 50)
+                        .background(Color.primaryFill, in: Circle())
+                        .contentShape(Circle())
+                }
+                .accessibilityLabel(viewModel.demoPausada
+                                    ? L.t("Reanudar simulación", "Resume simulation")
+                                    : L.t("Pausar simulación", "Pause simulation"))
+                Spacer(minLength: 0)
+                menuVelocidad
+            }
+            .foregroundStyle(acento)
+            .font(.body.weight(.semibold))
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var menuVelocidad: some View {
+        Menu {
+            Picker(L.t("Velocidad de la simulación", "Simulation speed"), selection: $viewModel.velocidadDemo) {
+                ForEach(NavegacionRutaViewModel.Velocidad.allCases, id: \.self) { velocidad in
+                    Text(velocidad == .normal ? L.t("1× · Ritmo estimado", "1× · Estimated pace") : velocidad.texto)
+                        .tag(velocidad)
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(viewModel.velocidadDemo.texto)
+                    .monospacedDigit()
+                Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+            }
+            .padding(.horizontal, 10)
+            .frame(minWidth: 56, minHeight: 44)
+            .background(acento.opacity(0.12), in: Capsule())
+            .contentShape(Capsule())
+        }
+        .accessibilityLabel(L.t("Velocidad de la simulación", "Simulation speed"))
+        .accessibilityValue(viewModel.velocidadDemo.texto)
+        .onChange(of: viewModel.velocidadDemo) { _, _ in AppHaptics.selection() }
     }
 
     /// Paradero donde la persona baja; tocarlo permite elegir otro.
@@ -429,18 +590,24 @@ struct NavegacionRutaView: View {
                     .frame(width: 22)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L.t("Bajas en", "You get off at"))
+                    Text(viewModel.destino == nil ? L.t("Bajada al final de la línea", "Get off at the end of the line")
+                         : L.t("Bajas en", "You get off at"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(viewModel.nombreDestino)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.onSurface)
+                    if dynamicTypeSize.isAccessibilitySize {
+                        Text(ruta.costo).font(.subheadline).foregroundStyle(.secondary)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Text(ruta.costo)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Text(ruta.costo)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tertiary)
@@ -520,6 +687,8 @@ struct NavegacionRutaView: View {
     /// Excluye metros variables para no interrumpir la lectura en cada actualización GPS.
     private var faseAccesible: String {
         switch viewModel.estado {
+        case .vistaPrevia: return "inicio"
+        case .enSalida: return "salida"
         case .esperandoGPS: return "gps"
         case .sinRecorrido: return "sinRecorrido"
         case .sinPermiso: return "permiso"
@@ -532,6 +701,7 @@ struct NavegacionRutaView: View {
     }
     private var iconoEstado: String {
         switch viewModel.estado {
+        case .vistaPrevia, .enSalida: return "bus.fill"
         case .sinRecorrido: return "map"
         case .esperandoGPS:  return "antenna.radiowaves.left.and.right"
         case .sinPermiso:    return "location.slash"
@@ -548,7 +718,7 @@ struct NavegacionRutaView: View {
         switch viewModel.estado {
         case .esperandoGPS:  return Color(uiColor: .secondaryLabel)
         case .sinPermiso:    return .appError
-        case .enRuta:        return acento
+        case .vistaPrevia, .enSalida, .enRuta: return acento
         case .sinRecorrido, .fueraDeRuta, .destinoPasado:
             return Color(light: "#B4470B", dark: "#FFA466")
         case .cercaDestino:  return Color(light: "#7A5C00", dark: "#FFD54F")
@@ -558,12 +728,22 @@ struct NavegacionRutaView: View {
 
     private var instruccion: String {
         switch viewModel.estado {
+        case .vistaPrevia:
+            return L.t("Inicio del recorrido", "Route start")
+        case .enSalida:
+            return viewModel.demoPausada
+                ? L.t("Inicio del recorrido", "Route start")
+                : L.f("Salida en {0} s", "Departing in {0} s", [String(viewModel.segundosParaSalir)])
         case .sinRecorrido:
             return L.t("Recorrido no disponible", "Route unavailable")
         case .esperandoGPS:
-            return L.t("Buscando señal GPS…", "Finding GPS signal…")
+            return viewModel.referenciaGPS == nil
+                ? L.t("Buscando señal GPS…", "Finding GPS signal…")
+                : L.t("Afinando tu ubicación…", "Refining your location…")
         case .sinPermiso:
-            return L.t("Activa la ubicación para navegar", "Enable location to navigate")
+            return viewModel.precisionReducida
+                ? L.t("Activa la ubicación precisa", "Turn on Precise Location")
+                : L.t("Activa la ubicación para navegar", "Enable location to navigate")
         case .enRuta:
             return viewModel.paraderoSiguiente != nil
                 ? L.t("Próximo paradero", "Next stop")
@@ -585,6 +765,8 @@ struct NavegacionRutaView: View {
 
     private var subtitulo: String {
         switch viewModel.estado {
+        case .vistaPrevia, .enSalida:
+            return ruta.paradaInicioVisible
         case .sinRecorrido:
             return L.t("Esta línea no tiene un trazado válido para navegar.", "This line has no valid route geometry.")
         case .esperandoGPS:
@@ -616,60 +798,73 @@ struct NavegacionRutaView: View {
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
 
-            VStack(spacing: 14) {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.largeTitle)
-                    .imageScale(.large)
-                    .foregroundStyle(Color(light: "#1F6F45", dark: "#81DCA6"))
-                    .symbolEffect(.bounce, value: reducirMovimiento ? false : llego)
-                    .accessibilityHidden(true)
-                Text(viewModel.destino == nil
-                     ? L.t("Fin del recorrido", "End of the route")
-                     : L.t("Llegaste a tu paradero", "You reached your stop"))
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color.onSurface)
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                Text(L.t("Llegaste a ", "You arrived at ") + viewModel.nombreDestino)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .accessibilityFocused($enfocarLlegada)
-
-                Button {
-                    onFinish()
-                } label: {
-                    Text(L.t("Terminar", "Done"))
-                        .font(.headline)
-                        .foregroundStyle(Color.onPrimaryFill)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(Color.primaryFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-                .buttonStyle(.plain)
-
-                if viewModel.destino != nil {
-                    Button {
-                        viewModel.elegirDestino(nil)
-                    } label: {
-                        Text(L.t("Seguir en esta línea", "Stay on this line"))
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(acento)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
+            ViewThatFits(in: .vertical) {
+                contenidoLlegada
+                ScrollView { contenidoLlegada }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(24)
             .frame(maxWidth: 340)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .padding(.horizontal, 24)
+            .padding(24)
             // Modal para VoiceOver: el mapa de UIKit queda fuera de su alcance.
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
         }
+    }
+
+    private var tituloLlegada: String {
+        if viewModel.modoDemo { return L.t("Fin de la simulación", "Simulation complete") }
+        return viewModel.destino == nil
+            ? L.t("Fin del recorrido", "End of the route")
+            : L.t("Llegaste a tu paradero", "You reached your stop")
+    }
+
+    private var contenidoLlegada: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.largeTitle)
+                .imageScale(.large)
+                .foregroundStyle(Color(light: "#1F6F45", dark: "#81DCA6"))
+                .symbolEffect(.bounce, value: reducirMovimiento ? false : llego)
+                .accessibilityHidden(true)
+            Text(tituloLlegada)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Color.onSurface)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            Text((viewModel.modoDemo ? "" : L.t("Llegaste a ", "You arrived at ")) + viewModel.nombreDestino)
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .accessibilityFocused($enfocarLlegada)
+
+            Button(action: finalizar) {
+                Text(viewModel.modoDemo ? L.t("Volver a la vista previa", "Back to preview") : L.t("Terminar", "Done"))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(BotonTracking())
+
+            if viewModel.modoDemo {
+                Button(action: iniciarSimulacion) {
+                    Label(L.t("Repetir simulación", "Replay simulation"), systemImage: "arrow.counterclockwise")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(BotonTracking(estilo: .tonal))
+            }
+            if let destino = viewModel.destino, destino.fraccion < 1 {
+                Button {
+                    viewModel.elegirDestino(nil)
+                } label: {
+                    Text(L.t("Seguir en esta línea", "Stay on this line"))
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(acento)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(24)
     }
 }
 
@@ -704,7 +899,7 @@ private struct SelectorParaderoBajada: View {
                 }
                 Section {
                     if viewModel.paradas.isEmpty {
-                        Text(viewModel.estado == .esperandoGPS
+                        Text(viewModel.preparandoParaderos
                              ? L.t("Cargando paraderos…", "Loading stops…")
                              : L.t("Esta línea no tiene paraderos sobre su recorrido.",
                                    "This line has no stops along its route."))
@@ -715,9 +910,11 @@ private struct SelectorParaderoBajada: View {
                     }
                     ForEach(resultados) { parada in
                         let pasada = viewModel.yaPaso(parada)
+                        let inicio = parada.fraccion == 0
                         fila(titulo: parada.paradero.nombreVisible,
-                             detalle: pasada ? L.t("Ya pasaste este paradero", "You already passed this stop") : nil,
-                             elegida: viewModel.destino?.id == parada.id, pasada: pasada) {
+                             detalle: inicio ? L.t("Inicio del recorrido", "Route start")
+                                : pasada ? L.t("Ya pasaste este paradero", "You already passed this stop") : nil,
+                             elegida: viewModel.destino?.id == parada.id, pasada: pasada || inicio) {
                             viewModel.elegirDestino(parada)
                         }
                     }

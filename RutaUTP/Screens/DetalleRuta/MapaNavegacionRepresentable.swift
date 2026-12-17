@@ -6,6 +6,10 @@ import SwiftUI
 import MapKit
 import UIKit
 
+enum EncuadreNavegacion {
+    case seguir, recorrido, libre
+}
+
 /// Se prepara una sola vista en el detalle, sin delegados, GPS ni paraderos.
 /// La navegación la consume una vez para no reutilizar anotaciones de otro viaje.
 @MainActor
@@ -24,6 +28,85 @@ final class ReservaMapaNavegacion {
     func tomar() -> MapaRecorridoView? {
         defer { disponible = nil }
         return disponible
+    }
+}
+
+/// El mismo vehículo del mapa principal. En UIKit basta con recortar la
+/// tira en el fotograma elegido por BusEn3D, sin montar otra vista de SwiftUI.
+private final class MicroNavegacionView: MKAnnotationView {
+    private static let tira = UIImage(named: "bus-giros")?.cgImage
+    private var fotograma: Int?
+
+    func orientar(rumbo: Double) {
+        let micro = BusEn3D(rumbo: rumbo)
+        guard fotograma != micro.indice else { return }
+        fotograma = micro.indice
+        guard let tira = Self.tira else {
+            image = UIImage(systemName: "bus.fill")
+            return
+        }
+        let lado = CGFloat(tira.width / BusEn3D.fotogramas)
+        let recorte = CGRect(x: CGFloat(micro.indice) * lado, y: 0, width: lado, height: lado)
+        if let cuadro = tira.cropping(to: recorte) {
+            image = UIImage(cgImage: cuadro, scale: lado / micro.lado, orientation: .up)
+        }
+    }
+}
+
+/// La etiqueta queda por encima del micro. El centro del círculo permanece
+/// anclado al primer punto, también cuando el vehículo sale y el círculo se reduce.
+private final class InicioNavegacionView: MKAnnotationView {
+    private let etiqueta = UILabel()
+    private let circulo = UIView()
+    private var colorLinea: UIColor = .systemBlue
+    private var conMicro = false
+
+    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        displayPriority = .required
+        isAccessibilityElement = true
+        accessibilityTraits = .image
+        etiqueta.backgroundColor = .systemBackground
+        etiqueta.textColor = .label
+        etiqueta.textAlignment = .center
+        etiqueta.clipsToBounds = true
+        addSubview(etiqueta)
+        addSubview(circulo)
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOpacity = 0.22
+        layer.shadowRadius = 2
+        layer.shadowOffset = CGSize(width: 0, height: 1)
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitUserInterfaceStyle.self]) {
+            (vista: InicioNavegacionView, _) in vista.distribuir()
+        }
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func configurar(color: UIColor, nombre: String, conMicro: Bool) {
+        colorLinea = color
+        etiqueta.text = L.t("Inicio", "Start")
+        accessibilityLabel = L.t("Inicio del recorrido", "Route start") + ", " + nombre
+        self.conMicro = conMicro
+        distribuir()
+    }
+
+    private func distribuir() {
+        etiqueta.font = .preferredFont(forTextStyle: .caption1, compatibleWith: traitCollection)
+        let texto = etiqueta.intrinsicContentSize
+        let alto = ceil(texto.height) + 8
+        let diametro: CGFloat = conMicro ? 58 : 16
+        let ancho = max(ceil(texto.width) + 20, diametro)
+        let separacion: CGFloat = 4
+        bounds.size = CGSize(width: ancho, height: alto + separacion + diametro)
+        centerOffset = CGPoint(x: 0, y: -(alto + separacion) / 2)
+        etiqueta.frame = CGRect(x: 0, y: 0, width: ancho, height: alto)
+        etiqueta.layer.cornerRadius = alto / 2
+        circulo.frame = CGRect(x: (ancho - diametro) / 2, y: alto + separacion, width: diametro, height: diametro)
+        circulo.layer.cornerRadius = diametro / 2
+        circulo.backgroundColor = conMicro ? .systemBackground : colorLinea
+        circulo.layer.borderWidth = 3
+        circulo.layer.borderColor = (conMicro ? colorLinea : UIColor.white).resolvedColor(with: traitCollection).cgColor
     }
 }
 
@@ -54,31 +137,35 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
     let shape: [CLLocationCoordinate2D]
     let paraderos: [ParaderoGTFS]
     let colorLinea: UIColor
-    let colorPosicion: UIColor
+    let rumbo: Double
+    let mostrarUsuario: Bool
     let posicion: CLLocationCoordinate2D?
+    let microEnInicio: Bool
+    let nombreInicio: String
     /// Punto donde la persona baja y su nombre visible.
     let destino: CLLocationCoordinate2D?
     let nombreDestino: String
     let cambios: [CambioRutaEnMapa]
     let reserva: ReservaMapaNavegacion?
-    @Binding var seguir: Bool
-    let modoDemo: Bool
-    /// Cambia este valor para volver a encuadrar el recorrido completo.
-    var ajustarTrigger: Int = 0
+    @Binding var encuadre: EncuadreNavegacion
+    let nombreMicro: String
     /// Espacio que ocupan la cabecera y el panel sobre el mapa.
     var margenes = UIEdgeInsets(top: 110, left: 32, bottom: 360, right: 72)
     var reducirMovimiento = false
     var alTocarCambio: () -> Void = {}
+    var primeraLectura: ((CLLocation) -> Void)?
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(color: colorLinea, colorPosicion: colorPosicion)
+        Coordinator(self)
     }
 
     func makeUIView(context: Context) -> MKMapView {
         let mapView = reserva?.tomar() ?? MapaRecorridoView()
+        mapView.alCambiarTamano = { [weak coordinator = context.coordinator] mapa in
+            coordinator?.actualizarCamara(mapa)
+        }
         mapView.delegate = context.coordinator
         mapView.pointOfInterestFilter = .excludingAll
-        mapView.showsUserLocation = !modoDemo
         mapView.userTrackingMode = .none
         mapView.isRotateEnabled = false
         mapView.showsCompass = false
@@ -87,83 +174,67 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
             let polyline = MKPolyline(coordinates: shape, count: shape.count)
             mapView.addOverlay(polyline)
             context.coordinator.limites = polyline.boundingMapRect
-            mapView.setVisibleMapRect(polyline.boundingMapRect, edgePadding: margenes, animated: false)
+            let inicio = context.coordinator.inicio
+            inicio.coordinate = shape[0]
+            inicio.title = nombreInicio
+            mapView.addAnnotation(inicio)
         }
 
         // El paradero siguiente cambia con el avance, así que aquí solo van
         // los puntos del recorrido. El de bajada tiene su propio marcador.
-        for paradero in MapaExploradorRepresentable.paraderosVisibles(paraderos) {
-            mapView.addAnnotation(ParaderoExploraAnnotation(coordinate: paradero.coordinate,
-                                                            nombre: paradero.nombreVisible))
+        context.coordinator.actualizarCamara(mapView)
+        let puntos = MapaExploradorRepresentable.paraderosVisibles(paraderos).compactMap { parada -> ParaderoExploraAnnotation? in
+            // Una línea puede volver al mismo paradero. No duplicar el punto de salida.
+            if let inicio = shape.first, parada.lat == inicio.latitude, parada.lon == inicio.longitude { return nil }
+            return ParaderoExploraAnnotation(coordinate: parada.coordinate, nombre: parada.nombreVisible)
         }
+        mapView.addAnnotations(puntos)
         return mapView
     }
 
     func updateUIView(_ mapView: MKMapView, context: Context) {
         let coordinator = context.coordinator
-        coordinator.colorPosicion = colorPosicion
-        (mapView.view(for: coordinator.demoPin) as? MKMarkerAnnotationView)?.markerTintColor = colorPosicion
-        coordinator.onPan = { seguir = false }
-        coordinator.alTocarCambio = alTocarCambio
-        mapView.showsUserLocation = !modoDemo
-        if modoDemo, let posicion {
-            if !mapView.annotations.contains(where: { $0 === coordinator.demoPin }) {
-                coordinator.demoPin.title = L.t("Tu posición · demo", "Your position · demo")
-                mapView.addAnnotation(coordinator.demoPin)
+        let cambioSalida = coordinator.parent.microEnInicio != microEnInicio
+        coordinator.parent = self
+        if cambioSalida, let vista = mapView.view(for: coordinator.inicio) as? InicioNavegacionView {
+            vista.configurar(color: colorLinea, nombre: nombreInicio, conMicro: microEnInicio)
+        }
+        if mapView.showsUserLocation != mostrarUsuario {
+            mapView.showsUserLocation = mostrarUsuario
+        }
+        let micro = coordinator.micro
+        if !mostrarUsuario, let punto = posicion ?? shape.first {
+            if micro.title != nombreMicro { micro.title = nombreMicro }
+            if micro.coordinate.latitude != punto.latitude || micro.coordinate.longitude != punto.longitude {
+                micro.coordinate = punto
             }
-            coordinator.demoPin.coordinate = posicion
-        } else {
-            mapView.removeAnnotation(coordinator.demoPin)
+            if !coordinator.microVisible {
+                mapView.addAnnotation(micro)
+                coordinator.microVisible = true
+            }
+            if let vista = mapView.view(for: micro) as? MicroNavegacionView {
+                vista.orientar(rumbo: rumbo)
+                vista.accessibilityLabel = nombreMicro
+            }
+        } else if coordinator.microVisible {
+            mapView.removeAnnotation(micro)
+            coordinator.microVisible = false
         }
         actualizarDestino(mapView, coordinator)
         actualizarCambios(mapView, coordinator)
-
-        let animar = !reducirMovimiento
-        if coordinator.ultimoAjuste != ajustarTrigger {
-            coordinator.ultimoAjuste = ajustarTrigger
-            coordinator.wasFollowing = false
-            encuadrarRecorrido(mapView, coordinator, animated: animar)
-            return
-        }
-        if !seguir {
-            if coordinator.wasFollowing { encuadrarRecorrido(mapView, coordinator, animated: animar) }
-            coordinator.wasFollowing = false
-            return
-        }
-        let changedMode = !coordinator.wasFollowing
-        coordinator.wasFollowing = true
-        guard let posicion else { return }
-        if !changedMode, let previous = coordinator.lastCenter,
-           PolylineMatching.distanceMeters(previous, posicion) < 8 { return }
-        coordinator.lastCenter = posicion
-        // Unos 800 m alrededor de la posición, dentro del espacio que dejan
-        // libre la cabecera y el panel: la posición no queda bajo el panel.
-        let lado = 800 * MKMapPointsPerMeterAtLatitude(posicion.latitude)
-        let centro = MKMapPoint(posicion)
-        let cercania = MKMapRect(x: centro.x - lado / 2, y: centro.y - lado / 2, width: lado, height: lado)
-        if mapView.bounds.width > margenes.left + margenes.right,
-           mapView.bounds.height > margenes.top + margenes.bottom {
-            mapView.setVisibleMapRect(cercania, edgePadding: margenes, animated: animar)
-        } else {
-            mapView.setVisibleMapRect(cercania, animated: animar)
-        }
+        coordinator.actualizarCamara(mapView)
     }
 
     static func dismantleUIView(_ mapView: MKMapView, coordinator: Coordinator) {
         mapView.delegate = nil
+        (mapView as? MapaRecorridoView)?.alCambiarTamano = nil
         mapView.showsUserLocation = false
-    }
-
-    private func encuadrarRecorrido(_ mapView: MKMapView, _ coordinator: Coordinator, animated: Bool) {
-        guard !coordinator.limites.isNull,
-              mapView.bounds.width > margenes.left + margenes.right,
-              mapView.bounds.height > margenes.top + margenes.bottom else { return }
-        mapView.setVisibleMapRect(coordinator.limites, edgePadding: margenes, animated: animated)
     }
 
     private func actualizarDestino(_ mapView: MKMapView, _ coordinator: Coordinator) {
         guard let destino else {
-            mapView.removeAnnotation(coordinator.destinoPin)
+            if coordinator.destinoVisible { mapView.removeAnnotation(coordinator.destinoPin) }
+            coordinator.destinoVisible = false
             return
         }
         let pin = coordinator.destinoPin
@@ -174,7 +245,10 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
             pin.title = nombreDestino
             mapView.view(for: pin)?.accessibilityLabel = L.t("Bajas en", "You get off at") + " " + nombreDestino
         }
-        if !mapView.annotations.contains(where: { $0 === pin }) { mapView.addAnnotation(pin) }
+        if !coordinator.destinoVisible {
+            mapView.addAnnotation(pin)
+            coordinator.destinoVisible = true
+        }
     }
 
     /// Los avisos cambian pocas veces en un viaje; el mapa solo se toca entonces.
@@ -202,30 +276,74 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, MKMapViewDelegate {
-        let color: UIColor
-        var colorPosicion: UIColor
-        let demoPin = MKPointAnnotation()
+        var parent: MapaNavegacionRepresentable
+        let inicio = MKPointAnnotation()
+        let micro = MKPointAnnotation()
+        var microVisible = false
         fileprivate let destinoPin = DestinoNavegacionAnnotation()
+        var destinoVisible = false
         var limites = MKMapRect.null
-        var wasFollowing = true
-        var lastCenter: CLLocationCoordinate2D?
-        var ultimoAjuste = 0
         var firmaCambios = ""
-        var onPan: (() -> Void)?
-        var alTocarCambio: (() -> Void)?
+        private var ultimoEncuadre: EncuadreNavegacion?
+        private var ultimoCentro: CLLocationCoordinate2D?
+        private var ultimoTamano: CGSize = .zero
+        private var ultimosMargenes: UIEdgeInsets = .zero
+        private var seguiaUsuario = false
+        private var enInicio = false
 
-        func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
-            let gestures = mapView.subviews.flatMap { $0.gestureRecognizers ?? [] }
-            if gestures.contains(where: { $0.state == .began || $0.state == .changed }) {
-                // Evita que la siguiente actualización de GPS interrumpa la exploración.
-                wasFollowing = false
-                onPan?()
-            }
+        init(_ parent: MapaNavegacionRepresentable) {
+            self.parent = parent
         }
 
-        init(color: UIColor, colorPosicion: UIColor) {
-            self.color = color
-            self.colorPosicion = colorPosicion
+        func actualizarCamara(_ mapa: MKMapView) {
+            let margenes = parent.margenes
+            guard parent.encuadre != .libre, !limites.isNull,
+                  mapa.bounds.width > margenes.left + margenes.right,
+                  mapa.bounds.height > margenes.top + margenes.bottom,
+                  let centro = parent.posicion ?? parent.shape.first else { return }
+
+            let cambioTamano = ultimoTamano != mapa.bounds.size || ultimosMargenes != margenes
+            let volvioAlInicio = parent.microEnInicio && !enInicio
+            let cambioModo = ultimoEncuadre != parent.encuadre || seguiaUsuario != parent.mostrarUsuario || volvioAlInicio
+            let animar = !parent.reducirMovimiento && !cambioTamano && ultimoEncuadre != nil
+                && !volvioAlInicio && !(parent.mostrarUsuario && !seguiaUsuario)
+            let rect: MKMapRect
+            if parent.encuadre == .recorrido {
+                guard cambioTamano || cambioModo else { return }
+                rect = limites
+            } else {
+                guard !parent.mostrarUsuario || parent.posicion != nil else { return }
+                // Dejar avanzar el micro dentro de la zona visible evita
+                // interrumpir una animación de cámara en cada paso del reloj.
+                if !cambioTamano, !cambioModo, let ultimoCentro,
+                   PolylineMatching.distanceMeters(ultimoCentro, centro) < (parent.mostrarUsuario ? 12 : 48) {
+                    return
+                }
+                let lado = (parent.mostrarUsuario ? 700 : 460) * MKMapPointsPerMeterAtLatitude(centro.latitude)
+                let punto = MKMapPoint(centro)
+                rect = MKMapRect(x: punto.x - lado / 2, y: punto.y - lado / 2, width: lado, height: lado)
+                ultimoCentro = centro
+            }
+            ultimoEncuadre = parent.encuadre
+            enInicio = parent.microEnInicio
+            ultimoTamano = mapa.bounds.size
+            ultimosMargenes = margenes
+            seguiaUsuario = parent.mostrarUsuario
+            mapa.setVisibleMapRect(rect, edgePadding: margenes, animated: animar)
+        }
+
+        func mapView(_ mapView: MKMapView, didUpdate userLocation: MKUserLocation) {
+            guard parent.mostrarUsuario, parent.primeraLectura != nil, let lectura = userLocation.location else { return }
+            DispatchQueue.main.async { [weak self] in self?.parent.primeraLectura?(lectura) }
+        }
+
+        func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+            let gestures = (mapView.gestureRecognizers ?? []) + mapView.subviews.flatMap { $0.gestureRecognizers ?? [] }
+            if gestures.contains(where: { $0.state == .began || $0.state == .changed }) {
+                // Evita que la siguiente actualización de GPS interrumpa la exploración.
+                ultimoEncuadre = .libre
+                parent.encuadre = .libre
+            }
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
@@ -240,7 +358,7 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
             }
             if let polyline = overlay as? MKPolyline {
                 let renderer = MKPolylineRenderer(polyline: polyline)
-                renderer.strokeColor = color
+                renderer.strokeColor = parent.colorLinea
                 renderer.lineWidth = 6
                 renderer.lineCap = .round
                 renderer.lineJoin = .round
@@ -252,18 +370,32 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, didSelect annotation: MKAnnotation) {
             guard annotation is CambioNavegacionAnnotation else { return }
             mapView.deselectAnnotation(annotation, animated: false)
-            alTocarCambio?()
+            parent.alTocarCambio()
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
             if annotation is MKUserLocation { return nil }
-            if annotation === demoPin {
-                let view = (mapView.dequeueReusableAnnotationView(withIdentifier: "demo") as? MKMarkerAnnotationView)
-                    ?? MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: "demo")
+            if annotation === inicio {
+                let vista = (mapView.dequeueReusableAnnotationView(withIdentifier: "inicio") as? InicioNavegacionView)
+                    ?? InicioNavegacionView(annotation: annotation, reuseIdentifier: "inicio")
+                vista.annotation = annotation
+                vista.configurar(color: parent.colorLinea, nombre: parent.nombreInicio, conMicro: parent.microEnInicio)
+                return vista
+            }
+            if annotation === micro {
+                let view = (mapView.dequeueReusableAnnotationView(withIdentifier: "micro") as? MicroNavegacionView)
+                    ?? MicroNavegacionView(annotation: annotation, reuseIdentifier: "micro")
                 view.annotation = annotation
-                view.markerTintColor = colorPosicion
-                view.glyphImage = UIImage(systemName: "location.fill")
+                view.orientar(rumbo: parent.rumbo)
+                view.layer.shadowColor = UIColor.black.cgColor
+                view.layer.shadowOpacity = 0.24
+                view.layer.shadowRadius = 2
+                view.layer.shadowOffset = CGSize(width: 0, height: 2)
                 view.displayPriority = .required
+                view.zPriority = .max
+                view.isAccessibilityElement = true
+                view.accessibilityTraits = .image
+                view.accessibilityLabel = parent.nombreMicro
                 return view
             }
             if let destino = annotation as? DestinoNavegacionAnnotation {
@@ -275,7 +407,8 @@ struct MapaNavegacionRepresentable: UIViewRepresentable {
                 view.glyphImage = UIImage(systemName: "flag.fill")
                 view.glyphTintColor = .white
                 view.titleVisibility = .visible
-                view.displayPriority = .required
+                // En una línea circular el final no debe tapar al micro.
+                view.displayPriority = .defaultHigh
                 view.animatesWhenAdded = false
                 view.isAccessibilityElement = true
                 view.accessibilityLabel = L.t("Bajas en", "You get off at") + " " + (destino.title ?? "")

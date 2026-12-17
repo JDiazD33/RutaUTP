@@ -18800,5 +18800,173 @@
     "pt-BR": "Você está a {0} desta linha, então não marcamos sua localização. Marque no mapa onde você embarcou.",
     "de": "Du bist {0} von dieser Linie entfernt, daher haben wir deinen Standort nicht markiert. Markiere auf der Karte, wo du eingestiegen bist.",
     "zh-Hans": "你距离这条线路 {0}，因此我们没有标记你的位置。请在地图上标记你的上车地点。"
+  },
+  "Micro simulado de la línea {0}": {
+    "en": "Simulated bus on line {0}",
+    "fr": "Bus simulé de la ligne {0}",
+    "pt-BR": "Ônibus simulado da linha {0}",
+    "de": "Simulierter Bus der Linie {0}",
+    "zh-Hans": "{0} 路模拟公交车"
+  },
+  "Vista previa": {
+    "en": "Preview",
+    "fr": "Aperçu",
+    "pt-BR": "Prévia",
+    "de": "Vorschau",
+    "zh-Hans": "预览"
+  },
+  "Viaje con GPS": {
+    "en": "GPS trip",
+    "fr": "Trajet avec GPS",
+    "pt-BR": "Viagem com GPS",
+    "de": "Fahrt mit GPS",
+    "zh-Hans": "GPS 行程"
+  },
+  "Volver a la vista previa": {
+    "en": "Back to preview",
+    "fr": "Revenir à l’aperçu",
+    "pt-BR": "Voltar à prévia",
+    "de": "Zurück zur Vorschau",
+    "zh-Hans": "返回预览"
+  },
+  "Seguir al micro": {
+    "en": "Follow the bus",
+    "fr": "Suivre le bus",
+    "pt-BR": "Acompanhar o ônibus",
+    "de": "Bus folgen",
+    "zh-Hans": "跟随公交车"
+  },
+  "Ver inicio del recorrido": {
+    "en": "Show route start",
+    "fr": "Afficher le début de l’itinéraire",
+    "pt-BR": "Ver início da rota",
+    "de": "Streckenbeginn anzeigen",
+    "zh-Hans": "查看路线起点"
+  },
+  "Iniciar con GPS": {
+    "en": "Start with GPS",
+    "fr": "Démarrer avec le GPS",
+    "pt-BR": "Iniciar com GPS",
+    "de": "Mit GPS starten",
+    "zh-Hans": "使用 GPS 开始"
+  },
+  "Sigue tu ubicación durante el viaje.": {
+    "en": "Follow your location during the trip.",
+    "fr": "Suivez votre position pendant le trajet.",
+    "pt-BR": "Acompanhe sua localização durante a viagem.",
+    "de": "Verfolge deinen Standort während der Fahrt.",
+    "zh-Hans": "在行程中跟踪你的位置。"
+  },
+  "Recorre la línea desde el inicio sin usar tu ubicación.": {
+    "en": "Preview the line from the start without using your location.",
+    "fr": "Parcourez la ligne depuis le début sans utiliser votre position.",
+    "pt-BR": "Percorra a linha desde o início sem usar sua localização.",
+    "de": "Sieh dir die Linie von Anfang an an, ohne deinen Standort zu verwenden.",
+    "zh-Hans": "从起点预览整条线路，无需使用你的位置。"
+  },
+  "1 paradero": {
+    "en": "1 stop",
+    "fr": "1 arrêt",
+    "pt-BR": "1 ponto de ônibus",
+    "de": "1 Haltestelle",
+    "zh-Hans": "1 个站点"
+  },
+  "Simulación en pausa": {
+    "en": "Simulation paused",
+    "fr": "Simulation en pause",
+    "pt-BR": "Simulação pausada",
+    "de": "Simulation pausiert",
+    "zh-Hans": "模拟已暂停"
+  },
+  "Tiempo de simulación restante": {
+    "en": "Simulation time left",
+    "fr": "Temps de simulation restant",
+    "pt-BR": "Tempo de simulação restante",
+    "de": "Verbleibende Simulationszeit",
+    "zh-Hans": "模拟剩余时间"
+  },
+  "Avance de la simulación": {
+    "en": "Simulation progress",
+    "fr": "Progression de la simulation",
+    "pt-BR": "Progresso da simulação",
+    "de": "Simulationsfortschritt",
+    "zh-Hans": "模拟进度"
+  },
+  "Reiniciar simulación": {
+    "en": "Restart simulation",
+    "fr": "Relancer la simulation",
+    "pt-BR": "Reiniciar simulação",
+    "de": "Simulation neu starten",
+    "zh-Hans": "重新开始模拟"
+  },
+  "Reanudar simulación": {
+    "en": "Resume simulation",
+    "fr": "Reprendre la simulation",
+    "pt-BR": "Retomar simulação",
+    "de": "Simulation fortsetzen",
+    "zh-Hans": "继续模拟"
+  },
+  "Pausar simulación": {
+    "en": "Pause simulation",
+    "fr": "Mettre la simulation en pause",
+    "pt-BR": "Pausar simulação",
+    "de": "Simulation pausieren",
+    "zh-Hans": "暂停模拟"
+  },
+  "1× · Ritmo estimado": {
+    "en": "1× · Estimated pace",
+    "fr": "1× · Vitesse estimée",
+    "pt-BR": "1× · Velocidade estimada",
+    "de": "1× · Geschätztes Tempo",
+    "zh-Hans": "1× · 预计速度"
+  },
+  "Bajada al final de la línea": {
+    "en": "Get off at the end of the line",
+    "fr": "Descente au terminus",
+    "pt-BR": "Desembarque no fim da linha",
+    "de": "Ausstieg an der Endstation",
+    "zh-Hans": "终点站下车"
+  },
+  "Fin de la simulación": {
+    "en": "Simulation complete",
+    "fr": "Simulation terminée",
+    "pt-BR": "Fim da simulação",
+    "de": "Simulation beendet",
+    "zh-Hans": "模拟结束"
+  },
+  "Repetir simulación": {
+    "en": "Replay simulation",
+    "fr": "Rejouer la simulation",
+    "pt-BR": "Repetir simulação",
+    "de": "Simulation wiederholen",
+    "zh-Hans": "重播模拟"
+  },
+  "Afinando tu ubicación…": {
+    "en": "Refining your location…",
+    "fr": "Précision de la position en cours…",
+    "pt-BR": "Refinando sua localização…",
+    "de": "Standort wird präzisiert…",
+    "zh-Hans": "正在提高定位精度…"
+  },
+  "Activa la ubicación precisa": {
+    "en": "Turn on Precise Location",
+    "fr": "Activez la position exacte",
+    "pt-BR": "Ative a localização precisa",
+    "de": "Aktiviere den genauen Standort",
+    "zh-Hans": "开启精确位置"
+  },
+  "Inicio": {
+    "en": "Start",
+    "fr": "Départ",
+    "pt-BR": "Início",
+    "de": "Start",
+    "zh-Hans": "起点"
+  },
+  "Salida en {0} s": {
+    "en": "Departing in {0} s",
+    "fr": "Départ dans {0} s",
+    "pt-BR": "Partida em {0} s",
+    "de": "Abfahrt in {0} s",
+    "zh-Hans": "{0} 秒后出发"
   }
 }
