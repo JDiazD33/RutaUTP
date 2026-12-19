@@ -231,9 +231,22 @@ final class MainNavigationUITests: XCTestCase {
             case 1: app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.95)).tap()
             default: app.staticTexts["Menú principal"].swipeLeft()
             }
-            XCTAssertTrue(abrir.waitForExistence(timeout: 5))
-            XCTAssertTrue(ubicacion.isHittable)
-            XCTAssertTrue(app.descendants(matching: .any)["main-navigation.mapa"].isSelected)
+            // El menú cerrado puede seguir en la jerarquía fuera de pantalla.
+            // Consultar isHittable antes de recuperar el marco puede fallar en XCTest.
+            let mapa = app.descendants(matching: .any)["main-navigation.mapa"]
+            let mapaDisponible = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                if let botonCerrar = try? cerrar.snapshot(), botonCerrar.frame.intersects(mapaInicial) {
+                    return false
+                }
+                guard abrir.exists, mapa.exists, mapa.isSelected,
+                      let botonUbicacion = try? ubicacion.snapshot(),
+                      !botonUbicacion.frame.isEmpty, mapaInicial.contains(botonUbicacion.frame) else {
+                    return false
+                }
+                return ubicacion.isHittable
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [mapaDisponible], timeout: 10), .completed,
+                           "Tras el cierre \(cierre + 1), Mapa debe seguir seleccionado y permitir centrar la ubicación")
             let actual = app.maps.firstMatch.frame
             let inicial = mapaInicial
             XCTAssertEqual(actual.minX, inicial.minX, accuracy: 1)
