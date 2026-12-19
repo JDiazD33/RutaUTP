@@ -159,6 +159,22 @@ final class MQTTSimulationReceptionTests: XCTestCase {
         XCTAssertTrue(provider.currentPositions.isEmpty)
     }
 
+    func testLimpiezaDeSesionMQTTNoEsperaAlHiloPrincipal() {
+        NotificacionesService.shared.instalar()
+        let termino = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .userInitiated).async {
+            // Al desconectarse, CocoaMQTT cambia su propia suite bajo el bloqueo
+            // que necesita subscribe al volver. Reproducir solo la notificación.
+            let suite = UserDefaults(suiteName: "RutaUTPTests.MQTT")
+            NotificationCenter.default.post(name: UserDefaults.didChangeNotification, object: suite)
+            termino.signal()
+        }
+
+        // Mantener ocupado el hilo principal sin procesar su cola. El límite
+        // permite que una entrega síncrona falle sin colgar el resto de pruebas.
+        XCTAssertEqual(termino.wait(timeout: .now() + 2), .success)
+    }
+
     func testForegroundNoReutilizaAutorizacionEnMemoria() throws {
         let rig = Rig(); let provider = provider(rig); defer { provider.stop() }
         let client = try connect(provider, rig)

@@ -78,7 +78,12 @@ final class NotificacionesService {
         guard !iniciado else { return }
         iniciado = true
         registrarDefaults()
-        observadores.append(NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
+        // CocoaMQTT limpia sus propios defaults con el bloqueo del cliente tomado.
+        // Una entrega síncrona en .main puede bloquear la resuscripción al volver.
+        // El emisor solo encola la tarea, sin esperar al hilo de la interfaz.
+        observadores.append(NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: UserDefaults.standard, queue: nil
+        ) { @Sendable [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.defaultsCambiaron() else { return }
                 await self.refrescar()

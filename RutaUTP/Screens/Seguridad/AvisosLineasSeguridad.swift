@@ -121,7 +121,9 @@ struct AvisosLineasSeguridad: View {
             actualizarServicio()
         }
         .onChange(of: ids) { _, _ in actualizarServicio() }
-        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
+        .onReceive(NotificationCenter.default
+            .publisher(for: UserDefaults.didChangeNotification, object: UserDefaults.standard)
+            .receive(on: DispatchQueue.main)) { _ in
             guardado.cargarLineas()
         }
         .sheet(item: $seleccionado) { aviso in
