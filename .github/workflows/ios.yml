@@ -56,12 +56,17 @@ jobs:
           xcrun simctl bootstatus "$simulator_id" -b \
             2>&1 | tee artifacts/simulator-boot.log
           xcrun simctl list devices -j > artifacts/devices.json
-          xcodebuild -showdestinations -project RutaUTP.xcodeproj -scheme RutaUTP \
-            2>&1 | tee artifacts/destinations.log
-          if ! grep -Fq "$simulator_id" artifacts/destinations.log; then
-            echo "::error::The created iPhone simulator is not a compatible destination. See the runtime and destination logs."
+          if ! jq -e --arg id "$simulator_id" \
+            'any(.devices[][]; .udid == $id and .isAvailable and .state == "Booted")' artifacts/devices.json; then
+            echo "::error::The created simulator is not available and booted. See devices.json."
             exit 1
           fi
+          # Xcode can list only generic destinations while discovering simulators.
+          # Resolve the exact test destination with a bounded wait instead.
+          xcodebuild -showBuildSettings -project RutaUTP.xcodeproj -scheme RutaUTP \
+            -configuration Debug -destination "platform=iOS Simulator,id=$simulator_id" \
+            -destination-timeout 120 -onlyUsePackageVersionsFromResolvedFile \
+            2>&1 | tee artifacts/destination-settings.log
 
       - name: Set up Python for backend compilation
         uses: actions/setup-python@v7
